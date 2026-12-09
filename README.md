@@ -15,6 +15,10 @@ To change the hub, edit `hub/src/` and rebuild:
 python3 hub/build.py   # writes hub/dist/index.html
 ```
 
+## Study materials
+
+[RESOURCES.md](RESOURCES.md) lists all 142 links from the hub (videos, courses, docs, labs and exams) by area, with cost and **(RU)** for Russian material. It starts with the current changes to check, such as Exchange end of support and ITIL Version 5. Each module folder's README also lists the materials for each lesson.
+
 ## Lab notes
 
 One folder per module. Each folder's README lists its lessons and lab tasks. Write one note per lab with [TEMPLATE.md](TEMPLATE.md), and push at least one note a week.

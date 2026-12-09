@@ -22,3 +22,98 @@ One note per lab in this folder, named like `01-short-name.md`. Copy [the templa
 | 14 | vMotion and load balancing | Live-migrate a VM while a continuous ping runs, then do a Storage vMotion between datastores and count dropped pings. | |
 | 15 | Backup and recovery in VMware | Schedule a VCSA file-based backup to an SMB or SFTP target, and back up an ESXi host's configuration with `vim-cmd hostsvc/firmware/backup_config`. | |
 | 16 | Update and patch management | Patch the VCSA first, then remediate the hosts one at a time with Lifecycle Manager in maintenance mode, with no VM downtime. | |
+
+## Materials
+
+**(RU)** marks Russian-language material. The full list is in [RESOURCES.md](../RESOURCES.md).
+
+### 1. Fundamentals of virtualization
+
+- [Broadcom TechDocs: vSphere](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere.html)
+- [VMware Hands-on Labs in the browser](https://labs.hol.vmware.com)
+- [VirtualizationHowto: blog and videos](https://www.virtualizationhowto.com)
+- [vSphere 8 install from scratch (article)](https://www.brotherhoodofforsaken.network/ru/2023/02/22/инсталляция-vsphere-8-0-с-нуля/) (RU)
+
+### 2. ESXi installation and initial configuration
+
+- [Broadcom KB: free ESXi 8.0 Update 3e](https://knowledge.broadcom.com/external/article/399823)
+- [William Lam: nested ESXi and homelab](https://williamlam.com)
+- [VirtualizationHowto: blog and videos](https://www.virtualizationhowto.com)
+- [VMware ESXi 8.0 install and basic setup](https://www.youtube.com/watch?v=3gTnV90tP1w) (RU)
+- [vSphere 8 install from scratch (article)](https://www.brotherhoodofforsaken.network/ru/2023/02/22/инсталляция-vsphere-8-0-с-нуля/) (RU)
+
+### 3. ESXi network architecture
+
+- [Broadcom TechDocs: vSphere](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere.html)
+- [VMware Hands-on Labs in the browser](https://labs.hol.vmware.com)
+
+### 4. Advanced network configuration
+
+- [Jeremy's IT Lab: free CCNA course and Packet Tracer labs](https://www.youtube.com/@JeremysITLab)
+- [Cisco Packet Tracer](https://www.netacad.com/cisco-packet-tracer)
+- [Broadcom TechDocs: vSphere](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere.html)
+
+### 5. VMware Tools and VM networking
+
+- [Broadcom TechDocs: vSphere](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere.html)
+- [VMware Hands-on Labs in the browser](https://labs.hol.vmware.com)
+
+### 6. ESXi storage architecture
+
+- [Broadcom TechDocs: vSphere](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere.html)
+- [VMware Hands-on Labs in the browser](https://labs.hol.vmware.com)
+
+### 7. Advanced storage: SAN, NAS, vSAN
+
+- [TrueNAS: free iSCSI and NFS storage](https://www.truenas.com)
+- [Broadcom TechDocs: vSphere](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere.html)
+- [William Lam: nested ESXi and homelab](https://williamlam.com)
+
+### 8. SAN and NAS design considerations
+
+- [Broadcom TechDocs: vSphere](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere.html)
+- [William Lam: nested ESXi and homelab](https://williamlam.com)
+
+### 9. Installing and configuring vCenter
+
+- [Broadcom TechDocs: vSphere](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere.html)
+- [VMware Hands-on Labs in the browser](https://labs.hol.vmware.com)
+- [William Lam: nested ESXi and homelab](https://williamlam.com)
+- [Udemy: vSphere 8 courses](https://www.udemy.com/courses/search/?q=vsphere%208)
+- [vSphere 8 install from scratch (article)](https://www.brotherhoodofforsaken.network/ru/2023/02/22/инсталляция-vsphere-8-0-с-нуля/) (RU)
+
+### 10. Virtual machine management
+
+- [Broadcom TechDocs: vSphere](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere.html)
+- [VMware Hands-on Labs in the browser](https://labs.hol.vmware.com)
+
+### 11. vCenter network configuration
+
+- [Broadcom TechDocs: vSphere](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere.html)
+- [VMware Hands-on Labs in the browser](https://labs.hol.vmware.com)
+
+### 12. VMware cluster architecture
+
+- [Broadcom TechDocs: vSphere](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere.html)
+- [VMware Hands-on Labs in the browser](https://labs.hol.vmware.com)
+
+### 13. Cluster setup and implementation
+
+- [Broadcom TechDocs: vSphere](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere.html)
+- [VMware Hands-on Labs in the browser](https://labs.hol.vmware.com)
+
+### 14. vMotion and load balancing
+
+- [Broadcom TechDocs: vSphere](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere.html)
+- [VMware Hands-on Labs in the browser](https://labs.hol.vmware.com)
+
+### 15. Backup and recovery in VMware
+
+- [Broadcom TechDocs: vSphere](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere.html)
+- [Veeam Help Center](https://helpcenter.veeam.com)
+
+### 16. Update and patch management
+
+- [Broadcom TechDocs: vSphere](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere.html)
+- [William Lam: nested ESXi and homelab](https://williamlam.com)
+- [Broadcom VMware education and VCP](https://www.broadcom.com/support/education/vmware)
