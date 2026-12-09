@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enterprise IT Study Hub</title>
+<meta name="claude:search" content="A 20-week study planner for enterprise IT infrastructure: networking, Windows Server and Active Directory, Exchange, Veeam, Configuration Manager and VMware. Tick off lessons on a server-rack progress board, follow a hands-on lab for each lesson, open curated videos, courses and TryHackMe or Hack The Box labs, and ask a built-in AI teacher to explain a topic, quiz you or run a mock interview. A syllabus, lab notebook and tutor in one.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool: calm, precise, encouraging
+   IDEA a server rack in a datacenter: each phase is a chassis, each lesson a status LED
+   PICTURE the rack itself, LEDs lighting green as lessons are ticked, orange on the next one
+   COLOUR brushed aluminium ground, black chassis, green link LEDs, orange pointer for "next"
+   TYPE Geist 600 display + Geist text, Geist Mono for readouts and commands
+   LAYOUT title and stats across the top; rack beside an up-next panel; phone stacks title, rack, panel */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--pan:light-dark(#fbfbfc,#1c1e21);--ink:light-dark(#101114,#ecedef);--mute:light-dark(#50555e,#a6aab2);--line:light-dark(#cdd0d5,#2f3237);--acc:#ff4f00;--acct:light-dark(#b13400,#ff8a52);--led:#22d47f;--ledt:light-dark(#0b7442,#4be39a);--rack:#16171a;--unit:#232529;--unit2:#1b1d20;--uline:#35383e;--rt:#e7e8eb;--rm:#9aa0a9}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:inherit}
+code,pre,.mono{font-family:"Geist Mono",ui-monospace,Menlo,Consolas,monospace}
+code{font-size:.88em;background:color-mix(in srgb,var(--ink) 8%,transparent);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:600;text-wrap:balance}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.02em;margin:0;font-weight:600;text-wrap:balance}
+h3{font-size:20px;line-height:1.25;margin:0;font-weight:600}
+.lede{font-size:17px;color:var(--mute);max-width:60ch;margin:0}
+.top{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between;margin-bottom:24px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px}
+.stat b{display:block;font-size:28px;line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat span{font-size:13px;color:var(--mute)}
+.hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.rack{background:var(--rack);border-radius:12px;padding:14px 32px;position:relative;box-shadow:inset 0 0 0 1px #2b2d32}
+.rack::before,.rack::after{content:"";position:absolute;top:14px;bottom:14px;width:12px;border-radius:2px;background:radial-gradient(circle,#000 0 2.4px,#0000 3px) 0 0/12px 16px,#2c2e33}
+.rack::before{left:10px}.rack::after{right:10px}
+.status,.unit{position:relative;border:1px solid var(--uline);border-radius:4px;color:var(--rt)}
+.status::before,.unit::before{content:"";position:absolute;left:9px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#a3a9b1,#4a4e55)}
+.status{display:flex;align-items:center;gap:16px;padding:12px 14px 12px 26px;margin-bottom:8px;background:#0d0e10}
+.read{font-size:34px;line-height:1;color:var(--led);text-shadow:0 0 12px #22d47f55;font-variant-numeric:tabular-nums}
+.sbar{flex:1;height:8px;background:#272a2e;border-radius:4px;overflow:hidden}.sbar i{display:block;height:100%;background:var(--led)}
+.status small{color:var(--rm);font-size:13px;white-space:nowrap}
+.unit{display:grid;grid-template-columns:minmax(0,9em) 5.6em minmax(0,1fr) 3em;gap:12px;align-items:center;width:100%;min-height:50px;margin:0 0 6px;padding:8px 12px 8px 26px;background:linear-gradient(var(--unit),var(--unit2));font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.unit:hover{border-color:#62666e}
+.unit:last-child{margin:0}
+.u-n{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u-w{font-size:13px;color:var(--rm);white-space:nowrap}
+.leds{display:flex;flex-wrap:wrap;gap:4px}
+.led{width:10px;height:10px;border-radius:2px;background:#30342f;box-shadow:inset 0 0 0 1px #0009}
+.led.on{background:var(--led);box-shadow:0 0 6px #22d47f88}
+.led.nx{background:var(--acc);box-shadow:0 0 8px #ff4f0099;animation:bl 1.4s ease-in-out infinite}
+@keyframes bl{50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.led.nx{animation:none}}
+.u-p{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+.next{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.k{font-size:13px;color:var(--acct);font-weight:600;margin:0}
+.next h3{font-size:24px;line-height:1.2}
+.next .meta{margin:0;font-size:14px;color:var(--mute)}
+.next .labt{margin:0;font-size:15px}
+.cal{font-size:15px;padding:12px 14px;border-radius:8px;background:color-mix(in srgb,var(--acc) 11%,var(--pan));margin-top:auto}
+.cal b{font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--ink);font:inherit;font-size:15px;font-weight:500;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:#160700}
+.sync{font-size:13px;color:var(--mute);margin:12px 0 0}
+.nav{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);background:var(--bg);border-block:1px solid var(--line)}
+.nav a,.nav button{flex:none;padding:10px 14px;border-radius:8px;text-decoration:none;font:inherit;font-size:15px;font-weight:500;color:var(--ink);background:none;border:0;cursor:pointer;white-space:nowrap}
+.nav a:hover,.nav button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.nav button{color:var(--acct)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+.ph{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:10px 32px;align-items:end;padding-bottom:16px;border-bottom:2px solid var(--ink)}
+.pmeta{margin:6px 0 0;color:var(--mute);font-size:15px}
+.goal{margin:0;font-size:17px}
+.les{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 16px;padding:18px 0;border-bottom:1px solid var(--line)}
+.les h4{margin:0;font-size:18px;line-height:1.3;font-weight:600}
+.les.done h4{color:var(--mute)}
+.tag{font-size:13px;font-weight:600;color:var(--ledt);margin-left:8px;white-space:nowrap}
+.chk{display:flex;justify-content:center;min-height:44px;cursor:pointer}
+.chk input{width:22px;height:22px;margin:3px 0 0;accent-color:#17a865;cursor:pointer}
+.pts{margin:6px 0 8px;padding-left:18px;color:var(--mute);font-size:15px}
+.pts li{margin:2px 0}
+.lab{margin:0 0 10px;font-size:15px;max-width:82ch}
+.lab b{color:var(--acct)}
+.res{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:4px 11px;border:1px solid var(--line);border-radius:999px;font-size:13px;text-decoration:none;background:var(--pan)}
+.chip:hover{border-color:var(--ink)}
+.chip em{font-style:normal;font-weight:600;color:var(--mute)}
+.act{display:flex;flex-direction:column;gap:6px}
+.sec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:10px 32px;align-items:end;margin-bottom:20px}
+.sec p{margin:0;color:var(--mute);font-size:16px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--pan)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+tr:last-child td{border-bottom:0}
+.nw{white-space:nowrap}
+.hint{font-size:15px;color:var(--mute);margin:12px 0 0;max-width:90ch}
+.lf{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;align-items:center}
+.fb{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--pan);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.fb[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lf input{min-height:40px;font:inherit;font-size:16px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--ink);flex:1 1 200px;max-width:320px}
+.area{margin:22px 0 10px;font-size:18px}
+.lg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;text-decoration:none}
+.card:hover{border-color:var(--ink)}
+.card .kd{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}
+.card b{font-weight:500;line-height:1.35}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
+.note{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:16px}
+.note h3{font-size:17px;margin-bottom:6px}
+.note p{margin:0;font-size:15px;color:var(--mute)}
+.note a{font-size:14px;display:inline-block;margin-top:8px;color:var(--acct)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin-bottom:28px}
+.step{border-top:3px solid var(--ink);padding-top:10px}
+.step b{font-size:18px;display:block}
+.step span{font-size:15px;color:var(--mute)}
+.week{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,128px),1fr));gap:8px;margin-bottom:28px}
+.day{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:12px}
+.day.cls{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.day b{display:block}
+.day span{font-size:14px}
+.pre{position:relative}
+.pre pre{background:#111316;color:#e8e9eb;padding:14px;border-radius:8px;overflow-x:auto;font-size:13px;margin:0 0 8px}
+.pre pre code{background:none;padding:0;color:inherit}
+.cp{position:absolute;top:6px;right:6px;font:inherit;font-size:13px;padding:6px 10px;border-radius:6px;border:1px solid #4a4d52;background:#24262a;color:#e3e4e6;cursor:pointer}
+footer{font-size:14px;color:var(--mute);padding-bottom:96px}
+.fab{position:fixed;right:16px;bottom:16px;z-index:15;min-height:52px;padding:0 22px;border-radius:26px;border:0;background:var(--acc);color:#160700;font:inherit;font-weight:600;font-size:16px;cursor:pointer;box-shadow:0 6px 18px #0004}
+.scrim{position:fixed;inset:0;background:#0008;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(520px,100%);background:var(--pan);border-left:1px solid var(--line);z-index:21;display:flex;flex-direction:column;transform:translateX(100%);visibility:hidden;transition:transform .25s ease,visibility .25s}
+body.t-open .drawer{transform:none;visibility:visible}
+body.t-open .scrim{opacity:1;pointer-events:auto}
+body.t-open .fab{display:none}
+@media (prefers-reduced-motion:reduce){.drawer,.scrim{transition:none}}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.dc{padding:12px 16px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
+.dc select{width:100%;min-height:44px;font:inherit;font-size:16px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#tout{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.msg{font-size:15px}
+.msg.me{align-self:flex-end;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:12px 12px 2px 12px;max-width:85%;white-space:pre-wrap}
+.msg.ai h5{font-size:16px;margin:14px 0 4px}
+.msg.ai p{margin:0 0 8px}
+.msg.ai ul,.msg.ai ol{margin:0 0 8px;padding-left:20px}
+.msg.err{color:var(--acct)}
+.empty{color:var(--mute);font-size:15px;margin:0}
+.q p{margin:0 0 8px;font-weight:500}
+.opt{display:block;width:100%;text-align:left;min-height:44px;padding:10px 12px;margin-bottom:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:#17a865;background:color-mix(in srgb,#17a865 16%,var(--bg))}
+.opt.no{border-color:#d63b2f;background:color-mix(in srgb,#d63b2f 13%,var(--bg))}
+.why{font-size:14px;color:var(--mute);margin:2px 0 0}
+.qs{font-size:17px;font-weight:600;margin:4px 0}
+.df{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+.df textarea{flex:1;min-height:48px;max-height:160px;resize:vertical;font:inherit;font-size:16px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.tip{margin:12px 0 0;padding:10px 14px;border-left:3px solid var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--pan));font-size:15px;border-radius:0 8px 8px 0}
+.deep{margin:10px 0 2px;border:1px solid var(--line);border-radius:10px;background:var(--pan)}
+.deep>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;font-size:15px;font-weight:600;list-style:none}
+.deep>summary::-webkit-details-marker{display:none}
+.deep>summary::before{content:"+";font-family:"Geist Mono",monospace;font-size:18px;width:18px;color:var(--acct)}
+.deep[open]>summary::before{content:"−"}
+.deep>summary:hover{color:var(--acct)}
+.dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:4px 28px;padding:2px 16px 16px;border-top:1px solid var(--line)}
+.dg>section{padding-top:10px}
+.dg .wide{grid-column:1/-1}
+.dg h5{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--mute);letter-spacing:.02em}
+.dg p{margin:0 0 8px;font-size:15px;max-width:90ch}
+.dg ul,.dg ol{margin:0 0 8px;padding-left:20px;font-size:15px}
+.dg li{margin:3px 0}
+.fx{margin:0;font-size:15px}
+.fx dt{font-weight:600;margin-top:8px}
+.fx dt:first-child{margin-top:0}
+.fx dd{margin:2px 0 0;color:var(--mute)}
+.gl{font-size:15px;background:none}
+.gl td{padding:6px 10px 6px 0;border-bottom:1px solid var(--line)}
+.gl td:first-child{font-weight:500;white-space:nowrap}
+.gl td:last-child{color:var(--mute)}
+.btn.sm{min-height:40px;font-size:14px;padding:0 12px;margin-top:4px}
+.ru{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;padding:1px 5px;border-radius:4px;background:color-mix(in srgb,#2f6bff 18%,transparent);color:light-dark(#1d47b8,#9db8ff);vertical-align:1px}
+.tl{list-style:none;margin:0 0 24px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.tl li{background:var(--pan);border:1px solid var(--line);border-top:4px solid var(--line);border-radius:10px;padding:14px}
+.tl li.now{border-top-color:var(--acc)}
+.tl li.past{opacity:.62}
+.tl li.past b::after{content:" · done";font-weight:500;color:var(--ledt)}
+.tl time{display:block;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.tl b{display:block;font-size:17px;margin:2px 0 4px}
+.tl span{font-size:15px;color:var(--mute)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.box{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:16px}
+.box h3{font-size:17px;margin-bottom:8px}
+.box ul,.box ol{margin:0 0 10px;padding-left:20px;font-size:15px}
+.box li{margin:4px 0}
+.box p{margin:0 0 8px;font-size:15px}
+.day.warn{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--pan))}
+.par{margin:0;font-size:14px;color:var(--mute)}
+.par b{color:var(--ink);font-weight:600}
+@media(max-width:900px){.hero{grid-template-columns:1fr}}
+@media(max-width:700px){.les{grid-template-columns:34px minmax(0,1fr)}.act{grid-column:2;flex-direction:row;flex-wrap:wrap}.ph,.sec{grid-template-columns:1fr}}
+@media(max-width:600px){.rack{padding:10px 28px}.unit{grid-template-columns:minmax(0,1fr) auto;padding-left:24px}.u-w{display:none}.u-p{order:2}.leds{order:3;grid-column:1/-1}table{font-size:13px}th,td{padding:8px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 10px}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:600}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:28px">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>Enterprise IT Study Hub</h1>
+    <p class="lede">Twenty weeks from your first subnet to a VMware cluster, planned around your RHCSA and CCNA exams, with ITIL beside it. Every lesson has a lab and a deep dive: how it works, the commands, how it breaks, interview questions and English–Russian terms.</p>
+   </div>
+   <div class="stats" id="stats"></div>
+  </div>
+  <div class="hero">
+   <div class="rack" id="rack" aria-label="Progress by phase"></div>
+   <div class="next" id="next"></div>
+  </div>
+  <p class="sync" id="sync">Progress is saved in this browser.</p>
+ </div>
+</header>
+<nav class="nav" aria-label="Sections">
+ <a href="#plan">My plan</a><a href="#roadmap">Roadmap</a><a href="#lab">Lab setup</a><a href="#library">Library</a><a href="#notes">2026 notes</a><a href="#method">Study method</a><button type="button" data-open="1">Ask your teacher</button>
+</nav>
+<section class="band" id="plan"><div class="wrap">
+ <div class="sec"><h2>Your plan</h2><p>One main goal at a time: RHCSA first, CCNA next, then this course, with ITIL alongside at a gentle pace. About 6–8 study hours a week in total, outside university and work.</p></div>
+ <ol class="tl" id="tline"></ol>
+ <div class="cols">
+  <div class="box"><h3>Check before you pay Ingress</h3><ul>
+   <li>The Wednesday class (19:00–21:00) overlaps your university evenings (Monday–Wednesday, 17:50–22:00). Ask about recordings, a make-up option or a different cohort.</li>
+   <li>The course page says both Hybrid and On-site. Confirm which it actually is.</li>
+   <li>If you don't join, this roadmap still works as self-study at 4–5 hours a week.</li></ul></div>
+  <div class="box"><h3>Budget rule</h3><ul>
+   <li>Spend $0 while the free material is working.</li>
+   <li>If a paid course would help, buy one under $25 first, in a sale, after watching the preview and checking it covers Server 2022 or 2025.</li>
+   <li>Keep the rest of your $50–75 until you know which topic is still hard.</li>
+   <li>Exam fees are separate. When checked, AZ-802 was about US$165 and PeopleCert's ITIL Foundation bundle about US$690; regional prices differ.</li></ul></div>
+  <div class="box"><h3>Your first assignment</h3><p>After CCNA, before the first AD lesson, tell your teacher:</p><ol>
+   <li>Which computer you'll use for the lab, and its RAM and free SSD space</li>
+   <li>Which hypervisor it can run</li>
+   <li>Whether it can run two VMs at the same time</li>
+   <li>Your planned hostnames, IP addresses and network diagram</li></ol>
+   <button class="btn acc" type="button" data-labcheck="1">Check my lab plan with the teacher</button></div>
+ </div>
+</div></section>
+<main id="roadmap"></main>
+<section class="band" id="lab"><div class="wrap">
+ <div class="sec"><h2>Build one lab, use it for 20 weeks</h2><p>Every lesson uses the same domain, <code>lab.local</code> on <code>10.10.10.0/24</code>. Build it in pre-work, snapshot it, and switch on only what each phase needs.</p></div>
+ <div class="tw"><table class="stack"><thead><tr><th>VM</th><th>Roles and IP</th><th>vCPU</th><th>RAM</th><th>Needed</th></tr></thead><tbody id="vms"></tbody></table></div>
+ <p class="tip"><b>Start small.</b> For the first month, OPNsense, DC01 and CL01 (about 9 GB of RAM) are enough. Add a server only when a phase needs it. Take a snapshot before risky changes, but remember a snapshot is not a backup. Always verify from the client side: a role showing as installed doesn't prove the service works.</p>
+ <p class="tip"><b>Apple Silicon Macs can't host this lab.</b> M-series Macs only virtualise ARM operating systems, so Windows Server x64, Exchange and nested ESXi won't run on them at usable speed. Use a Windows or Linux PC with 32 GB or more (a used mini PC or workstation is cheaper than you might think). Until then, use VMware Hands-on Labs and Microsoft Learn's free sandboxes.</p>
+ <p class="hint">Host: 32 GB RAM and a 1 TB SSD is the minimum if you run one phase at a time; 64 GB makes the Exchange DAG and vSphere cluster weeks comfortable. Windows Server and Exchange install as 180-day trials and vCenter as a 60-day evaluation, so build each piece when its phase starts. VMware Workstation Pro is free and runs nested ESXi; Hyper-V and Proxmox work too.</p>
+</div></section>
+<section class="band" id="library" style="background:color-mix(in srgb,var(--ink) 4%,var(--bg))"><div class="wrap">
+ <div class="sec"><h2>Library</h2><p>Every video channel, course, lab platform and doc linked in the roadmap, in one place. Free first; paid courses are marked.</p></div>
+ <div class="lf" id="lf"></div>
+ <div id="lib"></div>
+</div></section>
+<section class="band" id="notes"><div class="wrap">
+ <div class="sec"><h2>What changed by 2026</h2><p>Course material ages fast. Know these before an interview, so you sound current rather than five years behind.</p></div>
+ <div class="notes" id="nts"></div>
+</div></section>
+<section class="band" id="method" style="background:color-mix(in srgb,var(--ink) 4%,var(--bg))"><div class="wrap">
+ <div class="sec"><h2>How to learn this deeply</h2><p>Watching is not learning. Each lesson goes through six steps, and only the last one proves you own it.</p></div>
+ <div class="steps" id="steps"></div>
+ <h3 style="margin-bottom:12px">Your week, built around university, class and ITIL</h3>
+ <div class="week" id="week"></div>
+ <h3 style="margin-bottom:6px">Lab-note template for your GitHub repo</h3>
+ <p class="hint" style="margin:0 0 12px">One note per lab in <a href="https://github.com/Ramazan-ryu/Enterprise_IT_Infrastructure_Administration">your repository</a>. After 20 weeks it is a portfolio that shows employers what you can do.</p>
+ <div class="pre"><button class="cp" type="button">Copy</button><pre><code id="tpl"># Lab: DHCP failover between DC01 and SRV01
+Module: Networking essentials · Week 2 · Date:
+
+## Goal
+What should work when I'm done?
+
+## Topology
+VMs, IPs and roles involved
+
+## Steps
+Commands I ran, in order (PowerShell first, GUI path second)
+
+## Proof
+Output or screenshot that shows it works
+
+## What I broke and how I fixed it
+The error, the log or command that found it, the fix
+
+## Interview answer
+Explain this in five sentences to a hiring manager</code></pre></div>
+</div></section>
+<footer class="band" style="padding-top:0"><div class="wrap">Built from the Ingress course outline and your self-study guide. Links checked December 2026. Course pages, prices and exam codes change often, so check the provider's own page before paying for anything.</div></footer>
+<button class="fab" type="button" data-open="1">Ask your teacher</button>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Your teacher">
+ <div class="dh"><h3>Your teacher</h3><button class="btn" id="tclose" type="button">Close</button></div>
+ <div class="dc">
+  <label class="sr" for="tl">Lesson</label><select id="tl"></select>
+  <div class="two"><select id="tlang" aria-label="Answer language"><option value="English">English</option><option value="Azerbaijani">Azərbaycanca</option><option value="Russian">Русский</option><option value="Turkish">Türkçe</option></select><select id="tlev" aria-label="Level"><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option></select></div>
+  <div class="two"><button class="btn" type="button" data-m="explain">Explain it</button><button class="btn acc" type="button" data-m="quiz">Quiz me</button><button class="btn" type="button" data-m="lab">Lab challenge</button><button class="btn" type="button" data-m="troubleshoot">Troubleshoot me</button><button class="btn" type="button" data-m="interview">Interview me</button><button class="btn" type="button" data-m="glossary">Glossary EN→RU</button></div>
+ </div>
+ <div id="tout"><p class="empty">Pick a lesson, then choose a mode or type a question below. The teacher explains with your own lab (DC01, SRV01, EX01…), checks your answers and asks follow-up questions.</p></div>
+ <form class="df" id="tform"><textarea id="tq" placeholder="Ask about this lesson, or answer the interviewer…" aria-label="Your message"></textarea><button class="btn pri" type="submit">Send</button></form>
+</aside>
+<script>
+{
+const R={
+jitl:["Jeremy's IT Lab: free CCNA course and Packet Tracer labs","https://www.youtube.com/@JeremysITLab","yt","net","Free"],
+messer:["Professor Messer: Network+ training","https://www.professormesser.com","yt","net","Free"],
+bombal:["David Bombal: networking and labs","https://www.youtube.com/@davidbombal","yt","net","Free"],
+chuck:["NetworkChuck: networking explained","https://www.youtube.com/@NetworkChuck","yt","net","Free"],
+pnet:["Practical Networking: subnetting and packet travel","https://www.practicalnetworking.net","doc","net","Free"],
+subpr:["SubnettingPractice.com: daily drills","https://subnettingpractice.com","lab","net","Free"],
+pt:["Cisco Packet Tracer","https://www.netacad.com/cisco-packet-tracer","lab","net","Free"],
+netacad:["Cisco Networking Academy courses","https://www.netacad.com","course","net","Free"],
+udjitl:["Udemy: Jeremy's IT Lab CCNA with practice exams","https://www.udemy.com/course/ccna-jitl/","course","net","Paid"],
+ccna:["Cisco CCNA 200-301 certification","https://www.cisco.com/c/en/us/training-events/training-certifications/certifications/associate/ccna.html","cert","net","Exam fee"],
+wireshark:["Wireshark","https://www.wireshark.org","lab","net","Free"],
+opn:["OPNsense: free router and firewall for your lab","https://opnsense.org","lab","net","Free"],
+thmpre:["TryHackMe: Pre Security path","https://tryhackme.com/path/outline/presecurity","lab","sec","Free tier"],
+htbnet:["HTB Academy: Introduction to Networking","https://academy.hackthebox.com/course/preview/introduction-to-networking","lab","sec","Free tier"],
+thmad:["TryHackMe: Windows and AD Fundamentals","https://tryhackme.com/module/windows-and-active-directory-fundamentals","lab","sec","Free tier"],
+htbwin:["HTB Academy: Windows Fundamentals","https://academy.hackthebox.com/course/preview/windows-fundamentals","lab","sec","Free tier"],
+htbad:["HTB Academy: Introduction to Active Directory","https://academy.hackthebox.com/course/preview/introduction-to-active-directory","lab","sec","Free tier"],
+thmhack:["TryHackMe: Hacking Active Directory","https://tryhackme.com/module/hacking-active-directory","lab","sec","Subscription"],
+htbwad:["HTB Academy: Windows Attacks and Defense","https://academy.hackthebox.com/course/preview/windows-attacks--defense","lab","sec","Paid"],
+pingc:["PingCastle: AD health and risk report","https://www.pingcastle.com","lab","sec","Free basic"],
+goad:["GOAD: Game of Active Directory lab","https://github.com/Orange-Cyberdefense/GOAD","lab","sec","Free"],
+mslearn:["Microsoft Learn: training paths","https://learn.microsoft.com/en-us/training/","course","gen","Free"],
+ws:["Microsoft Learn: Windows Server docs","https://learn.microsoft.com/en-us/windows-server/","doc","win","Free"],
+eval:["Windows Server 2025 evaluation (180 days)","https://www.microsoft.com/en-us/evalcenter/evaluate-windows-server-2025","lab","win","Free"],
+ps101:["PowerShell 101 (Microsoft)","https://learn.microsoft.com/en-us/powershell/scripting/learn/ps101/00-introduction","doc","win","Free"],
+alab:["AutomatedLab: build labs with PowerShell","https://github.com/AutomatedLab/AutomatedLab","lab","win","Free"],
+dhcp:["Microsoft Learn: DHCP","https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-top","doc","win","Free"],
+dns:["Microsoft Learn: DNS","https://learn.microsoft.com/en-us/windows-server/networking/dns/dns-top","doc","win","Free"],
+ras:["Microsoft Learn: Remote Access and VPN","https://learn.microsoft.com/en-us/windows-server/remote/remote-access/remote-access","doc","win","Free"],
+ad:["Microsoft Learn: AD DS","https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/active-directory-domain-services","doc","win","Free"],
+madakor:["Josh Madakor: Active Directory home lab","https://www.youtube.com/@JoshMadakor","yt","win","Free"],
+savill:["John Savill's Technical Training","https://www.youtube.com/@NTFAQGuy","yt","win","Free"],
+udad:["Udemy: Active Directory on Windows Server 2025, Hands-On Labs","https://www.udemy.com/course/active-directory-on-windows-server-2025-hands-on-labs/","course","win","Paid"],
+udws:["Udemy: Windows Server 2025 Beginners Guide and Labs","https://www.udemy.com/course/windows-server-2025-beginners-guide/","course","win","Paid"],
+coursws:["Coursera: Windows Server 2025 Administration Fundamentals","https://www.coursera.org/specializations/packt-windows-server-2025-administration-fundamentals","course","win","Paid or audit"],
+cbtad:["CBT Nuggets: AD Administration for Server 2025","https://www.cbtnuggets.com/it-training/microsoft-windows-server/active-directory-administration","course","win","Paid"],
+laps:["Microsoft Learn: Windows LAPS","https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-overview","doc","win","Free"],
+fsmo:["Microsoft Learn: FSMO roles","https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/fsmo-roles","doc","win","Free"],
+gpo:["Microsoft Learn: Group Policy articles","https://learn.microsoft.com/en-us/search/?terms=group%20policy%20windows%20server","doc","win","Free"],
+iis:["Microsoft Learn: IIS","https://learn.microsoft.com/en-us/iis/","doc","win","Free"],
+adcs:["Microsoft Learn: AD Certificate Services","https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/active-directory-certificate-services-overview","doc","win","Free"],
+pkis:["PKI Solutions: AD CS deep dives","https://www.pkisolutions.com","doc","win","Free"],
+fsrm:["Microsoft Learn: File Server Resource Manager","https://learn.microsoft.com/en-us/windows-server/storage/fsrm/fsrm-overview","doc","win","Free"],
+rds:["Microsoft Learn: Remote Desktop Services","https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/welcome-to-rds","doc","win","Free"],
+wsus:["Microsoft Learn: WSUS","https://learn.microsoft.com/en-us/windows-server/administration/windows-server-update-services/get-started/windows-server-update-services-wsus","doc","win","Free"],
+wds:["Microsoft Learn: Windows Deployment Services","https://learn.microsoft.com/en-us/search/?terms=windows%20deployment%20services","doc","win","Free"],
+deploy:["Microsoft Learn: Windows deployment","https://learn.microsoft.com/en-us/windows/deployment/","doc","win","Free"],
+az802:["Windows Server Administrator Associate (AZ-802)","https://learn.microsoft.com/en-us/credentials/certifications/windows-server-administrator-associate/","cert","win","Exam fee"],
+ex:["Microsoft Learn: Exchange Server","https://learn.microsoft.com/exchange/exchange-server","doc","ex","Free"],
+exnew:["What's new in Exchange Server SE","https://learn.microsoft.com/en-us/exchange/new-features","doc","ex","Free"],
+exse:["Exchange Team blog: SE is available","https://techcommunity.microsoft.com/blog/Exchange/Exchange-server-subscription-edition-se-is-now-available/4424924","doc","ex","Free"],
+exda:["Exchange Deployment Assistant","https://learn.microsoft.com/en-us/exchange/exchange-deployment-assistant","doc","ex","Free"],
+udex:["Udemy: Exchange Server and Exchange Online, hands-on","https://www.udemy.com/course/exchange-server-exchange-online-course-with-hands-on-demos/","course","ex","Paid"],
+cssex:["Microsoft CSS-Exchange scripts (HealthChecker)","https://github.com/microsoft/CSS-Exchange","lab","ex","Free"],
+rca:["Microsoft Remote Connectivity Analyzer","https://testconnectivity.microsoft.com","lab","ex","Free"],
+mxt:["MxToolbox: MX, SPF, DKIM and DMARC checks","https://mxtoolbox.com","lab","ex","Free"],
+hyb:["Microsoft Learn: Exchange hybrid","https://learn.microsoft.com/en-us/search/?terms=exchange%20hybrid%20deployment","doc","ex","Free"],
+m365:["Microsoft 365 docs","https://learn.microsoft.com/en-us/microsoft-365/","doc","ex","Free"],
+vu:["Veeam University (free tier)","https://www.veeam.com/support/training/veeam-university.html","course","veeam","Free tier"],
+vce:["Veeam Backup and Replication Community Edition","https://www.veeam.com/virtual-machine-backup-solution-free.html","lab","veeam","Free"],
+vhow:["Veeam how-to videos","https://www.veeam.com/how-to-videos.html","yt","veeam","Free"],
+vhelp:["Veeam Help Center","https://helpcenter.veeam.com","doc","veeam","Free"],
+vcert:["Veeam certification (VMCE+)","https://www.veeam.com/vmce-training.html","cert","veeam","Paid"],
+cm:["Microsoft Learn: Configuration Manager","https://learn.microsoft.com/en-us/mem/configmgr/","doc","cm","Free"],
+cmlab:["Microsoft: build a Configuration Manager lab","https://learn.microsoft.com/en-us/mem/configmgr/core/get-started/evaluate-with-lab-environment","doc","cm","Free"],
+prajwal:["Prajwal Desai: SCCM guides","https://www.prajwaldesai.com","doc","cm","Free"],
+recast:["Recast: You need a homelab","https://www.recastsoftware.com/resources/you-need-a-homelab/","doc","cm","Free"],
+wnoob:["windows-noob.com: step-by-step guides","https://www.windows-noob.com","doc","cm","Free"],
+scd:["System Center Dudes","https://www.systemcenterdudes.com","doc","cm","Free"],
+udcm:["Udemy: Mastering SCCM","https://www.udemy.com/course/mastering-sccm/","course","cm","Paid"],
+sql:["SQL Server downloads (Developer edition)","https://www.microsoft.com/en-us/sql-server/sql-server-downloads","lab","cm","Free"],
+mdt:["Microsoft Learn: Microsoft Deployment Toolkit","https://learn.microsoft.com/en-us/search/?terms=microsoft%20deployment%20toolkit","doc","cm","Free"],
+intune:["Microsoft Learn: Intune","https://learn.microsoft.com/en-us/mem/intune/","doc","cm","Free"],
+mscert:["Microsoft credentials (endpoint administrator and more)","https://learn.microsoft.com/en-us/credentials/","cert","cm","Exam fee"],
+esxf:["Broadcom KB: free ESXi 8.0 Update 3e","https://knowledge.broadcom.com/external/article/399823","doc","vmw","Free"],
+vsd:["Broadcom TechDocs: vSphere","https://techdocs.broadcom.com/us/en/vmware-cis/vsphere.html","doc","vmw","Free"],
+hol:["VMware Hands-on Labs in the browser","https://labs.hol.vmware.com","lab","vmw","Free"],
+wlam:["William Lam: nested ESXi and homelab","https://williamlam.com","doc","vmw","Free"],
+vhto:["VirtualizationHowto: blog and videos","https://www.virtualizationhowto.com","doc","vmw","Free"],
+udvs:["Udemy: vSphere 8 courses","https://www.udemy.com/courses/search/?q=vsphere%208","course","vmw","Paid"],
+tnas:["TrueNAS: free iSCSI and NFS storage","https://www.truenas.com","lab","vmw","Free"],
+prox:["Proxmox VE: free hypervisor alternative","https://www.proxmox.com","lab","vmw","Free"],
+vcp:["Broadcom VMware education and VCP","https://www.broadcom.com/support/education/vmware","cert","vmw","Paid"],
+ccnabp:["Cisco CCNA exam topics v1.1 (official blueprint)","https://learningnetwork.cisco.com/s/ccna-exam-topics","cert","net","Free"],
+sfa:["Cisco Skills for All: free networking courses","https://skillsforall.com/","course","net","Free"],
+netaz:["Cisco Networking Academy Azerbaijan: Networking Basics","https://www.netacad.az/en/networking-basics/","course","net","Free"],
+jitlpl:["Jeremy's IT Lab: CCNA 200-301 playlist (v1.1)","https://www.youtube.com/playlist?list=PLxbwE86jKRgMpuZuLBivzlM8s2Dk5lXBQ","yt","net","Free"],
+ruccna:["CCNA 200-301 на русском: YouTube search","https://www.youtube.com/results?search_query=CCNA+200-301+на+русском","yt","net","Free","ru"],
+mlad:["Microsoft Learn path: Active Directory Domain Services","https://learn.microsoft.com/en-us/training/paths/active-directory-domain-services/","course","win","Free"],
+mlnet:["Microsoft Learn path: Windows Server network infrastructure","https://learn.microsoft.com/en-us/training/paths/windows-server-network-infrastructure/","course","win","Free"],
+mlsec:["Microsoft Learn path: Secure Windows Server infrastructure","https://learn.microsoft.com/en-us/training/paths/secure-windows-server-infrastructure/","course","win","Free"],
+mliis:["Microsoft Learn path: Administer IIS","https://learn.microsoft.com/en-us/training/paths/administer-internet-information-services/","course","win","Free"],
+mladcs:["Microsoft Learn module: Implement and manage AD CS","https://learn.microsoft.com/en-us/training/modules/implement-manage-active-directory-certificate-services/","course","win","Free"],
+ws22yt:["Windows Server 2022 administration course (full video)","https://www.youtube.com/watch?v=ubDXqG7UXrA","yt","win","Free"],
+msadyt:["Microsoft: step-by-step Active Directory setup","https://www.youtube.com/watch?v=h3sxduUt5a8","yt","win","Free"],
+itsk:["ITSkillsUP: Windows Server, AD, DHCP and GPO playlist","https://youtube.com/playlist?list=PLy5XrqLTpeStTlP_Xf1guWVHSsZvWAQBG","yt","win","Free","ru"],
+itskone:["ITSkillsUP: AD DS, DHCP, domain join and GPO in one lesson","https://www.youtube.com/watch?v=ABPKJ_U5Us8","yt","win","Free","ru"],
+ws19ru:["Windows Server 2019: AD, DNS and DHCP install (older)","https://www.youtube.com/watch?v=eJlMJdlppVE","yt","win","Free","ru"],
+ws25ru:["Windows Server 2025 lab: AD, DNS, DHCP, GPO and NAT","https://www.youtube.com/watch?v=O6PttadNdoU","yt","win","Free","ru"],
+ruadd:["Microsoft Learn RU: AD DS deployment","https://learn.microsoft.com/ru-ru/windows-server/identity/ad-ds/deploy/ad-ds-deployment","doc","win","Free","ru"],
+rudnsad:["Microsoft Learn RU: DNS and AD DS","https://learn.microsoft.com/ru-ru/windows-server/identity/ad-ds/plan/dns-and-ad-ds","doc","win","Free","ru"],
+rudns:["Microsoft Learn RU: DNS server quickstart","https://learn.microsoft.com/ru-ru/windows-server/networking/dns/quickstart-install-configure-dns-server","doc","win","Free","ru"],
+rudhcp:["Microsoft Learn RU: DHCP server quickstart","https://learn.microsoft.com/ru-ru/windows-server/networking/technologies/dhcp/quickstart-install-configure-dhcp-server","doc","win","Free","ru"],
+rugpo:["Microsoft Learn RU: Group Policy overview","https://learn.microsoft.com/ru-ru/windows-server/identity/ad-ds/manage/group-policy/group-policy-overview","doc","win","Free","ru"],
+rugpmc:["Microsoft Learn RU: Group Policy Management Console","https://learn.microsoft.com/ru-ru/windows-server/identity/ad-ds/manage/group-policy/group-policy-management-console","doc","win","Free","ru"],
+rusec:["Microsoft Learn RU: Secure Windows Server infrastructure","https://learn.microsoft.com/ru-ru/training/paths/secure-windows-server-infrastructure/","course","win","Free","ru"],
+ruadcs:["Microsoft Learn RU: AD Certificate Services overview","https://learn.microsoft.com/ru-ru/windows-server/identity/ad-cs/active-directory-certificate-services-overview","doc","win","Free","ru"],
+ruiis:["Microsoft Learn RU: IIS documentation","https://learn.microsoft.com/ru-ru/iis/","doc","win","Free","ru"],
+rurds:["Microsoft Learn RU: Remote Desktop Services","https://learn.microsoft.com/ru-ru/windows-server/remote/remote-desktop-services/","doc","win","Free","ru"],
+ruwsus:["Microsoft Learn RU: Deploy WSUS","https://learn.microsoft.com/ru-ru/windows-server/administration/windows-server-update-services/deploy/deploy-windows-server-update-services","doc","win","Free","ru"],
+ruwds:["Microsoft Learn RU: Windows deployment scenarios and tools","https://learn.microsoft.com/ru-ru/windows/deployment/windows-deployment-scenarios-and-tools","doc","win","Free","ru"],
+rusrch:["WSUS, WDS, RDS, IIS на русском: YouTube search","https://www.youtube.com/results?search_query=Windows+Server+WSUS+WDS+RDS+IIS+настройка+на+русском","yt","win","Free","ru"],
+udru:["Udemy (Russian): Windows Server and Active Directory","https://www.udemy.com/course/windows-server-active-directory/","course","win","Paid","ru"],
+udws22:["Udemy: Windows Server 2022 Administration","https://www.udemy.com/course/windows-server-2022-administration-d/","course","win","Paid"],
+courslab:["Coursera: Windows Server 2025 hands-on labs","https://www.coursera.org/learn/packt-windows-server-2025-admin-hands-on-labs-44omo","course","win","Paid or audit"],
+az802ex:["AZ-802 exam page and skills measured","https://learn.microsoft.com/en-us/credentials/certifications/exams/az-802/","cert","win","Exam fee"],
+az802sg:["AZ-802 study guide","https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-802","doc","win","Free"],
+ruex:["Microsoft Learn RU: Exchange Server documentation","https://learn.microsoft.com/ru-ru/exchange/exchange-server","doc","ex","Free","ru"],
+ruexda:["Microsoft Learn RU: Exchange Deployment Assistant","https://learn.microsoft.com/ru-ru/exchange/exchange-deployment-assistant","doc","ex","Free","ru"],
+ruexmf:["Microsoft Learn RU: Configure mail flow and client access","https://learn.microsoft.com/ru-ru/exchange/plan-and-deploy/post-installation-tasks/configure-mail-flow-and-client-access","doc","ex","Free","ru"],
+ex19ru:["Exchange Server 2019 install walkthrough (legacy, isolated lab only)","https://www.youtube.com/watch?v=sXa3TEDDs3I","yt","ex","Free","ru"],
+exeos:["Microsoft: Exchange 2016 and 2019 end of support","https://learn.microsoft.com/en-us/troubleshoot/exchange/administration/exchange-2019-2016-end-of-support","doc","ex","Free"],
+veeamcore:["Veeam: Backup and Replication core concepts","https://www.youtube.com/watch?v=i89OJaOALGw","yt","veeam","Free"],
+veeamru:["Veeam Backup and Replication walkthrough (older release)","https://www.youtube.com/watch?v=282v5LqIG1A","yt","veeam","Free","ru"],
+veeam11ru:["Veeam B&R 11 community video series and notes","https://forums.veeam.com/viewtopic.php?f=2&t=75963","yt","veeam","Free","ru"],
+mukveeam:["MUK Training: Veeam course outline","https://muk.training/ru/courses/veeam-backup-replication-v12-3-configure-manage-and-recover/","course","veeam","Paid","ru"],
+cmintro:["Microsoft Learn: Introduction to Configuration Manager","https://learn.microsoft.com/en-us/mem/configmgr/core/understand/introduction","doc","cm","Free"],
+rucm:["Microsoft Learn RU: Configuration Manager documentation","https://learn.microsoft.com/ru-ru/intune/configmgr/","doc","cm","Free","ru"],
+rucmeval:["Microsoft Evaluation Center RU: Configuration Manager","https://www.microsoft.com/ru-ru/evalcenter/evaluate-microsoft-endpoint-configuration-manager","lab","cm","Free","ru"],
+rucmsrch:["SCCM / Configuration Manager на русском: YouTube search","https://www.youtube.com/results?search_query=Microsoft+Configuration+Manager+SCCM+на+русском","yt","cm","Free","ru"],
+ruvs8:["vSphere 8 install from scratch (article)","https://www.brotherhoodofforsaken.network/ru/2023/02/22/инсталляция-vsphere-8-0-с-нуля/","doc","vmw","Free","ru"],
+esxiru:["VMware ESXi 8.0 install and basic setup","https://www.youtube.com/watch?v=3gTnV90tP1w","yt","vmw","Free","ru"],
+mukvs:["MUK Training: vSphere 8 Install, Configure, Manage","https://muk.training/ru/courses/vmware-vsphere-instalyatsiya-nalashtuvannya-ta-keruvannya-v8/","course","vmw","Paid","ru"],
+itil5:["PeopleCert: ITIL Foundation (Version 5)","https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1/itil-5-foundation-version-50-4154","cert","itil","Exam fee"],
+itil4:["PeopleCert: ITIL 4 Foundation","https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1/itil-4-foundation-2565","cert","itil","Exam fee"],
+itilsyl:["ITIL Version 5 Foundation syllabus (PDF)","https://frci.net/media/aroouguh/itil5.pdf","doc","itil","Free"],
+itilfaq:["PeopleCert: ITIL FAQ","https://www.peoplecert.org/help-and-support/faq-itil","doc","itil","Free"],
+itilvi:["Value Insights: free ITIL Version 5 Foundation course","https://www.youtube.com/watch?v=vbCxB-uBj5E","yt","itil","Free"],
+itilpl:["ITIL Version 5: full YouTube playlist","https://www.youtube.com/playlist?list=PLkhApDOI0gJqQbpx6zezWUdryCKbvsQHJ","yt","itil","Free"],
+clev:["Cleverics: What is ITSM?","https://www.youtube.com/watch?v=zv6HACNxyoM","yt","itil","Free","ru"],
+itilru:["ITIL 4 Foundation на русском: YouTube search (concepts only)","https://www.youtube.com/results?search_query=ITIL+4+Foundation+на+русском","yt","itil","Free","ru"],
+uditil:["Udemy: ITIL Version 5 Foundation course","https://www.udemy.com/course/itil-5-foundation/","course","itil","Paid"]
+};
+R.vu[1]="https://www.veeam.com/support/training/veeam-university-free.html";
+const ADD={"p0-1":["ws25ru"],"p0-2":["ccnabp"],"p1-1":["jitlpl","sfa","ruccna"],"p1-2":["netaz","ruccna"],"p1-3":["ccnabp","jitlpl"],"p1-4":["mlnet"],"p1-5":["mlnet","rudhcp","itsk"],"p1-6":["mlnet","rudns","rudnsad"],"p2-1":["mlad","msadyt","ruadd","itsk","ws25ru","udru"],"p2-2":["ws22yt","ruadd"],"p2-3":["mlsec","rugpo","rugpmc","rusec","itskone"],"p3-1":["mliis","ruiis"],"p3-2":["mladcs","ruadcs"],"p3-3":["mlad","ws22yt"],"p3-4":["ws22yt"],"p4-1":["ws22yt","udws22"],"p4-2":["rurds","rusrch"],"p4-3":["ruwsus"],"p4-4":["ruwsus"],"p4-5":["ruwsus"],"p4-6":["ruwds","rusrch"],"p5-1":["ruexmf"],"p5-2":["ruexda","exeos","ex19ru"],"p5-3":["ruex"],"p5-4":["ruex"],"p5-6":["ruexmf"],"p5-7":["ruexmf"],"p5-16":["exeos","ruexda"],"p6-1":["veeamcore","veeamru"],"p6-2":["veeam11ru"],"p6-6":["veeamcore"],"p7-1":["cmintro","rucm"],"p7-2":["rucmeval"],"p7-4":["rucmsrch"],"p8-1":["ruvs8"],"p8-2":["esxiru","ruvs8"],"p8-9":["ruvs8"]};
+const KIND={yt:"Video",course:"Course",lab:"Lab",doc:"Docs",cert:"Cert"};
+const AREA={net:"Networking",win:"Windows Server and Active Directory",ex:"Exchange and Microsoft 365",veeam:"Veeam",cm:"Configuration Manager",vmw:"VMware",sec:"Security labs: TryHackMe and Hack The Box",itil:"ITIL service management",gen:"General"};
+const P=[
+{id:"p0",n:"Before day one",s:"Pre-work",w:null,when:"21–24 December, after your CCNA exam",tag:"21–24 Dec",g:"Have a working lab, fast subnetting and a lab notebook before the first class.",L:[
+{t:"Build your home lab host",p:["Hypervisor on your PC: Hyper-V, VMware Workstation Pro or Proxmox","Isolated lab network 10.10.10.0/24 behind a router VM","Snapshots before every risky step"],lab:"Install your hypervisor, create an internal switch called LAB, deploy OPNsense as the gateway (10.10.10.1) with NAT to the internet, then build a Windows Server 2025 template and generalise it with `sysprep /generalize /oobe`.",r:["eval","opn","alab","prox"]},
+{t:"Subnetting until it's automatic",p:["Binary to decimal, powers of two","Block-size method for /24 to /30","VLSM planning"],lab:"Do 20 problems a day on SubnettingPractice.com. Target: any /24 to /30 question in under 30 seconds before week 2.",r:["pnet","subpr","jitl"]},
+{t:"PowerShell first steps",p:["Get-Help, Get-Command, Get-Member","The pipeline, Where-Object, Select-Object","Remoting with Enter-PSSession"],lab:"Write a script that lists running services, sorts them by name and exports them with `Export-Csv`. You will reuse this in every module.",r:["ps101","htbwin"]},
+{t:"Start your lab notebook on GitHub",p:["One folder per module","One note per lab: goal, steps, proof, what broke","Screenshots plus commands make a portfolio"],lab:"Create a folder per module in your repository and commit the lab-note template from the Study method section. Push at least one note every week.",r:[]}]},
+{id:"p1",n:"Networking essentials",s:"Networking",w:[1,2],g:"Explain how a packet travels end to end, and run DHCP and DNS like a professional.",tip:"Your CCNA covers most of this. Test out: if you score 5 of 6 or better on a lesson's quiz, mark it done and spend the time on the DHCP and DNS labs, which are Windows-specific.",L:[
+{t:"Networking basics, OSI and TCP/IP",p:["The seven OSI layers and what each is responsible for","TCP/IP's four layers and how they map","Encapsulation: frame, packet, segment"],lab:"Capture a website visit in Wireshark. Find the ARP request, the DNS query, the TCP three-way handshake and the TLS hello, and write which layer each belongs to.",r:["jitl","messer","wireshark","thmpre"]},
+{t:"IP addressing and subnetting",p:["IPv4 classes, masks and CIDR; IPv6 address types","Private vs public ranges (RFC 1918)","NAT and PAT"],lab:"Split 10.10.0.0/16 with VLSM for 500 users, 200 users, 60 servers, 10 printers and 4 point-to-point links. Then configure PAT on OPNsense or a Packet Tracer router and read the translation table.",r:["pnet","subpr","jitl","pt"]},
+{t:"Routing fundamentals",p:["Static vs dynamic routing, administrative distance","OSPF basics: neighbours, areas, cost","Default routes and summarisation"],lab:"In Packet Tracer connect three routers. Route with static routes first, then replace them with OSPF. Break a link and watch it converge. On Windows, read `route print` and `tracert`.",r:["jitl","pt","htbnet"]},
+{t:"Network security: firewalls and VPN",p:["Stateful firewall rules, inbound vs outbound","VPN protocols: PPTP (obsolete), L2TP/IPsec, IKEv2, SSTP","Encryption and authentication: pre-shared key vs certificates"],lab:"Allow RDP only from 10.10.10.0/24 with `New-NetFirewallRule`. Then build a remote-access VPN (IKEv2 or L2TP/IPsec) on RRAS or OPNsense and connect a client.",r:["ras","opn","messer","thmpre"]},
+{t:"DHCP configuration and management",p:["DORA, scopes, reservations, options","Relay agents, failover (load balance or hot standby), split scope","Policies, MAC filtering, backup and restore"],lab:"Run DHCP on DC01 and SRV01 as a load-balance failover pair. Add a policy that gives printers their own range, relay to a second subnet, then back up with `Export-DhcpServer` and restore.",r:["dhcp","savill","messer"]},
+{t:"DNS (Domain Name System)",p:["Forward, reverse and AD-integrated zones","Dynamic updates and SRV records","Troubleshooting with nslookup and Resolve-DnsName"],lab:"Create forward and reverse zones, a conditional forwarder and a CNAME. Find your domain controllers with `nslookup -type=SRV _ldap._tcp.dc._msdcs.lab.local`. Break a record on purpose and fix it.",r:["dns","messer","jitl"]}]},
+{id:"p2",n:"Active Directory and Group Policy",s:"AD and GPO",w:[3,4],g:"Design, build and control a domain the way a real company does.",L:[
+{t:"Active Directory basics",p:["Forest, domain, OUs, objects, group scope and type","Schema and planning an AD structure","AGDLP: accounts, global, domain local, permissions"],lab:"Promote DC01 for lab.local. Design OUs by department, bulk-create 100 users from a CSV with `New-ADUser`, then build AGDLP groups for a Finance share.",r:["ad","madakor","udad","thmad","htbad"]},
+{t:"FSMO roles",p:["The five roles and what breaks without each","Transfer vs seize","Placement best practice"],lab:"Promote DC02. Check holders with `netdom query fsmo`, transfer all roles with `Move-ADDirectoryServerOperationMasterRole`, then power DC02 off for good, seize the roles on DC01 and clean up its metadata.",r:["fsmo","savill","ad"]},
+{t:"Group Policy management",p:["Processing order (LSDOU), inheritance, enforcement, filtering","Windows LAPS, firewall, restricted groups, logon restrictions","Folder redirection, user vs computer settings, loopback"],lab:"Deploy Windows LAPS to the Workstations OU, redirect Documents to \\\\SRV01\\Redirect$, block USB storage, then troubleshoot a GPO that doesn't apply with `gpresult /h report.html`.",r:["gpo","laps","udws","pingc","coursws"]}]},
+{id:"p3",n:"IIS, certificates and advanced AD",s:"IIS, CA, trusts",w:[5,6],g:"Publish secure web services with your own PKI and run AD across sites and forests.",L:[
+{t:"Internet Information Services (IIS)",p:["Sites, bindings, host headers, multiple FQDNs","Application pools and identities","HTTPS redirection, firewall and load balancing"],lab:"Host intranet.lab.local and app.lab.local on one IP with host headers, each in its own application pool, and add an HTTP to HTTPS redirect with URL Rewrite.",r:["iis","udws"]},
+{t:"Certificate Authority (AD CS)",p:["PKI: root vs subordinate, CRL and AIA","Certificate templates and autoenrollment","SSL/TLS and wildcard certificates"],lab:"Install an Enterprise Root CA on CA01, publish a web server template, issue a *.lab.local wildcard and bind it in IIS. Check CRL and AIA with `certutil -verify -urlfetch`. Read about the ESC1 template misconfiguration and make sure yours isn't vulnerable.",r:["adcs","pkis","savill"]},
+{t:"Advanced AD design and replication",p:["Sites, subnets, site links and the KCC","Read-only domain controller and password replication policy","Global Catalog and FSMO placement"],lab:"Create a Branch site and subnet, promote an RODC there and cache only branch users' passwords. Check health with `repadmin /replsummary` and `dcdiag /v`.",r:["ad","savill","htbad"]},
+{t:"Trusts and functional levels",p:["External, forest, shortcut and realm trusts; transitivity","Selective authentication","Domain and forest functional levels"],lab:"Build a second forest, partner.local, add conditional forwarders both ways and create a two-way forest trust with selective authentication. Give one partner group access to a share in lab.local.",r:["ad","thmhack","htbwad"]}]},
+{id:"p4",n:"File services, RDS, WSUS and WDS",s:"Files, RDS, WSUS",w:[7,8],g:"Run the everyday services users depend on: files, remote apps, updates and OS installs.",L:[
+{t:"File server design and permissions",p:["Share vs NTFS permissions, effective access","Access-based enumeration, DFS namespaces","FSRM: quotas, file screens, reports"],lab:"Create department shares with AGDLP groups and access-based enumeration. Add a 5 GB FSRM quota and a file screen that blocks .exe and .mp3, then verify with the Effective Access tab.",r:["fsrm","udws"]},
+{t:"Remote Desktop Services (RDS)",p:["Session Host, Connection Broker, Web Access, Gateway","Licensing per user or per device","RemoteApp publishing and Group Policy settings"],lab:"Do a quick-start RDS deployment, publish Calculator as a RemoteApp, put RD Gateway in front with your wildcard certificate and connect from CL01.",r:["rds","savill"]},
+{t:"WSUS installation and configuration",p:["WID vs SQL database, content storage","Products, classifications, languages","Upstream and downstream servers"],lab:"Install WSUS on SRV01 with WID and sync only Windows 11 and Server 2025 security and critical updates.",r:["wsus"]},
+{t:"WSUS update management",p:["Computer groups, approvals, deadlines","Auto-approval rules","Cleanup wizard and maintenance"],lab:"Create Pilot and Production groups. Approve to Pilot, wait, then approve to Production with a deadline. Run the Server Cleanup Wizard.",r:["wsus"]},
+{t:"WSUS Group Policy configuration",p:["Intranet update service location","Client-side targeting","Automatic update behaviour and schedule"],lab:"Build a GPO that points clients at WSUS with client-side targeting, then confirm on CL01 with `Get-WindowsUpdateLog` and the WindowsUpdate\\AU registry key.",r:["wsus","gpo"]},
+{t:"Windows Deployment Services (WDS)",p:["PXE boot, WDS architecture, DHCP integration","boot.wim vs install.wim, image groups","Network-based OS installation"],lab:"Install WDS on SRV01, add boot and install images, and PXE-boot a blank UEFI VM to install Windows. Write down which DHCP settings were needed and why.",r:["wds","deploy"]}]},
+{id:"p5",n:"Exchange Server and Microsoft 365",s:"Exchange",w:[9,12],g:"Run mail from DNS record to mailbox, keep it highly available, and connect it to the cloud.",L:[
+{t:"Email systems and protocols",p:["MUA, MTA, MDA and the MX record","SMTP 25/587, IMAP 143/993, POP3 110/995","SPF, DKIM, DMARC"],lab:"Look up a real domain's MX, SPF and DMARC records in MxToolbox and explain every part. Later, talk SMTP by hand to your own server after `Test-NetConnection mail.lab.local -Port 25`.",r:["mxt","messer"]},
+{t:"Exchange Server installation",p:["Prerequisites: .NET, VC++ runtimes, UCMA, IIS URL Rewrite","/PrepareSchema and /PrepareAD","Mailbox role and Exchange SE versions"],lab:"Use the Deployment Assistant, prepare AD and install Exchange SE on EX01 (12 to 16 GB RAM). Run HealthChecker.ps1 and fix what it reports.",r:["exda","ex","exnew","cssex","udex"]},
+{t:"Exchange admin center (EAC/ECP)",p:["Navigating the admin center","RBAC role groups","Admin center vs Exchange Management Shell"],lab:"Do every task in this module twice, once in the admin center and once in the shell. Create a role group that can only manage recipients.",r:["ex","udex"]},
+{t:"Mailbox management",p:["User, shared, room and equipment mailboxes","OWA and mailbox policies","Bulk operations in the shell"],lab:"Mail-enable your 100 AD users with `Enable-Mailbox`, create a Helpdesk shared mailbox and an OWA policy that blocks attachments for interns.",r:["ex","udex"]},
+{t:"User configuration",p:["Accepted domains","Email address policies","Logon names and UPN alignment"],lab:"Add the accepted domain lab.az, create an address policy for first.last@lab.az and make each UPN match the primary SMTP address.",r:["ex"]},
+{t:"Exchange DNS configuration",p:["MX, A and Autodiscover records, split-brain DNS","Virtual directory URLs","The Autodiscover service"],lab:"Create mail and autodiscover records, set every virtual directory's internal and external URL to mail.lab.local, and test with Outlook's Test E-mail AutoConfiguration (Ctrl + right-click the tray icon).",r:["ex","rca"]},
+{t:"Send and receive connectors",p:["Default receive connectors and their purpose","Send connector to the internet or a smart host","Message tracking"],lab:"Create a send connector through a smart host and trace a message end to end with `Get-MessageTrackingLog`.",r:["ex","udex"]},
+{t:"SMTP and SMTP relay",p:["Anonymous vs authenticated relay","Restricting relay by IP","Open-relay risks"],lab:"Create a dedicated receive connector that lets only your printer's IP relay outbound mail, then prove another IP is refused.",r:["ex","mxt"]},
+{t:"SSL and security configuration",p:["SAN certificates for mail and autodiscover","Binding to IIS and SMTP; OWA over SSL","Extended Protection, Emergency Mitigation, patching"],lab:"Request a SAN certificate from your CA with `New-ExchangeCertificate`, enable it for IIS and SMTP, and confirm OWA opens on CL01 with no certificate warning.",r:["ex","cssex","adcs"]},
+{t:"Outlook Anywhere and remote access",p:["MAPI over HTTP and Outlook Anywhere","Autodiscover for automatic profile setup","Publishing Exchange safely"],lab:"Create an Outlook profile on CL01 with only an email address and password, then explain each Autodiscover step the client took.",r:["ex","rca"]},
+{t:"Exchange database overview",p:["EDB file, transaction logs, checkpoint","Circular logging and log truncation","Moving mailboxes between databases"],lab:"Create DB02 on its own disk, move 10 mailboxes with `New-MoveRequest`, and check a database's state with `eseutil /mh`.",r:["ex"]},
+{t:"Database Availability Group (DAG)",p:["Active Manager, quorum, file share witness","Database copies and activation preference","Site-resilient DAG design"],lab:"Install EX02, build a two-node DAG with SRV01 as witness, add copies and switch over with `Move-ActiveMailboxDatabase`. Then shut EX01 down and watch the failover.",r:["ex","udex"]},
+{t:"Archives and retention policies",p:["In-place archive mailboxes","Retention tags and policies (MRM)","The Managed Folder Assistant"],lab:"Enable archives for Finance, make a policy that moves mail older than a year to the archive, and run `Start-ManagedFolderAssistant`.",r:["ex"]},
+{t:"Mailbox permissions and limits",p:["Full Access, Send As, Send on Behalf","Storage quotas and message size limits","Forwarding and mail transfer"],lab:"Give the Helpdesk group Full Access and Send As on the shared mailbox, set 2 GB quotas and test each permission from OWA.",r:["ex"]},
+{t:"Public folders and offline address book",p:["Modern public folder mailboxes","Public folder permissions","OAB generation and distribution"],lab:"Create a public folder mailbox and a Projects folder with permissions, then build a custom OAB and force a download in Outlook.",r:["ex"]},
+{t:"Exchange migration",p:["Coexistence and mailbox moves between versions","In-place upgrade from Exchange 2019 to SE","Decommissioning the old server"],lab:"The course migrates 2016 to 2019. Also practise the 2026 path: install a new server, move mailboxes, repoint URLs and remove the old server cleanly.",r:["exnew","exda","exse"]},
+{t:"Microsoft 365 (Office 365) integration",p:["Tenant, custom domains, licensing","Connecting Outlook to Exchange Online","PST import"],lab:"Start a Microsoft 365 trial tenant, add a custom domain, connect Outlook and import a PST with the import service.",r:["m365","udex"]},
+{t:"Exchange hybrid configuration",p:["Microsoft Entra Connect or Cloud Sync","Hybrid Configuration Wizard, OAuth, free/busy","Moving mailboxes to Exchange Online"],lab:"Sync lab users to your trial tenant, run the Hybrid Configuration Wizard and move one mailbox to the cloud and back.",r:["hyb","m365"]}]},
+{id:"p6",n:"Veeam backup and recovery",s:"Veeam",w:[13,14],g:"Prove you can bring back any server, mailbox or file after a disaster.",L:[
+{t:"Veeam architecture",p:["Backup server, proxies, repositories, mount server","Full, incremental, forever-forward, reverse incremental, synthetic full","The 3-2-1-1-0 rule"],lab:"Draw your lab's Veeam architecture, decide where each component runs and why, and commit the diagram to your repository.",r:["vu","vhelp","vhow"]},
+{t:"Veeam installation",p:["System requirements and the PostgreSQL configuration database","Service accounts and least privilege","Community Edition limits"],lab:"Install Veeam Backup and Replication Community Edition on VBR01 and run a first backup of DC01.",r:["vce","vhelp","vhow"]},
+{t:"Veeam with VMware",p:["Adding ESXi and vCenter","Transport modes: Direct SAN, hot-add, network (NBD)","Changed Block Tracking"],lab:"Add the nested ESXi host from pre-work to Veeam, back up a VM and find which transport mode the job log used.",r:["vhelp","vhow","wlam"]},
+{t:"Backup network design",p:["Dedicated backup network or VLAN","Preferred networks and throttling","Firewall ports Veeam needs"],lab:"Add a second NIC on a backup network, set it as preferred and prove the traffic uses it with Resource Monitor.",r:["vhelp"]},
+{t:"Storage design and repositories",p:["ReFS block cloning and XFS reflink","Hardened Linux repository and immutability","Scale-out backup repository"],lab:"Create a ReFS repository on Windows and a hardened Ubuntu repository with 7-day immutability. Try to delete an immutable backup and note what happens.",r:["vhelp","vu"]},
+{t:"Creating backup jobs",p:["Application-aware processing","Retention and GFS","SureBackup verification"],lab:"Back up DC01, EX01 and SRV01 with application-aware processing, daily retention and weekly GFS, then add a SureBackup job.",r:["vhow","vhelp"]},
+{t:"Replication and data recovery",p:["Replicas, failover and failback","Instant VM Recovery","File-level restore"],lab:"Replicate SRV01 to a second host, fail over and fail back. Then Instant-Recover a VM and time how long it takes to boot.",r:["vhow","vhelp"]},
+{t:"Active Directory backup",p:["Application-aware backup of domain controllers","Veeam Explorer for AD: object and attribute restore","Authoritative vs non-authoritative restore"],lab:"Delete an OU with 20 users, then restore it, group memberships included, with Veeam Explorer for Active Directory.",r:["vhow","vhelp","ad"]},
+{t:"Exchange Server backup",p:["Log truncation after backup","Veeam Explorer for Exchange","Item and mailbox restore"],lab:"Back up EX01, delete a mailbox folder and restore it with Veeam Explorer for Exchange.",r:["vhow","vhelp"]},
+{t:"Windows file system recovery",p:["File-level restore from image backups","Veeam Agent for Windows","Restoring permissions"],lab:"Restore a deleted share folder with its NTFS permissions intact, then protect a standalone machine with Veeam Agent.",r:["vhow","vhelp"]}]},
+{id:"p7",n:"Configuration Manager (SCCM)",s:"SCCM",w:[15,16],g:"Manage hundreds of endpoints from one console: apps, updates and inventory.",L:[
+{t:"Overview of Configuration Manager",p:["Site hierarchy: CAS, primary, secondary","Site system roles, boundaries and boundary groups","Co-management with Intune"],lab:"Draw a site design for a 2,000-device company with a head office and three branches, then compare it with what Intune alone would do.",r:["cm","prajwal","intune"]},
+{t:"Installing SCCM prerequisites",p:["SQL Server with the right collation, and WSUS for the update point","Windows ADK and the WinPE add-on","AD schema extension and the System Management container"],lab:"Follow Microsoft's lab guide: extend the schema, create System Management with permissions, install SQL Server with SQL_Latin1_General_CP1_CI_AS, then WSUS and the ADK on CM01 (16 GB RAM).",r:["cmlab","sql","recast","wnoob"]},
+{t:"Microsoft Deployment Toolkit (MDT)",p:["Deployment share and task sequences","Build and capture a reference image","Where MDT stands today"],lab:"Build a deployment share and capture a reference Windows image. Check Microsoft's current support status for MDT before relying on it at work.",r:["mdt","deploy"]},
+{t:"SCCM installation and initial configuration",p:["Primary site install","Console tour: workspaces and nodes","Site status and component logs (CMTrace)"],lab:"Install a standalone primary site, then read ConfigMgrSetup.log and sitecomp.log in CMTrace and explain what they show.",r:["cmlab","prajwal","udcm"]},
+{t:"Client discovery and agent deployment",p:["AD system and user discovery","Boundaries and boundary groups","Client push, manual install, ccmsetup.log"],lab:"Enable discovery, create a boundary group for 10.10.10.0/24, push the client to CL01 and CL02, and troubleshoot with ccmsetup.log.",r:["cm","prajwal","scd"]},
+{t:"Application deployment",p:[".msi vs .exe, detection methods","Collections, required vs available","Supersedence and uninstall"],lab:"Deploy 7-Zip (MSI) as required and Notepad++ (EXE) as available in Software Center, then supersede 7-Zip with a newer version.",r:["cm","udcm","scd"]},
+{t:"Deploying updates to endpoints",p:["Software update point","Automatic deployment rules","Maintenance windows"],lab:"Create an automatic deployment rule for Patch Tuesday that reaches Pilot first and Production a week later, inside a maintenance window.",r:["cm","scd"]},
+{t:"Reporting and inventory",p:["Hardware and software inventory","Reporting services point","CMPivot real-time queries"],lab:"Install the reporting point, run a low-free-disk-space report and use CMPivot to find every device missing a given update.",r:["cm","prajwal"]},
+{t:"Advanced settings and customisation",p:["Client settings and their priority","Query-based collections (WQL)","OS deployment task sequences"],lab:"Create a WQL collection of all Windows 11 laptops with its own client settings. Stretch goal: deploy Windows with a task sequence.",r:["cm","wnoob","udcm","mscert"]}]},
+{id:"p8",n:"VMware vSphere",s:"VMware",w:[17,20],g:"Build, cluster, protect and patch a vSphere environment without downtime.",L:[
+{t:"Fundamentals of virtualization",p:["Type 1 vs type 2 hypervisors","vSphere architecture: ESXi, vCenter, clients","CPU, memory and storage virtualization"],lab:"Explain in your repository why a company would move 40 physical servers onto 3 ESXi hosts. Include numbers for power, space and recovery time.",r:["vsd","hol","vhto"]},
+{t:"ESXi installation and initial configuration",p:["Install, DCUI, Host Client","NTP, DNS, SSH, lockdown mode","Free ESXi 8.0 U3e limits"],lab:"Install two nested ESXi hosts in Workstation Pro (4 vCPU and 12 GB each, hardware virtualization exposed) and configure NTP and DNS records for both.",r:["esxf","wlam","vhto"]},
+{t:"ESXi network architecture",p:["Standard vSwitches, port groups, uplinks","VMkernel ports: management, vMotion, storage","Security policies"],lab:"Create separate port groups for VMs, vMotion and storage, each with its own VMkernel adapter.",r:["vsd","hol"]},
+{t:"Advanced network configuration",p:["VLAN tagging: EST, VST, VGT","NIC teaming and load-balancing policies","Trunking on L3 switches"],lab:"In Packet Tracer configure an 802.1Q trunk with VLANs 10, 20 and 30 on an L3 switch. Mirror the same VLANs as ESXi port groups and test failover by disconnecting an uplink.",r:["jitl","pt","vsd"]},
+{t:"VMware Tools and VM networking",p:["VMware Tools and open-vm-tools","VMXNET3 vs E1000","OVF and OVA export and import"],lab:"Install VMware Tools, switch a VM to VMXNET3, export it as OVF and import it as a template.",r:["vsd","hol"]},
+{t:"ESXi storage architecture",p:["VMFS vs NFS datastores","Thin vs thick provisioning","Storage adapters and paths"],lab:"Create a VMFS datastore, compare thin and thick disks and watch the real space each uses.",r:["vsd","hol"]},
+{t:"Advanced storage: SAN, NAS, vSAN",p:["iSCSI SAN and the software adapter","NFS NAS datastores","vSAN concepts"],lab:"Run TrueNAS as a VM, present one iSCSI LUN and one NFS export to both hosts and mount them as shared datastores.",r:["tnas","vsd","wlam"]},
+{t:"SAN and NAS design considerations",p:["Multipathing and path policies","Dedicated storage networks, jumbo frames","Capacity, IOPS and failure domains"],lab:"Add a second iSCSI path, set Round Robin and prove storage survives an uplink failure.",r:["vsd","wlam"]},
+{t:"Installing and configuring vCenter",p:["Two-stage VCSA deployment","SSO domain, datacenters, adding hosts","Roles and permissions"],lab:"Deploy a Tiny VCSA (14 GB RAM, 60-day evaluation), create a datacenter, add both hosts and give a junior account read-only access.",r:["vsd","hol","wlam","udvs"]},
+{t:"Virtual machine management",p:["Templates, clones, customisation specs","Snapshots, and why they are not backups","vMotion overview"],lab:"Deploy three VMs from a template with a customisation spec. Take a snapshot, change something, revert, then delete it and watch the consolidation.",r:["vsd","hol"]},
+{t:"vCenter network configuration",p:["vSphere Distributed Switch","Migrating from standard to distributed switches","Port-group policies at scale"],lab:"Create a distributed switch and migrate management and VM networks to it without losing connectivity.",r:["vsd","hol"]},
+{t:"VMware cluster architecture",p:["HA: heartbeats, admission control, isolation response","DRS: automation levels and rules","EVC"],lab:"On paper, size a three-host cluster for N+1: how much RAM can you safely allocate? Then explain HA isolation response in your own words.",r:["vsd","hol"]},
+{t:"Cluster setup and implementation",p:["Creating a cluster","Enabling HA and DRS","Affinity and anti-affinity rules"],lab:"Create a cluster from both hosts with shared storage, enable HA and DRS, and add an anti-affinity rule so DC01 and DC02 never run on the same host.",r:["vsd","hol"]},
+{t:"vMotion and load balancing",p:["vMotion requirements and network","Storage vMotion","DRS load balancing"],lab:"Live-migrate a VM while a continuous ping runs, then do a Storage vMotion between datastores and count dropped pings.",r:["vsd","hol"]},
+{t:"Backup and recovery in VMware",p:["VCSA file-based backup","ESXi configuration backup","Image backups with Veeam"],lab:"Schedule a VCSA file-based backup to an SMB or SFTP target, and back up an ESXi host's configuration with `vim-cmd hostsvc/firmware/backup_config`.",r:["vsd","vhelp"]},
+{t:"Update and patch management",p:["vSphere Lifecycle Manager images","Patching the VCSA","esxcli software profile update"],lab:"Patch the VCSA first, then remediate the hosts one at a time with Lifecycle Manager in maintenance mode, with no VM downtime.",r:["vsd","wlam","vcp"]}]},
+{id:"p9",n:"Capstone and certification",s:"Capstone",w:null,when:"Week 20 and after, from May 2027",tag:"Wk 20+",g:"Prove it all works together, write it up like a professional, and decide on AZ-802.",L:[
+{t:"Capstone: a small company in your lab",p:["A domain with two departments and AGDLP groups","A drive mapped by GPO, with DNS and DHCP for clients","An intranet on IIS over HTTPS, and a documented backup and restore test"],lab:"Rebuild from empty VMs without a video. Create Sales and Finance OUs with AGDLP groups, a share mapped as S: by GPO, DHCP and DNS for CL01, an intranet on IIS with a certificate from your CA, and a Veeam backup. Then delete a folder and restore it, timing each step. Publish the diagram, IP table, runbook and proof-script output to GitHub.",r:["madakor","mlad","pingc","goad"]},
+{t:"Troubleshooting incidents and write-ups",p:["Recover a deleted file and time it","Document one DNS, GPO or access incident","Symptom, impact, cause, fix, prevention"],lab:"Use the teacher's Troubleshoot mode for three broken-lab tickets, or have a friend break three things without telling you what. Fix each one starting from the client side, and write an incident record for each in 09-capstone.",r:["thmad","htbwad"]},
+{t:"AZ-802 readiness check",p:["Skills measured as a checklist","Hybrid skills on top of on-premises ones","Decide whether the exam fee is worth it now"],lab:"Copy every skill from the AZ-802 study guide into a table in your repository and mark each one Done in lab, Read only or Not yet. Book only when 80% are done in the lab.",r:["az802sg","az802ex","az802","mlad","mlnet"]}]},
+{id:"p10",n:"ITIL Foundation (Version 5)",s:"ITIL v5",w:null,par:true,when:"Parallel track, about 5 weeks, starting after CCNA",tag:"Parallel",g:"Pass ITIL Foundation Version 5 with confident English exam vocabulary, in 2–3 sessions of 45 minutes a week beside the infrastructure classes.",tip:"Book only after two timed practice papers at 32/40 or better. The exam isn't offered in Russian, so learn with Russian explanations but keep an English glossary. If the week feels heavy, cut ITIL to two hours a week or move the exam date; protect your university exams.",L:[
+{t:"Key terms and service relationships",p:["Value, outcome, output, cost and risk","Product, service, utility and warranty","Service relationships: provider and consumer roles"],lab:"Start a two-column glossary (English term, Russian explanation) in 10-itil, and add one example from your lab or job for each term.",r:["itilsyl","itilvi","itilpl","clev"]},
+{t:"Value system, guiding principles, governance, improvement",p:["The value system and how its parts connect","Guiding principles as decision rules","Governance and continual improvement"],lab:"For each principle write one English sentence, a Russian explanation, a lab example and the principle it's most often confused with.",r:["itilsyl","itilvi","itilpl","itilru"]},
+{t:"Lifecycle, four dimensions and practices",p:["The product and service lifecycle","The four dimensions","How the practices fit together"],lab:"Map each practice on the syllabus to something you did in the lab: incidents, problems, changes, the service desk.",r:["itilsyl","itilpl","itilvi"]},
+{t:"Weak topics and timed practice",p:["Traffic-light every learning outcome","Flashcards for definitions","Mixed questions at 90 seconds each"],lab:"Mark every syllabus outcome green, amber or red. Drill only amber and red, and do a timed set of 15 questions twice this week.",r:["itilsyl","itilfaq","uditil"]},
+{t:"Mock exams and booking",p:["Two timed papers at 32/40 or better","Explain every wrong answer","Book with the extra-time accommodation"],lab:"Take two full timed papers (40 questions, 60 minutes). If both score 32 or more and you can explain every miss, compare prices and book.",r:["itil5","itilfaq","itil4"]}]}
+];
+P.forEach(p=>p.L.forEach((l,i)=>{l.id=p.id+"-"+(i+1);l.ph=p;(ADD[l.id]||[]).forEach(k=>{if(R[k]&&!l.r.includes(k))l.r.push(k)})}));
+const DEEP=/*DEEP*/{};
+const ALL=P.flatMap(p=>p.L);
+const BY=Object.fromEntries(ALL.map(l=>[l.id,l]));
+const VMS=[["OPNsense","Router, NAT and VPN, 10.10.10.1","1","1 GB","Always"],["DC01","AD DS, DNS, DHCP, .10","2","4 GB","Always"],["DC02","Second DC, FSMO, DHCP failover, .11","2","3 GB","Weeks 1–8"],["SRV01","File, FSRM, IIS, WSUS, WDS, DAG witness, .20","2","4 GB","Weeks 1–12"],["CA01","Enterprise CA, .21","2","2 GB","Week 5 on"],["EX01, EX02","Exchange SE and DAG, .30 and .31","4","12–16 GB each","Weeks 9–12"],["VBR01","Veeam Backup and Replication, .50","2","8 GB","Weeks 13–14"],["CM01","Configuration Manager and SQL Server, .40","4","12–16 GB","Weeks 15–16"],["ESX01, ESX02","Nested ESXi hosts, .61 and .62","4","12 GB each","Pre-work, weeks 13–20"],["VCSA","vCenter Server (Tiny), .60","2","14 GB","Weeks 17–20"],["TrueNAS","iSCSI and NFS storage, .70","2","8 GB","Weeks 17–20"],["CL01, CL02","Windows 11 clients on DHCP","2","4 GB each","Always"]];
+const NOTES=[
+["Exchange 2016 and 2019 are out of support","Both left support on 14 October 2025. The current version is Exchange Server Subscription Edition (SE), and 2019 CU14 or CU15 can upgrade in place to SE. Learn the course's 2016 to 2019 migration, then practise 2019 to SE. Never expose an out-of-support Exchange lab to the internet.","exeos"],
+["Start with ITIL Version 5","PeopleCert plans to retire the ITIL 4 modules on 31 December 2027, so a new candidate should start with ITIL Foundation (Version 5). The exam isn't offered in Russian, and ITIL 4 question banks aren't valid practice for Version 5.","itil5"],
+["Older videos show older menus","Many good Russian videos cover Server 2012–2019, SCCM 2012 or Veeam 11. Use them for concepts, then follow current Microsoft Learn, Broadcom or Veeam docs for exact steps.","ruadd"],
+["AZ-800 and AZ-801 retire","Both exams retire on 30 September 2026. Microsoft's replacement is AZ-802 for the Windows Server Administrator Associate credential. Check the current exam page before booking.","az802"],
+["WSUS is deprecated, not dead","Microsoft stopped adding features to WSUS but still ships it in Windows Server 2025, and many companies run it. Learn it, and learn how Intune, Windows Autopatch and Configuration Manager replace it.","wsus"],
+["Free ESXi is back, with limits","Broadcom brought back a free ESXi with 8.0 Update 3e: up to 2 physical CPUs and 8 vCPUs per VM, no vCenter and no support. The download needs a Broadcom account.","esxf"],
+["Veeam certification moved","Veeam University's free tier gives onboarding courses and certificates, but the exam requires the paid course. Veeam's site says VMCE was replaced by VMCE+ in 2026, so confirm before paying.","vu"],
+["PPTP is broken","Learn PPTP for exam questions only. In production use IKEv2, SSTP or a modern VPN such as WireGuard or OpenVPN.","ras"],
+["Product names changed","Office 365 is now Microsoft 365, Azure AD is Microsoft Entra ID, Azure AD Connect is Entra Connect, and SCCM is Configuration Manager. Use the new names in interviews.","m365"],
+["Deployment is moving away from WDS and MDT","Microsoft is steering OS deployment toward Configuration Manager task sequences and Windows Autopilot. Learn the course tools, then check their current support status.","deploy"],
+["VMware Workstation Pro is free","Broadcom made Workstation Pro free, so it is the easiest way to run nested ESXi and the whole lab on one PC.","wlam"]];
+const STEPS=[["Learn","Watch and read before class, so class time answers questions instead of introducing words."],["Build","Redo the class lab alone, from an empty VM, without the video."],["Break","Cause a failure on purpose: stop a service, delete a record, unplug a NIC."],["Fix","Find it with logs and commands, never by reinstalling."],["Document","Write the lab note and push it to GitHub the same week."],["Teach","Explain it to your teacher and pass the quiz with 5 of 6 or better."]];
+const WEEK=[["Mon","University 17:50–22:00. Before it: flashcards or subnetting","15 min"],["Tue","University. Before it: read the next lesson's deep dive","20 min"],["Wed","Class 19:00–21:00 clashes with university. Watch the recording, or catch up Thursday","Ask Ingress",2],["Thu","Rebuild the class lab alone, without the video","1.5 h"],["Fri","Break and fix, write the lab note, then ITIL","1.5 h + 45 min"],["Sat","Class 10:00–12:00, then ITIL","2 h + 45 min",1],["Sun","TryHackMe or HTB room, push notes to GitHub","1.5 h"]];
+const START=new Date(2026,11,25);
+const TLINE=[["14–16 Dec 2026","RHCSA exam","Your main focus this week. Don't start new course work.",new Date(2026,11,16)],["20 Dec 2026","CCNA attempt","Use the networking lessons here as revision only. If it doesn't go your way, the score report plans your next attempt.",new Date(2026,11,20)],["21–24 Dec","Pre-work","Build the lab host, DC01 and CL01, and start your GitHub notebook.",new Date(2026,11,24)],["25 Dec – 13 May 2027","Infrastructure course, 20 weeks","Two classes a week plus about 4–5 hours of your own lab time.",new Date(2027,4,13)],["From January 2027","ITIL Foundation (Version 5)","2–3 sessions of 45 minutes a week. Book after two practice papers at 32/40 or better.",null],["After the course","Choose your next path","Go deeper in infrastructure (AZ-802, VMware, Veeam) or return to Holberton for cybersecurity and AI security. For infrastructure jobs, finishing this track first is the stronger default.",null]];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>");
+const dfmt=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+const wkStart=w=>new Date(START.getFullYear(),START.getMonth(),START.getDate()+7*(w-1));
+const wkEnd=w=>new Date(START.getFullYear(),START.getMonth(),START.getDate()+7*w-1);
+const span=p=>p.when?p.when:p.w?("Weeks "+p.w[0]+"–"+p.w[1]+", "+dfmt(wkStart(p.w[0]))+" to "+dfmt(wkEnd(p.w[1]))):"Now until "+dfmt(new Date(START.getFullYear(),START.getMonth(),START.getDate()-1));
+const KEY="eit-hub-v1";
+let S={done:{},scores:{}};
+try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&typeof v==="object"){S.done=v.done||{};S.scores=v.scores||{}}}catch(e){}
+let ref=null,loaded=false,writing=false,dirty=false,tmr=null;
+const pend={done:{},scores:{}};
+const setSync=t=>{$("#sync").textContent=t};
+const better=(a,b)=>!b||(a.r/a.t)>(b.r/b.t);
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!ref)return;clearTimeout(tmr);tmr=setTimeout(flush,600)}
+async function flush(){if(!ref)return;if(writing){dirty=true;return}writing=true;try{await ref.set({done:S.done,scores:S.scores,updated:Date.now()});setSync("Progress syncs to your Claude account, so it follows you to any device.")}catch(e){setSync("Saved in this browser. Account sync failed, and will retry on your next change.")}writing=false;if(dirty){dirty=false;flush()}}
+function setDone(id,v){if(v)S.done[id]=true;else delete S.done[id];if(!loaded)pend.done[id]=v;persist();refresh()}
+function setScore(id,r,t){const n={r,t};if(better(n,S.scores[id])){S.scores[id]=n;if(!loaded)pend.scores[id]=n;persist();refresh()}}
+const nextL=()=>ALL.find(l=>!S.done[l.id]&&!l.ph.par);
+const nextPar=()=>ALL.find(l=>!S.done[l.id]&&l.ph.par);
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const OPEN=new Set();
+document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.matches&&d.matches("details[data-d]")){if(d.open)OPEN.add(d.dataset.d);else OPEN.delete(d.dataset.d)}},true);
+function uHTML(lines){let h="",list=null;const close=()=>{if(list){h+="</"+list+">";list=null}};lines.forEach(t=>{let m;if((m=t.match(/^- (.*)/))){if(list!=="ul"){close();h+="<ul>";list="ul"}h+="<li>"+fmt(m[1])+"</li>"}else if((m=t.match(/^\d+\. (.*)/))){if(list!=="ol"){close();h+="<ol>";list="ol"}h+="<li>"+fmt(m[1])+"</li>"}else{close();h+="<p>"+fmt(t)+"</p>"}});close();return h}
+function deep(l){const d=DEEP[l.id];if(!d)return"";const sec=(t,b,w)=>'<section'+(w?' class="wide"':"")+"><h5>"+esc(t)+"</h5>"+b+"</section>";let h=sec("How it works",uHTML(d.u),1);if(d.c)h+=sec(d.h||"Key commands",'<div class="pre"><button class="cp" type="button">Copy</button><pre><code>'+esc(d.c)+"</code></pre></div>",1);if(d.v.length)h+=sec("Prove it works","<ul>"+d.v.map(x=>"<li>"+fmt(x)+"</li>").join("")+"</ul>");if(d.f.length)h+=sec("When it breaks",'<dl class="fx">'+d.f.map(x=>"<dt>"+fmt(x[0])+"</dt><dd>"+fmt(x[1])+"</dd>").join("")+"</dl>");if(d.i.length)h+=sec("Interview questions","<ol>"+d.i.map(x=>"<li>"+fmt(x)+"</li>").join("")+'</ol><button class="btn sm" type="button" data-ask="interview" data-id="'+l.id+'">Practise with the teacher</button>');if(d.g.length)h+=sec("English → Russian",'<table class="gl"><tbody>'+d.g.map(x=>"<tr><td>"+esc(x[0])+"</td><td>"+esc(x[1])+"</td></tr>").join("")+"</tbody></table>");return'<details class="deep" data-d="'+l.id+'"'+(OPEN.has(l.id)?" open":"")+'><summary>Deep dive: how it works, commands, troubleshooting, terms</summary><div class="dg">'+h+"</div></details>"}
+function renderTL(){const t=today();let cur=false;$("#tline").innerHTML=TLINE.map(x=>{let c="";if(x[3]&&x[3]<t)c="past";else if(!cur){c="now";cur=true}return'<li class="'+c+'"><time>'+esc(x[0])+"</time><b>"+esc(x[1])+"</b><span>"+esc(x[2])+"</span></li>"}).join("")}
+function calPhase(){const now=new Date();const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());const days=Math.round((START-today)/864e5);if(days>0)return{pre:true,days,p:P[0]};const wk=Math.floor(-days/7)+1;if(wk>20)return{over:true};return{wk,p:P.find(p=>p.w&&wk>=p.w[0]&&wk<=p.w[1])}}
+function renderStats(){const n=Object.keys(S.done).filter(k=>BY[k]).length;const q=Object.values(S.scores);const avg=q.length?Math.round(100*q.reduce((a,s)=>a+s.r/s.t,0)/q.length):0;const c=calPhase();const when=c.pre?c.days+" days":c.over?"Done":"Week "+c.wk;$("#stats").innerHTML=[[n+" / "+ALL.length,"lessons done"],[q.length?avg+"%":"None yet","quiz average"],[when,c.pre?"until class starts":c.over?"20 weeks complete":"of 20"]].map(s=>'<div class="stat"><b>'+esc(s[0])+"</b><span>"+esc(s[1])+"</span></div>").join("")}
+function renderRack(){const nx=nextL();const n=Object.keys(S.done).filter(k=>BY[k]).length;const pct=Math.round(100*n/ALL.length);$("#rack").innerHTML='<div class="status"><span class="read mono">'+pct+'%</span><span class="sbar"><i style="width:'+pct+'%"></i></span><small>'+n+" of "+ALL.length+"</small></div>"+P.map(p=>{const d=p.L.filter(l=>S.done[l.id]).length;return'<button class="unit" type="button" data-go="'+p.id+'"><span class="u-n">'+esc(p.s)+'</span><span class="u-w">'+esc(p.tag||(p.w?"Wk "+p.w[0]+"–"+p.w[1]:"Now"))+'</span><span class="leds">'+p.L.map(l=>'<i class="led'+(S.done[l.id]?" on":nx&&nx.id===l.id?" nx":"")+'" title="'+esc(l.t)+'"></i>').join("")+'</span><span class="u-p">'+Math.round(100*d/p.L.length)+"%</span></button>"}).join("")}
+function renderNext(){const nx=nextL();const c=calPhase();const t=today();let cal;if(c.pre&&t<=new Date(2026,11,16))cal="<b>RHCSA comes first.</b> Your exam is 14–16 December, so don't start this course yet. Class starts 25 December, in "+c.days+" days.";else if(c.pre&&t<=new Date(2026,11,20))cal="<b>CCNA next.</b> Your attempt is on 20 December. The networking lessons here overlap, so use them as revision, not new work.";else if(c.pre)cal="<b>Class starts Friday 25 December</b>, in "+c.days+" days. Use them for pre-work: the lab, subnetting and PowerShell.";else if(c.over)cal="<b>All 20 weeks are over.</b> Keep labbing and book your first certification exam.";else{const i=P.indexOf(c.p);const exp=P.slice(0,i).reduce((a,p)=>a+p.L.length,0);const got=P.slice(0,i).reduce((a,p)=>a+p.L.filter(l=>S.done[l.id]).length,0);cal="<b>Week "+c.wk+": "+esc(c.p.n)+".</b> "+(exp-got>0?(exp-got)+" earlier lessons still open. Catch up before the next class.":"You are on track with the calendar.")}
+const np=nextPar();
+if(!nx){$("#next").innerHTML='<p class="k">Finished</p><h3>Every lesson is done.</h3><p class="labt">Go back through your quiz scores and redo any below 5 of 6, then book an exam.</p><div class="cal">'+cal+"</div>";return}
+$("#next").innerHTML='<p class="k">Up next</p><h3>'+esc(nx.t)+'</h3><p class="meta">'+esc(nx.ph.n)+" · "+esc(span(nx.ph))+'</p><p class="labt"><b>Lab:</b> '+fmt(nx.lab)+'</p><div class="btns"><button class="btn pri" type="button" data-done="'+nx.id+'">Mark done</button><button class="btn" type="button" data-ask="explain" data-id="'+nx.id+'">Explain it</button><button class="btn acc" type="button" data-ask="quiz" data-id="'+nx.id+'">Quiz me</button></div>'+(np?'<p class="par"><b>Parallel, ITIL:</b> '+esc(np.t)+"</p>":"")+'<div class="cal">'+cal+"</div>"}
+function lesson(l){const sc=S.scores[l.id];return'<article class="les'+(S.done[l.id]?" done":"")+'" id="'+l.id+'"><label class="chk"><input type="checkbox" data-id="'+l.id+'"'+(S.done[l.id]?" checked":"")+' aria-label="Done: '+esc(l.t)+'"></label><div><h4>'+esc(l.t)+(S.done[l.id]?'<span class="tag">Done</span>':"")+(sc?'<span class="tag">Quiz '+sc.r+"/"+sc.t+"</span>":"")+'</h4><ul class="pts">'+l.p.map(x=>"<li>"+esc(x)+"</li>").join("")+'</ul><p class="lab"><b>Lab:</b> '+fmt(l.lab)+'</p><div class="res">'+l.r.map(k=>{const x=R[k];return'<a class="chip" href="'+esc(x[1])+'" target="_blank" rel="noopener"><em>'+KIND[x[2]]+"</em>"+(x[5]==="ru"?'<span class="ru">RU</span>':"")+esc(x[0])+"</a>"}).join("")+"</div>"+deep(l)+'</div><div class="act"><button class="btn" type="button" data-ask="explain" data-id="'+l.id+'">Explain</button><button class="btn" type="button" data-ask="quiz" data-id="'+l.id+'">Quiz me</button></div></article>'}
+function renderRoad(){$("#roadmap").innerHTML=P.map((p,i)=>{const d=p.L.filter(l=>S.done[l.id]).length;return'<section class="band" id="'+p.id+'"'+(i%2?' style="background:color-mix(in srgb,var(--ink) 4%,var(--bg))"':"")+'><div class="wrap"><header class="ph"><div><h2>'+esc(p.n)+'</h2><p class="pmeta">'+esc(span(p))+" · "+d+" of "+p.L.length+' done</p></div><p class="goal">'+esc(p.g)+"</p></header>"+(p.tip?'<p class="tip">'+esc(p.tip)+"</p>":"")+p.L.map(lesson).join("")+"</div></section>"}).join("")}
+function refresh(){renderStats();renderTL();renderRack();renderNext();const y=scrollY;renderRoad();scrollTo(0,y)}
+$("#vms").innerHTML=VMS.map(v=>'<tr><td data-l="VM" class="nw"><b>'+esc(v[0])+'</b></td><td data-l="Roles">'+esc(v[1])+'</td><td data-l="vCPU">'+v[2]+'</td><td data-l="RAM" class="nw">'+esc(v[3])+'</td><td data-l="Needed">'+esc(v[4])+"</td></tr>").join("");
+$("#nts").innerHTML=NOTES.map(n=>'<div class="note"><h3>'+esc(n[0])+"</h3><p>"+esc(n[1])+'</p><a href="'+esc(R[n[2]][1])+'" target="_blank" rel="noopener">'+esc(R[n[2]][0])+"</a></div>").join("");
+$("#steps").innerHTML=STEPS.map(s=>'<div class="step"><b>'+s[0]+"</b><span>"+s[1]+"</span></div>").join("");
+$("#week").innerHTML=WEEK.map(d=>'<div class="day'+(d[3]===1?" cls":d[3]===2?" warn":"")+'"><b>'+d[0]+"</b><span>"+d[1]+"<br>"+d[2]+"</span></div>").join("");
+let kf="all",qf="",ruf=false;
+function renderLib(){const keys=Object.keys(R).filter(k=>(kf==="all"||R[k][2]===kf)&&(!ruf||R[k][5]==="ru")&&(!qf||R[k][0].toLowerCase().includes(qf)));const h=Object.keys(AREA).map(a=>{const ks=keys.filter(k=>R[k][3]===a);if(!ks.length)return"";return'<h3 class="area">'+esc(AREA[a])+'</h3><div class="lg">'+ks.map(k=>{const x=R[k];return'<a class="card" href="'+esc(x[1])+'" target="_blank" rel="noopener"><span class="kd"><span>'+KIND[x[2]]+(x[5]==="ru"?' <span class="ru">RU</span>':"")+"</span><span>"+esc(x[4])+"</span></span><b>"+esc(x[0])+"</b></a>"}).join("")+"</div>"}).join("");$("#lib").innerHTML=h||'<p class="empty">Nothing matches. Try another word.</p>'}
+$("#lf").innerHTML=[["all","All"]].concat(Object.entries(KIND)).map(k=>'<button class="fb" type="button" data-k="'+k[0]+'" aria-pressed="'+(k[0]==="all")+'">'+k[1]+"</button>").join("")+'<button class="fb" type="button" data-ru="1" aria-pressed="false">Russian only</button><input id="lq" type="search" placeholder="Search the library" aria-label="Search the library">';
+$("#lf").addEventListener("click",e=>{const b=e.target.closest(".fb");if(!b)return;if(b.dataset.ru){ruf=!ruf;b.setAttribute("aria-pressed",String(ruf))}else{kf=b.dataset.k;document.querySelectorAll(".fb[data-k]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))}renderLib()});
+$("#lq").addEventListener("input",e=>{qf=e.target.value.trim().toLowerCase();renderLib()});
+$("#tl").innerHTML=P.map(p=>'<optgroup label="'+esc(p.n)+'">'+p.L.map(l=>'<option value="'+l.id+'">'+esc(l.t)+"</option>").join("")+"</optgroup>").join("");
+try{const v=JSON.parse(localStorage.getItem("eit-hub-t")||"null");if(v){if(v.lang)$("#tlang").value=v.lang;if(v.lev)$("#tlev").value=v.lev}}catch(e){}
+const saveT=()=>{try{localStorage.setItem("eit-hub-t",JSON.stringify({lang:$("#tlang").value,lev:$("#tlev").value}))}catch(e){}};
+$("#tlang").addEventListener("change",saveT);$("#tlev").addEventListener("change",saveT);
+refresh();renderLib();
+const md=src=>esc(src).split("```").map((p,i)=>{if(i%2){const nl=p.indexOf("\n");const code=nl>=0&&/^[\w+-]*$/.test(p.slice(0,nl).trim())?p.slice(nl+1):p;return'<div class="pre"><button class="cp" type="button">Copy</button><pre><code>'+code.replace(/\n$/,"")+"</code></pre></div>"}return blocks(p)}).join("");
+const inl=s=>s.replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>");
+function blocks(t){let h="",list=null;const close=()=>{if(list){h+="</"+list+">";list=null}};for(const raw of t.split("\n")){const l=raw.trim();let m;if(!l){close();continue}if((m=l.match(/^#{1,4}\s+(.*)/))){close();h+="<h5>"+inl(m[1])+"</h5>";continue}if((m=l.match(/^[-*]\s+(.*)/))){if(list!=="ul"){close();h+="<ul>";list="ul"}h+="<li>"+inl(m[1])+"</li>";continue}if((m=l.match(/^\d+[.)]\s+(.*)/))){if(list!=="ol"){close();h+="<ol>";list="ol"}h+="<li>"+inl(m[1])+"</li>";continue}close();h+="<p>"+inl(l)+"</p>"}close();return h}
+const T={msgs:[],busy:false,ctrl:null};
+const out=$("#tout");
+function addMsg(cls,html,text){const d=document.createElement("div");d.className="msg "+cls;if(text!=null)d.textContent=text;else d.innerHTML=html;out.append(d);out.scrollTop=out.scrollHeight;return d}
+function openT(id,mode){if(!id&&!T.msgs.length){const nx=nextL();if(nx)id=nx.id}if(id&&$("#tl").value!==id){$("#tl").value=id;resetT()}document.body.classList.add("t-open");if(mode)ask(mode);else setTimeout(()=>$("#tq").focus(),260)}
+function closeT(){document.body.classList.remove("t-open")}
+function resetT(){if(T.ctrl)T.ctrl.abort();T.msgs=[];out.innerHTML='<p class="empty">New lesson selected. Choose a mode or ask a question.</p>'}
+function ctx(){const l=BY[$("#tl").value];const lang=$("#tlang").value;const lev=$("#tlev").value;return"You are a senior enterprise infrastructure engineer and a patient but demanding teacher. Your student is in a 20-week Enterprise IT Infrastructure Administration course (networking, Windows Server and Active Directory, Exchange, Veeam, Configuration Manager, VMware vSphere) and wants deep, job-ready understanding, not just clicks. Teach like a mentor: why it exists, how it works underneath, exactly how to do it (PowerShell or CLI first, then the GUI path), how to verify it, common mistakes, and how real companies use it. Be accurate and current for 2026 (Windows Server 2025, Exchange Server SE, vSphere 8, Microsoft Entra ID naming); say clearly when something is deprecated. Answer in "+lang+", keeping technical terms and commands in English. Student level: "+lev+".\n\nLesson: \""+l.t+"\" (module: "+l.ph.n+"). Syllabus points: "+l.p.join("; ")+". Lab task from the course plan: "+l.lab.replace(/`/g,"")+"\nStudent's lab: Windows Server 2025 domain lab.local on 10.10.10.0/24 with OPNsense 10.10.10.1, DC01 .10, DC02 .11, SRV01 .20 (file, IIS, WSUS, WDS), CA01 .21, EX01 .30, EX02 .31, CM01 .40, VBR01 .50, VCSA .60, ESX01 .61, ESX02 .62, TrueNAS .70, Windows 11 clients CL01 and CL02 on DHCP. Use these names in examples.\nStudent background: IT support experience, Linux (preparing for RHCSA) and CCNA-level networking. Russian explanations help, but always give the English interface names, cmdlets and exam terms. Recommend free resources first; the student's budget for paid courses is small."+(DEEP[l.id]?"\nTeacher's reference notes for this lesson (stay consistent with them): "+DEEP[l.id].u.join(" ").replace(/`/g,""):"")}
+const PROMPTS={explain:"Explain this lesson. Use markdown with short headings: 1) The big picture in three sentences with a real-world analogy. 2) How it works underneath. 3) Step by step in my lab with exact commands in code blocks. 4) How to verify it works. 5) Three mistakes admins make. 6) End with one question for me to answer so you can check I understood. Under 700 words.",lab:"Design a hands-on lab challenge for this lesson in my lab. Give: the goal, the starting state, five numbered tasks of rising difficulty where the last is a break-and-fix troubleshooting task, one short hint per task, and a 'Proof of success' checklist naming the command that proves each task. Under 600 words.",interview:"Act as the interviewer for a System Administrator job. Ask me ONE realistic, scenario-based interview question about this lesson and stop. Do not answer it. When I reply, score my answer out of 10, show what a strong answer includes, then ask the next, harder question.",troubleshoot:"Give me a realistic broken-lab support ticket for this lesson, set in my lab: who reports it, what they see, and when it started. Do not reveal the cause. Then stop. I will ask for the output of commands one at a time; reply with only realistic output for that command in a code block. When I state the cause and fix, tell me whether I'm right, score my troubleshooting path out of 10, and show the fastest path a senior admin would take.",glossary:"Build a bilingual glossary for this lesson: the 12 most important English terms an admin must know. For each, give a markdown list item with the term in bold, a one-line English definition, a Russian explanation, and where it appears (a GUI menu, cmdlet or log). End with three quick self-test questions in English.",labcheck:"I'm planning my home lab for this course. Ask me these four questions one at a time, waiting for each answer: 1) which computer I will use and how much RAM and free SSD space it has (note: Apple Silicon Macs can't run Windows Server x64 VMs), 2) which hypervisor I can run, 3) whether I can run two VMs at the same time, 4) my planned hostnames and IP addresses. Then review my plan against the lab table (start small: OPNsense, DC01 and CL01 for the first month), point out problems, and give me my first three build steps."};
+const label={explain:"Explain it",lab:"Lab challenge",interview:"Interview me",troubleshoot:"Troubleshoot me",glossary:"Glossary EN→RU",labcheck:"Check my lab plan"};
+async function getSample(){const C=window.claude;if(!C||!C.use)return null;try{return await C.use("sample")}catch(e){return null}}
+function fail(e){const c=e&&e.code;addMsg("ai err",null,c==="not_granted"?"Teacher access was declined. Allow it when asked to use the teacher.":c==="rate_limited"?"The teacher is busy. Wait a minute, then try again.":"Something went wrong. Try again in a moment.")}
+const busy=v=>{T.busy=v;document.querySelectorAll("[data-m],#tform .btn").forEach(b=>b.disabled=v)};
+async function run(){const sample=await getSample();if(!sample){addMsg("ai err",null,"The teacher works when this page is open on claude.ai while you are signed in.");return}busy(true);const box=addMsg("ai","<p class='empty'>Thinking…</p>");T.ctrl=new AbortController();try{const r=await sample(T.msgs,{cache:false,signal:T.ctrl.signal,onText:({text})=>{box.innerHTML=md(text);out.scrollTop=out.scrollHeight}});T.msgs.push({role:"assistant",content:r.text});box.innerHTML=md(r.text)}catch(e){box.remove();if(!(e&&e.name==="AbortError"))fail(e)}busy(false)}
+async function ask(mode){if(T.busy)return;if(out.querySelector(".empty"))out.innerHTML="";const l=BY[$("#tl").value];if(mode==="quiz")return quiz(l);T.msgs=[{role:"user",content:ctx()+"\n\n"+PROMPTS[mode]}];addMsg("me",null,label[mode]+": "+l.t);run()}
+async function quiz(l){const sample=await getSample();if(!sample){addMsg("ai err",null,"The teacher works when this page is open on claude.ai while you are signed in.");return}busy(true);addMsg("me",null,"Quiz me: "+l.t);const wait=addMsg("ai","<p class='empty'>Writing your quiz…</p>");try{const v=await sample.json(ctx()+"\n\nWrite a 6-question multiple-choice quiz that tests real understanding (scenarios, troubleshooting, commands), not trivia. Mix the difficulty. Write questions, options and explanations in "+$("#tlang").value+". Return only JSON shaped as {\"questions\":[{\"q\":\"question\",\"options\":[\"A\",\"B\",\"C\",\"D\"],\"answer\":0,\"why\":\"one or two sentences on why the answer is right\"}]} where answer is the 0-based index of the correct option.");wait.remove();const qs=(v&&Array.isArray(v.questions)?v.questions:[]).filter(q=>q&&typeof q.q==="string"&&Array.isArray(q.options)&&q.options.length>1&&Number.isInteger(q.answer)&&q.answer>=0&&q.answer<q.options.length).slice(0,8);if(!qs.length)throw new Error("empty");const box=document.createElement("div");box.className="msg ai";let done=0,right=0;const res=document.createElement("p");res.className="qs";qs.forEach((q,i)=>{const d=document.createElement("div");d.className="q";const p=document.createElement("p");p.textContent=(i+1)+". "+q.q;d.append(p);const why=document.createElement("p");why.className="why";why.hidden=true;why.textContent=q.why?String(q.why):"";const bs=q.options.map((o,j)=>{const b=document.createElement("button");b.type="button";b.className="opt";b.textContent=String(o);b.addEventListener("click",()=>{bs.forEach(x=>x.disabled=true);bs[q.answer].classList.add("ok");if(j===q.answer)right++;else b.classList.add("no");why.hidden=false;done++;if(done===qs.length){res.textContent="Score: "+right+" of "+qs.length+(right/qs.length>=.8?". Strong work.":". Review the explanations, then try a new quiz.");setScore(l.id,right,qs.length);if(right/qs.length>=.8&&!S.done[l.id]){const m=document.createElement("button");m.type="button";m.className="btn pri";m.textContent="Mark this lesson done";m.addEventListener("click",()=>{setDone(l.id,true);m.disabled=true;m.textContent="Marked done"});box.append(m)}out.scrollTop=out.scrollHeight}});return b});bs.forEach(b=>d.append(b));d.append(why);box.append(d)});box.append(res);out.append(box)}catch(e){wait.remove();fail(e)}busy(false)}
+$("#tform").addEventListener("submit",e=>{e.preventDefault();const q=$("#tq").value.trim();if(!q||T.busy)return;if(out.querySelector(".empty"))out.innerHTML="";$("#tq").value="";addMsg("me",null,q);if(!T.msgs.length)T.msgs=[{role:"user",content:ctx()+"\n\nMy question: "+q}];else T.msgs.push({role:"user",content:q});run()});
+$("#tq").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#tform").requestSubmit()}});
+$("#tl").addEventListener("change",resetT);
+$("#tclose").addEventListener("click",closeT);$("#scrim").addEventListener("click",closeT);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeT()});
+document.addEventListener("change",e=>{const c=e.target.closest("input[type=checkbox][data-id]");if(c)setDone(c.dataset.id,c.checked)});
+document.addEventListener("click",e=>{const t=e.target;const cp=t.closest(".cp");if(cp){const code=cp.parentElement.querySelector("code");navigator.clipboard.writeText(code.textContent).then(()=>{cp.textContent="Copied"},()=>{cp.textContent="Select and copy"});setTimeout(()=>{cp.textContent="Copy"},1600);return}
+const m=t.closest("[data-m]");if(m){ask(m.dataset.m);return}
+const a=t.closest("[data-ask]");if(a){openT(a.dataset.id,a.dataset.ask);return}
+if(t.closest("[data-open]")){openT(null,null);return}
+if(t.closest("[data-labcheck]")){openT("p0-1",null);ask("labcheck");return}
+const d=t.closest("[data-done]");if(d){setDone(d.dataset.done,true);return}
+const g=t.closest("[data-go]");if(g){document.getElementById(g.dataset.go).scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}});
+(async()=>{const C=window.claude;if(!C||!C.use)return;try{const [db,user]=await Promise.all([C.use("db"),C.use("user")]);if(!db||!user)return;const id=await user.id();if(!id)return;const r=db.collection("data/users/"+id).doc("progress");const snap=await Promise.race([r.get(),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),10000))]);if(!snap.exists&&snap.metadata&&snap.metadata.fromCache){setSync("Saved in this browser. Account sync is offline right now.");return}if(snap.exists){const d=snap.data()||{};const dn=Object.assign({},d.done||{},pend.done);Object.keys(dn).forEach(k=>{if(!dn[k])delete dn[k]});const sc=Object.assign({},d.scores||{});Object.keys(pend.scores).forEach(k=>{if(better(pend.scores[k],sc[k]))sc[k]=pend.scores[k]});S.done=dn;S.scores=sc}loaded=true;ref=r;refresh();setSync("Progress syncs to your Claude account, so it follows you to any device.");if(Object.keys(pend.done).length||Object.keys(pend.scores).length)persist()}catch(e){setSync("Progress is saved in this browser.")}})();
+}
+</script>
+</body>
+</html>

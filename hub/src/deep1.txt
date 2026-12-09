@@ -1,0 +1,559 @@
+@@ p0-1
+U: Your PC runs a hypervisor and every lab VM sits on an isolated network (a Hyper-V private switch, or a VMware LAN segment). That matters because your lab DHCP server must never hand out addresses on your home network. OPNsense has two NICs: WAN on your home network and LAN on the lab network at 10.10.10.1, so it routes and NATs lab traffic out to the internet.
+U: Start small: for the first month you only need OPNsense, DC01 and CL01, about 9 GB of RAM. Build a Windows Server template once and run Sysprep on it. Sysprep resets the computer name, SID and activation state, so clones are supported and don't collide in WSUS or Configuration Manager later.
+```
+# Hyper-V example (run in an elevated PowerShell on your PC)
+New-VMSwitch -Name LAB -SwitchType Private
+New-VM -Name DC01 -Generation 2 -MemoryStartupBytes 4GB -NewVHDPath D:\VMs\DC01.vhdx -NewVHDSizeBytes 60GB -SwitchName LAB
+Set-VMProcessor -VMName DC01 -Count 2
+Checkpoint-VM -Name DC01 -SnapshotName "clean install"
+
+# Inside the template VM, as the very last step before you copy it
+C:\Windows\System32\Sysprep\sysprep.exe /generalize /oobe /shutdown
+```
+V: From CL01, `ping 10.10.10.1` answers and `Resolve-DnsName microsoft.com` works through OPNsense.
+V: Your home router's DHCP client list shows no lab machines.
+V: Two clones from the template boot with different names and SIDs (`whoami /user`).
+F: Lab VMs get 192.168.x.x addresses || Their network adapter is on the bridged or NAT network instead of LAB. Move the adapter to the lab switch.
+F: Clones fight each other in WSUS or Configuration Manager || The template wasn't sysprepped. Rebuild it from a generalised image.
+F: Nested ESXi won't start || ESXi runs best nested in VMware Workstation Pro with "Virtualize Intel VT-x/EPT or AMD-V/RVI" ticked. Turn off Windows features that grab VT-x (Hyper-V, Memory Integrity) if Workstation complains.
+I: Why must a lab DHCP server never share a network segment with your home or office LAN?
+I: What does `sysprep /generalize` do, and when do you have to run it?
+G: hypervisor | гипервизор
+G: snapshot / checkpoint | снимок, контрольная точка
+G: virtual switch | виртуальный коммутатор
+G: generalize (Sysprep) | обобщение образа
+
+@@ p0-2
+U: A mask splits the 32-bit address into network bits and host bits. Block size = 256 minus the mask value in the "interesting" octet, and subnets start at multiples of the block size. Usable hosts = 2^host bits − 2 (network and broadcast).
+U: Worked example: 10.10.10.77/27. The mask is 255.255.255.224, so the block is 32. Subnets are .0, .32, .64 and .96, so .77 lives in .64: network .64, broadcast .95, hosts .65 to .94.
+H: Cheat sheet to memorise
+```
+/24  255.255.255.0    block 256   254 hosts
+/25  255.255.255.128  block 128   126 hosts
+/26  255.255.255.192  block 64     62 hosts
+/27  255.255.255.224  block 32     30 hosts
+/28  255.255.255.240  block 16     14 hosts
+/29  255.255.255.248  block 8       6 hosts
+/30  255.255.255.252  block 4       2 hosts
+/20  255.255.240.0    block 16 in the THIRD octet
+
+# Check answers on your RHEL box:
+ipcalc -n -b -m 10.10.10.77/27
+```
+V: You solve random /24 to /30 questions in under 30 seconds, and `ipcalc` agrees every time.
+F: Wrong host count || You forgot the −2 for the network and broadcast addresses (a /31 point-to-point link is the exception).
+F: Wrong subnet for /17 to /23 || You used the block size in the wrong octet. For a /20 the block is 16 in the third octet: 10.10.16.0, 10.10.32.0 and so on.
+I: A host at 10.10.20.130/26 can't reach 10.10.20.200 without going through a router. Why?
+I: How many /27 subnets fit in a /24, and how many hosts does each hold?
+G: subnet mask | маска подсети
+G: broadcast address | широковещательный адрес
+G: prefix length | длина префикса
+G: block size | размер блока (шаг подсети)
+
+@@ p0-3
+U: PowerShell passes objects through the pipeline, not text. That's the big difference from bash: `Get-Service | Where-Object Status -eq Running` filters on a real property, so you don't need grep or awk. `Get-Member` shows what properties an object has, and every cmdlet is named Verb-Noun.
+U: Remoting uses WinRM (TCP 5985, or 5986 for HTTPS) and is on by default on Windows Server. `Enter-PSSession` gives you an interactive shell on one server. `Invoke-Command` runs the same script block on many servers at once, and that's how admins manage fleets.
+```
+Get-Command -Noun *DhcpServer* | Select-Object -First 10
+Get-Service | Get-Member
+Get-Service | Where-Object Status -eq 'Running' | Sort-Object Name |
+  Export-Csv C:\Lab\services.csv -NoTypeInformation
+Enter-PSSession -ComputerName DC01
+Invoke-Command -ComputerName DC01, SRV01 -ScriptBlock { Get-HotFix | Select-Object -Last 3 }
+Update-Help -ErrorAction SilentlyContinue
+```
+V: services.csv opens in Excel with one row per running service.
+V: `Invoke-Command` output has a PSComputerName column showing which server answered.
+F: "WinRM cannot complete the operation" in a workgroup || Join the domain, or (lab only) add the server to TrustedHosts: `Set-Item WSMan:\localhost\Client\TrustedHosts -Value DC01`.
+F: "Running scripts is disabled on this system" || Set the execution policy for your user: `Set-ExecutionPolicy RemoteSigned -Scope CurrentUser`.
+I: What's the difference between `Enter-PSSession` and `Invoke-Command`?
+I: Why is the PowerShell pipeline more powerful than the bash pipeline for admin work?
+G: cmdlet | командлет
+G: pipeline | конвейер
+G: remoting | удалённое управление
+G: execution policy | политика выполнения
+
+@@ p0-4
+U: Hiring managers rarely check certificates, but they do look at evidence. A repository with one note per lab (goal, steps, proof, what broke, the fix) shows you can do the work and document it, which is half of a sysadmin's job. Never commit secrets: lab passwords, LAPS output, .pfx files or keys.
+```
+git clone https://github.com/Ramazan-ryu/Enterprise_IT_Infrastructure_Administration.git
+cd Enterprise_IT_Infrastructure_Administration
+for d in 00-prework 01-networking 02-ad-gpo 03-iis-ca-trusts 04-files-rds-wsus-wds \
+         05-exchange 06-veeam 07-configmgr 08-vmware 09-capstone 10-itil; do
+  mkdir -p "$d" && echo "# $d" > "$d/README.md"
+done
+printf '*.pfx\n*.key\n*password*\n*.vhdx\n*.iso\n' > .gitignore
+git add . && git commit -m "Lab notebook structure" && git push
+```
+V: GitHub shows one folder per module, and the commit history shows at least one new note each week.
+F: Push rejected with an authentication error || GitHub doesn't take your account password over HTTPS. Use a personal access token or an SSH key.
+F: You committed a password by accident || Change the password first. Removing it from history later doesn't un-leak it.
+I: Show me a lab you documented. What broke, and how did you find the cause?
+G: repository | репозиторий
+G: commit | коммит (фиксация изменений)
+G: evidence | доказательство, подтверждение
+
+@@ p1-1
+U: Each layer wraps the one above it. Application data goes into a TCP segment (ports), then an IP packet (IP addresses), then an Ethernet frame (MAC addresses). Routers rebuild the layer 2 frame at every hop but keep the layer 3 addresses, unless NAT rewrites them.
+U: Troubleshoot bottom-up: link, IP address, gateway, DNS, port, application. Most "the internet is down" tickets are DNS or the gateway.
+```
+Get-NetAdapter | Select-Object Name, Status, LinkSpeed, MacAddress   # layers 1 and 2
+Get-NetIPConfiguration                                             # layer 3, gateway, DNS
+Get-NetNeighbor -State Reachable                                   # ARP cache
+Test-NetConnection 10.10.10.1                                      # ICMP
+Resolve-DnsName www.microsoft.com                                  # DNS
+Test-NetConnection www.microsoft.com -Port 443                     # layer 4
+
+# Wireshark display filters
+arp    dns    tcp.flags.syn == 1    tls.handshake.type == 1
+```
+V: In your capture you can point at the Ethernet, IP and TCP headers and name the layer each one belongs to.
+F: Ping by IP works, but names don't resolve || It's DNS. Check which DNS server the client uses (`Get-DnsClientServerAddress`).
+F: Ping works, but the website doesn't || Layer 3 is fine, so test the port: `Test-NetConnection site -Port 443`. A firewall or proxy is likely in the way.
+I: A user says "the internet is down". Walk me through your first five checks.
+I: What changes in a packet's headers as it crosses a router?
+G: encapsulation | инкапсуляция
+G: frame / packet / segment | кадр / пакет / сегмент
+G: three-way handshake | трёхстороннее рукопожатие
+
+@@ p1-2
+U: The RFC 1918 ranges (10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16) are never routed on the internet. PAT lets many private hosts share one public IP by rewriting source ports. IPv6 has no broadcast; it uses multicast and NDP. The address types to know are global unicast (2000::/3), link-local (fe80::/10) and unique local (fc00::/7).
+U: VLSM answer key for the lab (try it yourself first): 500 users get 10.10.0.0/23, 200 users 10.10.2.0/24, 60 servers 10.10.3.0/26, 10 printers 10.10.3.64/28, and the four links 10.10.3.80/30, .84/30, .88/30 and .92/30. Always allocate the biggest subnet first.
+```
+! Cisco PAT in Packet Tracer
+access-list 1 permit 10.10.0.0 0.0.255.255
+ip nat inside source list 1 interface g0/1 overload
+interface g0/0
+ ip nat inside
+interface g0/1
+ ip nat outside
+show ip nat translations
+```
+V: `show ip nat translations` shows several inside-local addresses mapped to one inside-global address with different ports.
+F: The translation table stays empty || The ACL doesn't match the inside network, or `ip nat inside` and `ip nat outside` are on the wrong interfaces.
+F: Outside users can't reach an inside server || PAT only handles connections that start inside. Inbound traffic needs a static NAT or port forward.
+I: What's the difference between NAT and PAT, and why does PAT block inbound connections?
+I: Plan addressing for 120 users and 25 servers using as little address space as possible.
+G: private address | частный (приватный) адрес
+G: address translation | трансляция адресов
+G: variable-length subnet mask | маска переменной длины (VLSM)
+
+@@ p1-3
+U: A router chooses a route in three steps: longest prefix match first; then the lowest administrative distance (connected 0, static 1, OSPF 110, RIP 120); then the lowest metric. OSPF neighbours discover each other with hellos to 224.0.0.5. They must agree on area, subnet, hello and dead timers, and MTU. OSPF cost = reference bandwidth (100 Mbps by default) divided by interface bandwidth.
+```
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+router ospf 1
+ router-id 1.1.1.1
+ network 10.10.0.0 0.0.255.255 area 0
+ passive-interface g0/0
+show ip route
+show ip ospf neighbor
+
+# Windows side
+route print
+Get-NetRoute -DestinationPrefix 0.0.0.0/0
+tracert -d 8.8.8.8
+```
+V: `show ip ospf neighbor` shows FULL for every neighbour.
+V: After you shut a link, `show ip route` shows the backup path within seconds.
+F: Neighbours stuck in INIT or EXSTART || Mismatched hello/dead timers, area, subnet mask or MTU between the two routers.
+F: Traffic goes out but replies never return || The far router has no route back (asymmetric or missing return route).
+I: A router has a static route and an OSPF route to the same /24. Which wins? What if the OSPF route is a more specific /25?
+I: Why make a LAN interface passive in OSPF?
+G: administrative distance | административное расстояние
+G: longest prefix match | самое длинное совпадение префикса
+G: adjacency | смежность (соседство)
+G: convergence | сходимость
+
+@@ p1-4
+U: A stateful firewall remembers connections, so replies to traffic you allowed out come back in automatically. Windows Defender Firewall has Domain, Private and Public profiles, picked by network location awareness. A domain-joined server should always be on the Domain profile.
+U: VPN protocols:
+U: - IKEv2/IPsec uses UDP 500 and 4500, and reconnects fast after a network change.
+U: - SSTP uses TLS on TCP 443, so it gets through almost any firewall.
+U: - L2TP/IPsec uses UDP 500, 4500 and 1701.
+U: - PPTP is broken, because its MS-CHAPv2 authentication can be cracked.
+U: Certificates beat a pre-shared key because every device proves its own identity and can be revoked on its own.
+```
+New-NetFirewallRule -DisplayName "RDP from LAB only" -Direction Inbound -Protocol TCP -LocalPort 3389 -RemoteAddress 10.10.10.0/24 -Action Allow
+Get-NetFirewallProfile | Select-Object Name, Enabled, DefaultInboundAction
+Get-NetConnectionProfile
+Install-WindowsFeature DirectAccess-VPN, Routing -IncludeManagementTools
+Add-VpnConnection -Name LabVPN -ServerAddress vpn.lab.local -TunnelType Ikev2 -AuthenticationMethod Eap
+Get-VpnConnection
+```
+V: RDP from outside 10.10.10.0/24 fails, while RDP from CL01 works.
+V: `Get-VpnConnection` shows Connected, and the client has an address from the VPN pool.
+F: IKEv2 error 13801 || A server certificate problem: wrong name, missing Server Authentication EKU, or the client doesn't trust the issuing CA.
+F: VPN error 809 || UDP 500 or 4500 is blocked, or a NAT device is breaking IPsec. Try SSTP to confirm.
+F: The rule exists but doesn't work || The server is on the Public profile. Check `Get-NetConnectionProfile`.
+I: Why does SSTP work on hotel Wi-Fi when IKEv2 often doesn't?
+I: Why are certificates better than a pre-shared key for VPN authentication?
+G: stateful firewall | межсетевой экран с отслеживанием состояния
+G: tunnel | туннель
+G: pre-shared key | предварительно согласованный ключ
+G: inbound rule | правило для входящих подключений
+
+@@ p1-5
+U: DHCP follows DORA: Discover (broadcast), Offer, Request, Acknowledge. Broadcasts don't cross routers, so remote subnets need a relay (`ip helper-address`). The relay forwards the request with the giaddr field, which tells the server which scope to use. In a domain, the DHCP server must be authorised in AD before it hands out leases.
+U: Failover shares one scope between two servers over TCP 647, and the partners' clocks must be within one minute. Load balance splits the clients (for example 50/50); hot standby keeps a reserve on the standby server. Clients renew at 50% of the lease (T1) and rebind at 87.5% (T2).
+```
+Install-WindowsFeature DHCP -IncludeManagementTools
+Add-DhcpServerInDC -DnsName dc01.lab.local -IPAddress 10.10.10.10
+Add-DhcpServerv4Scope -Name LAB -StartRange 10.10.10.100 -EndRange 10.10.10.200 -SubnetMask 255.255.255.0
+Set-DhcpServerv4OptionValue -ScopeId 10.10.10.0 -Router 10.10.10.1 -DnsServer 10.10.10.10, 10.10.10.11 -DnsDomain lab.local
+Add-DhcpServerv4Reservation -ScopeId 10.10.10.0 -IPAddress 10.10.10.150 -ClientId "00-15-5D-01-02-03" -Name PRN01
+Add-DhcpServerv4Failover -Name DC01-SRV01 -PartnerServer srv01.lab.local -ScopeId 10.10.10.0 -LoadBalancePercent 50 -SharedSecret "LabOnly-ChangeMe"
+Export-DhcpServer -File C:\Backup\dhcp.xml -Leases
+Get-DhcpServerv4Lease -ScopeId 10.10.10.0
+```
+V: On CL01, `ipconfig /release` then `ipconfig /renew` gets a 10.10.10.x lease with DHCP Server 10.10.10.10.
+V: `Get-DhcpServerv4Failover` shows the state as Normal.
+F: Client gets 169.254.x.x (APIPA) || No offer arrived. Check the server is authorised, the scope is active, the relay exists for remote subnets, and the VM is on the right switch.
+F: Failover shows "Communication interrupted" || Clocks more than a minute apart, or TCP 647 is blocked between the partners.
+I: Clients on a new floor get 169.254 addresses, but the DHCP server is healthy. What's missing?
+I: Load balance or hot standby: when would you choose each?
+G: lease | аренда (адреса)
+G: scope | область DHCP
+G: reservation | резервирование
+G: relay agent | агент ретрансляции DHCP
+
+@@ p1-6
+U: Active Directory is built on DNS. Domain controllers register SRV records such as `_ldap._tcp.dc._msdcs.lab.local` (the Netlogon service does it), and that's how clients find a DC. AD-integrated zones live inside AD and replicate with it, and secure dynamic updates let only domain members register.
+U: Golden rule: domain members point ONLY at internal DNS servers, never at 8.8.8.8, or logons and GPOs break. Internet names are resolved by your DNS servers through forwarders.
+```
+Add-DnsServerPrimaryZone -NetworkId 10.10.10.0/24 -ReplicationScope Forest
+Add-DnsServerResourceRecordCName -ZoneName lab.local -Name intranet -HostNameAlias srv01.lab.local
+Add-DnsServerConditionalForwarderZone -Name partner.local -MasterServers 10.20.20.10 -ReplicationScope Forest
+Set-DnsServerForwarder -IPAddress 1.1.1.1, 9.9.9.9
+Resolve-DnsName -Type SRV _ldap._tcp.dc._msdcs.lab.local
+nltest /dsgetdc:lab.local
+Clear-DnsClientCache; ipconfig /registerdns
+dcdiag /test:dns /v
+```
+V: `nltest /dsgetdc:lab.local` returns DC01 or DC02.
+V: `Resolve-DnsName 10.10.10.10` returns dc01.lab.local through the reverse zone.
+F: Domain join fails with "domain controller could not be contacted" || The client's DNS points at the router or a public DNS server. Point it at 10.10.10.10.
+F: DC SRV records are missing || Restart Netlogon (`Restart-Service Netlogon`) and run `dcdiag /test:dns`.
+F: Old IPs keep resolving || Stale records. Enable aging and scavenging on the zone.
+I: Why must domain members never use 8.8.8.8 as their DNS server?
+I: When would you use a conditional forwarder instead of a stub zone?
+G: zone | зона
+G: forwarder | сервер пересылки
+G: SRV record | SRV-запись
+G: scavenging | очистка устаревших записей
+
+@@ p2-1
+U: The forest is the security boundary. The domain is a replication and administration boundary. OUs exist for delegation and GPO linking; they don't grant permissions. Group scope decides where a group can be used: Global groups hold users of their own domain, Domain Local groups grant access to resources, and Universal groups work across the forest.
+U: AGDLP: put Accounts in Global groups by role (GG_Finance), Global groups in Domain Local groups by permission (DL_FinanceShare_RW), and grant Permissions only to the Domain Local group. After that, you change access by changing group membership, never by editing folder ACLs.
+```
+Install-WindowsFeature AD-Domain-Services -IncludeManagementTools
+Install-ADDSForest -DomainName lab.local -DomainNetbiosName LAB -InstallDns -SafeModeAdministratorPassword (Read-Host -AsSecureString "DSRM password")
+New-ADOrganizationalUnit -Name Departments -Path "DC=lab,DC=local"
+New-ADOrganizationalUnit -Name Finance -Path "OU=Departments,DC=lab,DC=local"
+Import-Csv .\users.csv | ForEach-Object {
+  New-ADUser -Name $_.Name -SamAccountName $_.Sam -UserPrincipalName "$($_.Sam)@lab.local" -Path $_.OU -AccountPassword (ConvertTo-SecureString $_.Pwd -AsPlainText -Force) -Enabled $true }
+New-ADGroup GG_Finance -GroupScope Global -Path "OU=Departments,DC=lab,DC=local"
+New-ADGroup DL_FinanceShare_RW -GroupScope DomainLocal -Path "OU=Departments,DC=lab,DC=local"
+Add-ADGroupMember DL_FinanceShare_RW -Members GG_Finance
+```
+V: `Get-ADUser -Filter * -SearchBase "OU=Finance,OU=Departments,DC=lab,DC=local" | Measure-Object` counts your Finance users.
+V: `Get-ADGroupMember DL_FinanceShare_RW -Recursive` lists users through the global group.
+F: You can't link a GPO to the "Users" folder || It's a container, not an OU. Move users into OUs (and use `redirusr` to change where new accounts land).
+F: The CSV import fails with "password does not meet requirements" || The Default Domain Policy enforces complexity and length. Use stronger passwords in the CSV.
+I: Explain AGDLP. Why not put users straight on the folder's ACL?
+I: What's the difference between an OU and a security group?
+G: forest | лес
+G: organizational unit | подразделение (OU)
+G: security group | группа безопасности
+G: group scope | область действия группы
+
+@@ p2-2
+U: There are five FSMO roles:
+U: - Schema Master and Domain Naming Master are forest-wide.
+U: - The PDC Emulator is per domain: it's the time source, receives urgent password changes, handles lockouts, and GPO editing targets it. Users notice first when it's down.
+U: - The RID Master hands out pools of 500 RIDs, so new objects fail when the pools run out.
+U: - The Infrastructure Master updates cross-domain references.
+U: Transfer is a polite handover while both DCs are online. Seize is for a DC that is dead for good, and that DC must never come back online.
+```
+netdom query fsmo
+Get-ADDomain | Select-Object PDCEmulator, RIDMaster, InfrastructureMaster
+Get-ADForest | Select-Object SchemaMaster, DomainNamingMaster
+Move-ADDirectoryServerOperationMasterRole -Identity DC02 -OperationMasterRole PDCEmulator, RIDMaster, InfrastructureMaster, SchemaMaster, DomainNamingMaster
+# Seize: only if DC02 is gone forever
+Move-ADDirectoryServerOperationMasterRole -Identity DC01 -OperationMasterRole 0,1,2,3,4 -Force
+w32tm /query /source
+dcdiag /test:knowsofroleholders
+```
+V: `netdom query fsmo` shows the new holder for all five roles.
+V: On the PDC Emulator, `w32tm /query /source` shows an external NTP source, not "Local CMOS Clock".
+F: Clocks drift and Kerberos fails || Point the PDC Emulator at real NTP: `w32tm /config /manualpeerlist:"pool.ntp.org" /syncfromflags:manual /reliable:yes /update`.
+F: A seized-from DC comes back from a snapshot || Risk of USN rollback. Keep it off the network, wipe it, and clean up its metadata.
+I: Which FSMO role would users notice first if it failed, and why?
+I: When do you transfer a role, and when do you seize it?
+G: operations master (FSMO) | хозяин операций
+G: transfer / seize | передача / захват роли
+G: time source | источник времени
+G: metadata cleanup | очистка метаданных
+
+@@ p2-3
+U: GPOs process Local, then Site, then Domain, then OU (parent OU before child), and the last one to write a setting wins. Enforced beats Block Inheritance. Security filtering needs Read for the computer (Authenticated Users or Domain Computers), and WMI filters add conditions. Computer settings apply at boot and every 90 ± 30 minutes; user settings at logon and on the same cycle. Loopback (Merge or Replace) applies user settings based on the computer's OU, which is what you want for RDS and kiosks.
+U: Windows LAPS is built into Windows 11 and Server 2025. It rotates each machine's local admin password and stores it in AD, optionally encrypted.
+```
+New-GPO -Name "WKS - Block USB storage" | New-GPLink -Target "OU=Workstations,DC=lab,DC=local"
+Update-LapsADSchema
+Set-LapsADComputerSelfPermission -Identity "OU=Workstations,DC=lab,DC=local"
+Get-LapsADPassword -Identity CL01 -AsPlainText
+gpupdate /force
+gpresult /h C:\Temp\report.html
+Get-GPResultantSetOfPolicy -Computer CL01 -User LAB\jdoe -ReportType Html -Path C:\Temp\rsop.html
+Backup-GPO -All -Path C:\GPOBackup
+```
+V: `gpresult /r` on CL01 lists the GPO under "Applied Group Policy Objects".
+V: Only the admin group you delegated can read the LAPS password.
+F: The GPO appears under "Denied GPOs (Security filtering)" || Authenticated Users was removed and Domain Computers has no Read. Add Read back.
+F: A user setting doesn't apply || The GPO is linked to the computer's OU but the user lives elsewhere. Link it to the user's OU or use loopback.
+F: Still no idea why || Check Event Viewer > Applications and Services Logs > Microsoft > Windows > GroupPolicy > Operational.
+I: A GPO is linked but doesn't apply. What do you check, in order?
+I: What does loopback processing do, and where would you use it?
+G: inheritance | наследование
+G: enforced | принудительный (Enforced)
+G: security filtering | фильтрация по безопасности
+G: resultant set of policy | результирующий набор политик (RSoP)
+
+@@ p3-1
+U: IIS receives requests in the kernel driver http.sys and routes each one by binding (IP, port and host name) to a site. Each application pool runs its own w3wp.exe worker process, so one app crashing or recycling doesn't take the others down. The pool identity (`IIS AppPool\PoolName`) is the account that touches files, so it's the one that needs NTFS rights. SNI lets many HTTPS sites share one IP and port 443.
+```
+Install-WindowsFeature Web-Server -IncludeManagementTools
+Import-Module WebAdministration
+New-WebAppPool -Name IntranetPool
+New-Item C:\inetpub\intranet -ItemType Directory
+New-Website -Name Intranet -HostHeader intranet.lab.local -Port 80 -PhysicalPath C:\inetpub\intranet -ApplicationPool IntranetPool
+New-WebBinding -Name Intranet -Protocol https -Port 443 -HostHeader intranet.lab.local -SslFlags 1
+Get-WebBinding
+Add-DnsServerResourceRecordCName -ZoneName lab.local -Name intranet -HostNameAlias srv01.lab.local -ComputerName DC01
+```
+V: From CL01, `Invoke-WebRequest http://intranet.lab.local -UseBasicParsing` returns StatusCode 200.
+V: Each site has its own w3wp.exe in Task Manager (add the Command line column).
+F: 503 Service Unavailable || The app pool stopped, usually because of a bad identity password or repeated crashes. Check the System log for WAS events.
+F: 404 or the wrong site answers || The host header binding doesn't match the name, or DNS points somewhere else.
+F: 401 or 403 || The pool identity or IUSR lacks NTFS read rights on the folder.
+I: Two HTTPS sites share one IP and port 443. How does IIS know which certificate to send?
+I: What's an application pool, and why isolate apps in separate pools?
+G: binding | привязка
+G: application pool | пул приложений
+G: host header | заголовок узла (host header)
+G: worker process | рабочий процесс
+
+@@ p3-2
+U: A client trusts the root CA, the root signs the issuing CA, and the issuing CA signs your certificate: that's the chain of trust. Best practice is two tiers: an offline standalone root plus an online enterprise issuing CA. Clients must be able to reach the CDP (CRL) and AIA (issuer certificate) URLs. If they can't, the revocation check fails and many apps reject the certificate.
+U: ESC1 is a classic AD CS attack. A template that lets the requester supply the subject name, has the Client Authentication EKU and lets ordinary users enrol means anyone can request a certificate as a Domain Admin. To fix it, turn off "Supply in the request" (or require CA manager approval) and limit who can enrol.
+```
+Install-WindowsFeature ADCS-Cert-Authority -IncludeManagementTools
+Install-AdcsCertificationAuthority -CAType EnterpriseRootCA -CACommonName "LAB Root CA" -KeyLength 4096 -HashAlgorithmName SHA256 -ValidityPeriod Years -ValidityPeriodUnits 10
+certutil -catemplates
+Get-Certificate -Template WebServerLab -SubjectName "CN=*.lab.local" -DnsName "*.lab.local", "lab.local" -CertStoreLocation Cert:\LocalMachine\My
+certutil -verify -urlfetch C:\Temp\wildcard.cer
+certutil -crl
+pkiview.msc
+```
+V: `certutil -verify -urlfetch` shows "Verified" for every CDP and AIA URL.
+V: https://intranet.lab.local opens on CL01 with no certificate warning.
+F: "The revocation function was unable to check revocation" || The CDP URL can't be reached or the CRL has expired. Publish it over HTTP and run `certutil -crl`.
+F: Your template isn't offered || It's not published on the CA (Certificate Templates > New > Certificate Template to Issue), or your account lacks Enroll permission.
+I: Why should a root CA stay offline?
+I: What is ESC1, and how would you check your templates for it?
+G: certification authority | центр сертификации (ЦС)
+G: certificate revocation list | список отзыва сертификатов (CRL)
+G: certificate template | шаблон сертификата
+G: chain of trust | цепочка доверия
+
+@@ p3-3
+U: Sites map AD onto the physical network through subnets, so clients find a DC in their own site. Inside a site, replication runs by change notification within about 15 seconds. Between sites it follows site links on a schedule (default 180 minutes, cost 100). The KCC builds the connection objects for you.
+U: An RODC holds a read-only copy and caches only the passwords its Password Replication Policy allows. If one is stolen, you only reset the cached accounts.
+```
+New-ADReplicationSite -Name Branch
+New-ADReplicationSubnet -Name 10.10.20.0/24 -Site Branch
+New-ADReplicationSiteLink -Name HQ-Branch -SitesIncluded Default-First-Site-Name, Branch -Cost 100 -ReplicationFrequencyInMinutes 60
+Install-ADDSDomainController -DomainName lab.local -ReadOnlyReplica -SiteName Branch -InstallDns -Credential (Get-Credential)
+Add-ADDomainControllerPasswordReplicationPolicy -Identity RODC01 -AllowedList GG_BranchUsers
+repadmin /replsummary
+repadmin /showrepl
+repadmin /syncall /AdeP
+dcdiag /v /c /e > C:\Temp\dcdiag.txt
+```
+V: `repadmin /replsummary` shows 0 failures.
+V: `nltest /dsgetsite` on a branch client returns Branch.
+F: Replication error 1722 (RPC server unavailable) || A firewall is in the way or the partner DC is down. Test ports 135 and the dynamic RPC range.
+F: Error 8524 (DNS lookup failure) || The partner's `GUID._msdcs` alias can't be resolved. Fix DNS registration on that DC.
+F: A DC was offline longer than the tombstone lifetime (180 days) || Don't reconnect it. Demote it forcibly, clean its metadata and promote a fresh DC.
+I: A branch user logs on against a DC in another country. Why, and how do you fix it?
+I: What risk does an RODC reduce, and what does it cost you?
+G: site link | связь сайтов
+G: replication | репликация
+G: read-only domain controller | контроллер домена только для чтения (RODC)
+G: tombstone lifetime | время жизни удалённых объектов (tombstone)
+
+@@ p3-4
+U: A trust lets users from the trusted domain reach resources in the trusting domain, so access flows opposite to the trust arrow. A forest trust is transitive between every domain in both forests. It uses Kerberos and needs DNS resolution both ways, which is why you create conditional forwarders first. External trusts are non-transitive and link single domains; shortcut trusts speed up logons inside one forest; realm trusts connect to MIT Kerberos.
+U: Selective authentication means partner users need "Allowed to Authenticate" on each server they use, which is least privilege across companies. Create the trust in Active Directory Domains and Trusts (domain.msc): lab.local > Properties > Trusts > New Trust.
+```
+Add-DnsServerConditionalForwarderZone -Name partner.local -MasterServers 10.20.20.10 -ReplicationScope Forest
+Get-ADTrust -Filter * | Select-Object Name, Direction, ForestTransitive, SelectiveAuthentication
+netdom trust lab.local /domain:partner.local /verify
+nltest /domain_trusts /all_trusts
+Get-ADForest | Select-Object ForestMode
+Get-ADDomain | Select-Object DomainMode
+```
+V: `Get-ADTrust` shows partner.local as Bidirectional and ForestTransitive.
+V: A partner user can open \\SRV01\PartnerShare only after you grant "Allowed to Authenticate" on SRV01's computer object.
+F: The wizard says the domain "does not exist or could not be contacted" || DNS: a conditional forwarder is missing on one side.
+F: Access denied even with share rights || Selective authentication is on and "Allowed to Authenticate" is missing on the computer object.
+F: Kerberos errors across the trust || The forests' clocks differ by more than 5 minutes.
+I: Explain trust direction versus access direction with an example.
+I: When would you choose selective authentication?
+G: trust | доверие (доверительные отношения)
+G: transitive | транзитивный
+G: functional level | функциональный уровень
+G: selective authentication | выборочная проверка подлинности
+
+@@ p4-1
+U: Over the network, a user's effective access is the more restrictive of the share permission and the NTFS permission. Common practice: give Authenticated Users Change (or Full Control) on the share and do the real control in NTFS. Access-based enumeration hides folders a user can't read. DFS Namespaces give users one path (\\lab.local\Files) that doesn't change when servers do.
+U: FSRM quotas can be hard (block) or soft (warn only). File screens can be active (block) or passive (log only), and storage reports show who uses space.
+```
+New-Item D:\Shares\Finance -ItemType Directory
+New-SmbShare -Name Finance -Path D:\Shares\Finance -FullAccess "LAB\Domain Admins" -ChangeAccess "Authenticated Users" -FolderEnumerationMode AccessBased
+$acl  = Get-Acl D:\Shares\Finance
+$rule = New-Object System.Security.AccessControl.FileSystemAccessRule("LAB\DL_FinanceShare_RW", "Modify", "ContainerInherit,ObjectInherit", "None", "Allow")
+$acl.AddAccessRule($rule); Set-Acl D:\Shares\Finance $acl
+icacls D:\Shares\Finance
+Install-WindowsFeature FS-Resource-Manager, FS-DFS-Namespace -IncludeManagementTools
+New-FsrmQuota -Path D:\Shares\Finance -Size 5GB
+New-FsrmFileScreen -Path D:\Shares\Finance -IncludeGroup "Executable Files", "Audio and Video Files" -Active
+```
+V: A Finance user can't save song.mp3 in the share.
+V: An HR user doesn't even see the Finance folder.
+V: The Effective Access tab shows Modify for a Finance user.
+F: The user has NTFS Modify but gets read-only over the network || The share permission is Read. The most restrictive one wins.
+F: A new group member still can't open the share || Their Kerberos ticket holds the old group list. Log off and on again, or run `klist purge`.
+I: The share permission says Full Control and NTFS says Read. What can the user do over the network, and what locally?
+I: Why does a new group membership often not work until the user logs off?
+G: share permission | разрешения общего ресурса
+G: NTFS permission | разрешения NTFS
+G: quota | квота
+G: access-based enumeration | перечисление на основе доступа (ABE)
+
+@@ p4-2
+U: The RDS roles:
+U: - RD Session Host runs the sessions.
+U: - RD Connection Broker load-balances and reconnects users to their existing session.
+U: - RD Web Access publishes RemoteApps.
+U: - RD Gateway wraps RDP in HTTPS on port 443 for outside users.
+U: - RD Licensing issues CALs after a grace period.
+U: Per Device CALs are enforced; Per User CALs are tracked in AD. Configure session hosts with a loopback GPO. Real deployments also use FSLogix for user profiles.
+```
+New-RDSessionDeployment -ConnectionBroker srv01.lab.local -WebAccessServer srv01.lab.local -SessionHost srv01.lab.local
+New-RDSessionCollection -CollectionName Apps -SessionHost srv01.lab.local -ConnectionBroker srv01.lab.local
+New-RDRemoteApp -CollectionName Apps -DisplayName Calculator -FilePath "C:\Windows\System32\calc.exe" -ConnectionBroker srv01.lab.local
+Set-RDLicenseConfiguration -LicenseServer srv01.lab.local -Mode PerUser -ConnectionBroker srv01.lab.local
+Get-RDUserSession -ConnectionBroker srv01.lab.local
+```
+V: https://srv01.lab.local/RDWeb lists Calculator, and it opens as its own window on CL01.
+V: `Get-RDUserSession` shows your session.
+F: "Remote Desktop licensing mode is not configured" || Set the licensing mode and server, and activate the license server.
+F: Connecting through RD Gateway fails || The gateway certificate's name doesn't match its FQDN, or the client doesn't trust your CA.
+I: What does the Connection Broker do?
+I: Per User or Per Device CALs for shift workers who share PCs, and why?
+G: session host | узел сеансов
+G: connection broker | посредник подключений
+G: client access license | клиентская лицензия (CAL)
+G: gateway | шлюз
+
+@@ p4-3
+U: WSUS downloads update metadata from Microsoft Update (or an upstream WSUS) and stores approved update files locally. Use WID for a single server and SQL Server when you scale out. Choose products and classifications narrowly, because every extra product bloats the database. A downstream server is either a replica (it inherits approvals) or autonomous. WSUS is deprecated (no new features) but still ships in Server 2025.
+```
+Install-WindowsFeature UpdateServices -IncludeManagementTools
+& "C:\Program Files\Update Services\Tools\wsusutil.exe" postinstall CONTENT_DIR=D:\WSUS
+$wsus = Get-WsusServer
+# Product titles exactly as the WSUS console shows them
+Get-WsusProduct | Where-Object { $_.Product.Title -in "Windows 11", "Microsoft Server Operating System-24H2" } | Set-WsusProduct
+Get-WsusClassification | Where-Object { $_.Classification.Title -in "Security Updates", "Critical Updates" } | Set-WsusClassification
+$wsus.GetSubscription().StartSynchronization()
+$wsus.GetSubscription().GetLastSynchronizationInfo()
+```
+V: The WSUS console shows the last synchronisation as Succeeded.
+F: Synchronisation fails || The server can't reach Microsoft Update: check the proxy, firewall and DNS.
+F: The console crashes, or WsusPool keeps stopping || Raise the WsusPool private memory limit in IIS and run the cleanup wizard.
+I: Why should you sync only the products you actually run?
+I: WID or SQL Server for WSUS: when do you choose each?
+G: synchronization | синхронизация
+G: update classification | классификация обновлений
+G: upstream server | вышестоящий сервер
+G: metadata | метаданные
+
+@@ p4-4
+U: You approve updates per computer group. A deadline forces installation, and declined updates are hidden. Roll out in rings: Pilot first, then Production after a few days without problems. Auto-approval rules suit low-risk updates such as Defender definitions. Without monthly maintenance (decline superseded updates, run cleanup, reindex the database) WSUS gets slow.
+```
+$wsus = Get-WsusServer
+$wsus.CreateComputerTargetGroup("Pilot")
+$wsus.CreateComputerTargetGroup("Production")
+Get-WsusUpdate -Approval Unapproved -Status FailedOrNeeded | Approve-WsusUpdate -Action Install -TargetGroupName Pilot
+Invoke-WsusServerCleanup -DeclineSupersededUpdates -CleanupObsoleteUpdates -CleanupUnneededContentFiles -CompressUpdates
+Get-WsusComputer -All | Select-Object FullDomainName, LastReportedStatusTime
+```
+V: Pilot computers report Installed, while Production still shows Needed until you approve.
+F: Clients never report || Usually cloned VMs with the same SusClientId. Delete SusClientId under HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate, restart wuauserv and scan again.
+F: The WSUS console times out || The database has grown too big. Decline superseded updates and run the cleanup.
+I: How do you roll Patch Tuesday out safely to 500 machines?
+I: What does the cleanup wizard do, and why run it monthly?
+G: approval | одобрение
+G: deadline | крайний срок
+G: superseded update | заменённое обновление
+G: computer group | группа компьютеров
+
+@@ p4-5
+U: Clients find WSUS through a GPO: Computer Configuration > Administrative Templates > Windows Components > Windows Update. Set "Specify intranet Microsoft update service location" to http://srv01.lab.local:8530, and "Enable client-side targeting" to put the machine in a named group. The settings land in the registry under HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate. In production use HTTPS on 8531, because plain-HTTP WSUS can be abused to push fake updates.
+```
+Get-ItemProperty HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate
+Get-ItemProperty HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU
+gpupdate /force
+usoclient StartScan
+Get-WindowsUpdateLog -LogPath C:\Temp\WU.log
+Test-NetConnection srv01.lab.local -Port 8530
+```
+V: WUServer is http://srv01.lab.local:8530 and UseWUServer is 1.
+V: CL01 shows up in the Pilot group after a scan.
+F: The client lands in Unassigned Computers || WSUS is still set to server-side targeting (Options > Computers), or the TargetGroup name has a typo.
+F: Error 0x8024401c || A timeout reaching WSUS: WsusPool is stopped or port 8530 is blocked.
+I: On a client, how do you prove it's getting updates from WSUS and not Microsoft Update?
+I: Why should WSUS use HTTPS?
+G: client-side targeting | нацеливание на стороне клиента
+G: registry key | раздел реестра
+G: intranet | интрасеть
+
+@@ p4-6
+U: PXE boot, step by step:
+U: 1. The NIC broadcasts a DHCP Discover that includes a PXE option.
+U: 2. DHCP gives the machine an IP address, and WDS answers with a boot file.
+U: 3. The client downloads boot.wim (WinPE) over TFTP.
+U: 4. WinPE connects back to WDS and lists the install.wim images.
+U: If WDS and DHCP share a server, WDS mustn't listen on UDP 67. On other subnets, use IP helpers rather than DHCP options 66 and 67, which break mixed BIOS and UEFI fleets.
+U: Microsoft no longer supports booting the boot.wim from Windows 11 or Server 2025 install media in WDS. Use an ADK WinPE boot image, or Configuration Manager or Autopilot, and check the current note before following old tutorials.
+```
+Install-WindowsFeature WDS -IncludeManagementTools
+wdsutil /Initialize-Server /RemInst:"D:\RemoteInstall"
+wdsutil /Set-Server /AnswerClients:All
+Import-WdsBootImage -Path "C:\WinPE\boot.wim" -NewImageName "WinPE x64 (ADK)"
+New-WdsInstallImageGroup -Name Win11
+Import-WdsInstallImage -ImageGroup Win11 -Path "E:\Sources\install.wim" -ImageName "Windows 11 Pro"
+Get-WdsBootImage; Get-WdsInstallImage
+```
+V: A blank Generation 2 VM shows "Start PXE over IPv4", loads WinPE and lists Windows 11 Pro.
+F: "No boot filename received" or PXE-E53 || WDS isn't answering clients (AnswerClients), or the client is on another subnet without an IP helper.
+F: Secure Boot violation || The boot image isn't signed for Secure Boot. Use a current ADK WinPE image.
+I: Explain the PXE boot sequence step by step.
+I: Why are DHCP options 66 and 67 a bad idea when you have both BIOS and UEFI machines?
+G: network boot (PXE) | сетевая загрузка
+G: boot image | загрузочный образ
+G: install image | образ установки
+G: unattended installation | автоматическая установка

@@ -1,0 +1,50 @@
+# Enterprise IT Infrastructure Administration
+
+My study notebook for the Ingress Academy course: Windows Server, Exchange, Veeam, Configuration Manager (SCCM) and VMware vSphere. The course runs 20 weeks, from 25 December 2026 to 13 May 2027, with ITIL Foundation Version 5 alongside it.
+
+## Study hub
+
+- **Online:** https://claude.ai/artifact/3wfYL8vJC8VCX1i8UqGuts. It saves my progress, and its AI teacher works there.
+- **Offline copy:** [hub/dist/index.html](hub/dist/index.html). Download it and open it in a browser. The AI teacher doesn't work offline.
+
+The hub has 84 lessons, each with a lab task and a deep dive. A deep dive covers how the topic works, the key commands, how to prove the lab works, common failures, interview questions and English → Russian terms. The hub also holds my timeline, weekly plan and resource library.
+
+To change the hub, edit `hub/src/` and rebuild:
+
+```bash
+python3 hub/build.py   # writes hub/dist/index.html
+```
+
+## Lab notes
+
+One folder per module. Each folder's README lists its lessons and lab tasks. Write one note per lab with [TEMPLATE.md](TEMPLATE.md), and push at least one note a week.
+
+| Folder | Module | When | Lessons |
+|---|---|---|---|
+| [00-prework](00-prework/) | Before day one | 21–24 December, after your CCNA exam | 4 |
+| [01-networking](01-networking/) | Networking essentials | Course weeks 1–2 | 6 |
+| [02-ad-gpo](02-ad-gpo/) | Active Directory and Group Policy | Course weeks 3–4 | 3 |
+| [03-iis-ca-trusts](03-iis-ca-trusts/) | IIS, certificates and advanced AD | Course weeks 5–6 | 4 |
+| [04-files-rds-wsus-wds](04-files-rds-wsus-wds/) | File services, RDS, WSUS and WDS | Course weeks 7–8 | 6 |
+| [05-exchange](05-exchange/) | Exchange Server and Microsoft 365 | Course weeks 9–12 | 18 |
+| [06-veeam](06-veeam/) | Veeam backup and recovery | Course weeks 13–14 | 10 |
+| [07-configmgr](07-configmgr/) | Configuration Manager (SCCM) | Course weeks 15–16 | 9 |
+| [08-vmware](08-vmware/) | VMware vSphere | Course weeks 17–20 | 16 |
+| [09-capstone](09-capstone/) | Capstone and certification | Week 20 and after, from May 2027 | 3 |
+| [10-itil](10-itil/) | ITIL Foundation (Version 5) | Parallel track, about 5 weeks, starting after CCNA | 5 |
+
+## Plan
+
+| Dates | What |
+|---|---|
+| 14–16 Dec 2026 | RHCSA exam |
+| 20 Dec 2026 | CCNA exam |
+| 21–24 Dec 2026 | Pre-work: lab host, subnetting, PowerShell, this notebook |
+| 25 Dec 2026 – 13 May 2027 | Course: classes Wed 19:00–21:00 and Sat 10:00–12:00 |
+| From Jan 2027 | ITIL Foundation Version 5, 2–3 sessions of 45 minutes a week. Book the exam after scoring 32/40 or better twice. |
+| May 2027 | Capstone, then decide on AZ-802 and my next path |
+
+## Rules for this repository
+
+- Never commit passwords, keys, `.pfx` files, LAPS output or VM disks. `.gitignore` blocks the common ones.
+- Proof means command output or a screenshot, not "it worked".

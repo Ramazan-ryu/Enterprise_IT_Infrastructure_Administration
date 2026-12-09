@@ -1,0 +1,650 @@
+@@ p7-1
+U: Configuration Manager (current branch; versions are named by year and month, like 2503) manages Windows endpoints at scale. Most companies run one standalone primary site; a CAS is only for very large, multi-primary hierarchies. The main site system roles:
+U: - The management point hands out policy and receives inventory.
+U: - Distribution points hold content.
+U: - The software update point runs WSUS for ConfigMgr.
+U: - The reporting point runs the SSRS reports.
+U: Boundaries (IP ranges, subnets, AD sites) go into boundary groups, which decide each client's site and content source. Co-management moves workloads to Intune one at a time.
+```
+Import-Module "$env:SMS_ADMIN_UI_PATH\..\ConfigurationManager.psd1"
+Set-Location LAB:
+Get-CMSite
+Get-CMSiteRole | Select-Object NetworkOSPath, RoleName
+Get-CMBoundaryGroup | Select-Object Name, MemberCount
+```
+V: Your design shows where the management point, distribution points and software update point live, and which boundary group each branch uses.
+F: You designed a CAS "for growth" || Unneeded complexity. Microsoft recommends a standalone primary unless you truly need more.
+I: When do you actually need a CAS?
+I: What does a management point do, compared with a distribution point?
+G: site system role | роль системы сайта
+G: boundary group | группа границ
+G: distribution point | точка распространения
+G: co-management | совместное управление
+
+@@ p7-2
+U: The prerequisites:
+U: - SQL Server must use collation SQL_Latin1_General_CP1_CI_AS. Cap SQL's memory so the OS keeps some.
+U: - The Windows ADK and the WinPE add-on, at matching versions.
+U: - Extend the AD schema (extadsch.exe) so clients can find management points in AD.
+U: - Create the System Management container under System and give the site server's computer account Full Control over it and its descendants.
+U: - Install WSUS but don't configure it; the software update point does that.
+```
+# From the ConfigMgr media, as a Schema Admin
+.\SMSSETUP\BIN\X64\extadsch.exe
+Get-Content C:\ExtADSch.log -Tail 5
+Install-WindowsFeature Web-Server, Web-Windows-Auth, Web-Asp-Net45, BITS, RDC, NET-Framework-Core
+Install-WindowsFeature UpdateServices-Services, UpdateServices-DB -IncludeManagementTools
+.\SMSSETUP\BIN\X64\prereqchk.exe /LOCAL
+```
+V: ExtADSch.log ends with "Successfully extended the Active Directory schema".
+V: The prerequisite checker shows no errors.
+F: Wrong SQL collation || You can't easily change it. Reinstall SQL Server with the right collation.
+F: The site server "can't publish to AD" || System Management container permissions are missing.
+I: Why does Configuration Manager extend the AD schema?
+G: collation | параметры сортировки (collation)
+G: prerequisite checker | средство проверки предварительных требований
+G: container | контейнер
+
+@@ p7-3
+U: MDT builds a deployment share with task sequences and injects drivers and apps for Lite Touch installs. Build and capture: deploy Windows to a VM, add updates and apps, Sysprep it, and capture a .wim. Thin images (OS only, apps added at deploy time) age better than thick ones. MDT is no longer actively developed, so check Microsoft's current support statement before relying on it at work.
+```
+Import-Module "C:\Program Files\Microsoft Deployment Toolkit\bin\MicrosoftDeploymentToolkit.psd1"
+New-PSDrive -Name DS001 -PSProvider MDTProvider -Root D:\DeploymentShare
+Import-MDTOperatingSystem -Path "DS001:\Operating Systems" -SourcePath E:\ -DestinationFolder Win11
+Get-ChildItem "DS001:\Task Sequences"
+```
+V: The capture task sequence writes a .wim to \Captures, and that image deploys to a new VM.
+F: Sysprep fails during capture || A Store app updated itself for one user. Block internet access while you build the reference image.
+I: Thin or thick images: which do you prefer, and why?
+G: deployment share | общий ресурс развёртывания
+G: task sequence | последовательность задач
+G: reference image | эталонный образ
+G: capture | захват образа
+
+@@ p7-4
+U: Setup installs the site server, the site database (CM_ plus your site code) and the SMS Provider, and optionally a management point and a distribution point. A site code is three characters and can't be changed later. The console's four workspaces are Assets and Compliance, Software Library, Monitoring and Administration. Server logs live in the install folder's Logs directory; read them with CMTrace.
+```
+Get-Content C:\ConfigMgrSetup.log -Tail 20
+Get-Service SMS_EXECUTIVE, SMS_SITE_COMPONENT_MANAGER
+& "C:\Program Files\Microsoft Configuration Manager\tools\cmtrace.exe" "C:\Program Files\Microsoft Configuration Manager\Logs\sitecomp.log"
+Get-CMSite | Select-Object SiteCode, Version, Status
+```
+V: Monitoring > Site Status is all green, and sitecomp.log shows the components installed.
+F: Setup fails at the SQL step || Firewall ports 1433 or 4022, or a problem with the SQL service account.
+F: A component is red || Open that component's log. The status message alone rarely tells you why.
+I: Where do you look first when a Configuration Manager component is red?
+G: primary site | первичный сайт
+G: site code | код сайта
+G: component status | состояние компонентов
+G: log file | файл журнала
+
+@@ p7-5
+U: Discovery finds things to manage: AD System, User, Group and Heartbeat discovery. Ways to install the client:
+U: - Client push needs the admin$ share, File and Printer Sharing allowed in the firewall, and an admin account.
+U: - Running ccmsetup.exe by hand.
+U: - Through software updates or a GPO.
+U: A client is assigned to a site only if a boundary group covers its IP. Client logs are under C:\Windows\ccmsetup\Logs and C:\Windows\CCM\Logs.
+```
+New-CMBoundary -Name LAB-Range -Type IPRange -Value "10.10.10.1-10.10.10.254"
+New-CMBoundaryGroup -Name LAB-BG -DefaultSiteCode LAB
+Add-CMBoundaryToGroup -BoundaryName LAB-Range -BoundaryGroupName LAB-BG
+Install-CMClient -DeviceName CL01 -SiteCode LAB -AlwaysInstallClient $true
+# On the client
+Get-Content C:\Windows\ccmsetup\Logs\ccmsetup.log -Tail 20
+Get-CimInstance -Namespace root\ccm -ClassName SMS_Client
+```
+V: The devices show Client = Yes and Active.
+V: Control Panel > Configuration Manager on CL01 shows site code LAB.
+F: ccmsetup can't connect to \\CL01\admin$ || The firewall blocks File and Printer Sharing, or the push account isn't a local admin.
+F: The client installed but is unassigned || No boundary group covers its IP address.
+I: A client installed but never shows as Active. What do you check?
+G: discovery | обнаружение
+G: client push | принудительная установка клиента
+G: boundary | граница
+
+@@ p7-6
+U: An application has deployment types (MSI or script), a detection method (MSI product code, file or registry check), requirements, dependencies and supersedence. Content goes to distribution points. Required deployments install at the deadline; Available ones wait in Software Center. The detection method is the most common thing to break: if it's wrong, the app shows Failed while installed, or reinstalls forever.
+```
+New-CMApplication -Name "7-Zip" -Publisher "Igor Pavlov" -SoftwareVersion "24.09"
+Add-CMMsiDeploymentType -ApplicationName "7-Zip" -ContentLocation "\\CM01\Sources\7zip\7z2409-x64.msi" -InstallationBehaviorType InstallForSystem
+Start-CMContentDistribution -ApplicationName "7-Zip" -DistributionPointName cm01.lab.local
+New-CMApplicationDeployment -Name "7-Zip" -CollectionName "All Workstations" -DeployPurpose Required
+# Client logs: C:\Windows\CCM\Logs\AppDiscovery.log and AppEnforce.log
+```
+V: Software Center on CL01 shows 7-Zip as Installed.
+V: AppEnforce.log shows exit code 0 and the app detected.
+F: Shows Failed but the app is installed || The detection method is wrong. Read AppDiscovery.log.
+F: Stuck at Downloading || The content isn't on a distribution point in the client's boundary group. Read CAS.log and ContentTransferManager.log.
+I: What is a detection method, and why does it matter so much?
+G: deployment type | тип развёртывания
+G: detection method | метод обнаружения
+G: supersedence | замещение
+G: collection | коллекция
+
+@@ p7-7
+U: The software update point is WSUS controlled by Configuration Manager. Clients scan against WSUS but install only what ConfigMgr deploys; WSUS approvals don't matter. Automatic deployment rules (ADRs) build a software update group each month and deploy it. Maintenance windows limit when installs and reboots happen. For rings, create several deployments with different delays.
+```
+Get-CMSoftwareUpdatePoint
+Get-CMSoftwareUpdateAutoDeploymentRule | Select-Object Name, LastRunTime, LastErrorCode
+$s = New-CMSchedule -DayOfWeek Saturday -Start (Get-Date "02:00") -DurationInterval Hours -DurationCount 2
+New-CMMaintenanceWindow -CollectionName "Production" -Name "Sat 02:00-04:00" -Schedule $s -ApplyTo SoftwareUpdatesOnly
+# Client logs: WUAHandler.log, UpdatesDeployment.log, UpdatesHandler.log
+```
+V: The ADR created a software update group, and Pilot devices show Compliant under Monitoring > Deployments.
+F: Clients report "scan failed" || Read WUAHandler.log. An old WSUS GPO often conflicts with ConfigMgr's local policy, so remove it.
+F: Updates install during working hours || No maintenance window, or the deployment allows installs outside it.
+I: How is patching with Configuration Manager different from WSUS alone?
+G: automatic deployment rule | правило автоматического развёртывания (ADR)
+G: maintenance window | окно обслуживания
+G: compliance | соответствие требованиям
+
+@@ p7-8
+U: Hardware inventory (WMI classes chosen in client settings) and software inventory feed the site database. The reporting services point adds hundreds of built-in SSRS reports. CMPivot queries online clients in real time, in a Kusto-like language.
+H: CMPivot queries to try
+```
+Disk | where FreeSpace < 10737418240
+InstalledSoftware | where ProductName like '%7-Zip%' | project Device, ProductVersion
+OS | summarize dcount(Device) by Caption
+QuickFixEngineering | where HotFixID == 'KB5000000'    // use a real KB number
+```
+V: The low-disk report lists the test VM whose disk you filled.
+V: CMPivot returns results from online clients within a minute.
+F: Inventory data is old || The hardware inventory cycle runs every 7 days by default. Trigger it from the client's Actions tab, then check InventoryAgent.log.
+F: Reports are blank || The reporting point or the SSRS service account isn't set up correctly.
+I: How would you find every device missing a specific update in five minutes?
+G: inventory | инвентаризация
+G: real-time query | запрос в реальном времени
+G: reporting services point | точка служб отчётов
+
+@@ p7-9
+U: Client settings: "Default Client Settings" has priority 10000. Custom settings with a lower number win and are deployed to collections. Query-based collections use WQL against the site database classes (SMS_R_System, SMS_G_System_*), always inside a limiting collection. Operating system deployment needs a WinPE boot image from the ADK, an OS image and a PXE-enabled distribution point.
+H: WQL: all Windows 11 laptops
+```
+select SMS_R_System.Name from SMS_R_System
+ inner join SMS_G_System_OPERATING_SYSTEM on SMS_G_System_OPERATING_SYSTEM.ResourceID = SMS_R_System.ResourceId
+ inner join SMS_G_System_SYSTEM_ENCLOSURE on SMS_G_System_SYSTEM_ENCLOSURE.ResourceID = SMS_R_System.ResourceId
+ where SMS_G_System_OPERATING_SYSTEM.Caption like "%Windows 11%"
+ and SMS_G_System_SYSTEM_ENCLOSURE.ChassisTypes in ("8","9","10","14")
+```
+V: Collection membership updates after evaluation.
+V: Resultant Client Settings on a device show your custom values.
+F: The collection is empty || Your lab VMs report a desktop chassis type, so test with the Caption filter alone. Hardware inventory must also have run. Read colleval.log.
+I: Explain client settings priority.
+G: query-based collection | коллекция на основе запроса
+G: limiting collection | ограничивающая коллекция
+G: client settings | параметры клиента
+
+@@ p8-1
+U: A type 1 hypervisor runs on bare metal (ESXi, Hyper-V); a type 2 runs on top of an OS (Workstation). vSphere is ESXi plus vCenter. The VMkernel schedules vCPUs onto physical cores. When memory is overcommitted it reclaims it in order: page sharing, ballooning through VMware Tools, compression, then swapping. Consolidation works because most servers sit almost idle: 40 servers averaging 10% CPU fit on 3 hosts with room for one host to fail.
+```
+# ESXi shell over SSH
+esxcli system version get
+esxcli hardware cpu global get
+esxcli hardware memory get
+esxtop     # press c for CPU, m for memory, n for network, d for disk
+           # watch %RDY (CPU ready) and MCTLSZ (balloon size)
+```
+V: In esxtop you can read %RDY and MCTLSZ and explain what each one means.
+F: A VM is slow but host CPU is low || High %RDY: the VM has too many vCPUs waiting to be scheduled together. Give it fewer vCPUs.
+F: Ballooning or swapping on the host || Memory is overcommitted. Add RAM, or move VMs to another host.
+I: Why can giving a VM more vCPUs make it slower?
+G: hypervisor | гипервизор
+G: overcommitment | избыточное выделение ресурсов
+G: consolidation | консолидация
+G: memory ballooning | балунинг памяти (balloon-драйвер)
+
+@@ p8-2
+U: ESXi 8 wants a proper boot device (SD or USB-only boot is deprecated). Set the management IP in the DCUI and manage the host at https://host/ui. NTP is critical for logs, certificates and vCenter. vCenter also needs forward and reverse DNS records for every host. Lockdown mode forces all management through vCenter.
+```
+esxcli network ip interface ipv4 get
+esxcli system hostname set --fqdn=esx01.lab.local
+esxcli network ip dns server add --server=10.10.10.10
+esxcli system ntp set --server=10.10.10.10 --enabled=true
+esxcli system ntp get
+vim-cmd hostsvc/enable_ssh
+```
+V: `nslookup esx01.lab.local` and `nslookup 10.10.10.61` both resolve.
+V: The Host Client shows NTP running and the time in sync.
+F: The nested ESXi installer finds no network adapter || Give the nested VM a vmxnet3 adapter in Workstation.
+F: "Hardware virtualization is not a feature of the CPU" || Tick "Virtualize Intel VT-x/EPT or AMD-V/RVI" on the nested VM, and turn off whatever grabs VT-x on your PC (Hyper-V, Memory Integrity).
+I: Why does vCenter care so much about reverse DNS and NTP?
+G: host client | клиент хоста
+G: lockdown mode | режим блокировки
+G: boot device | загрузочное устройство
+
+@@ p8-3
+U: A standard vSwitch lives on one host. It has uplinks (physical vmnics), port groups (VM networks with a VLAN ID) and VMkernel adapters (vmk) for the host's own traffic: management, vMotion, storage, vSAN. Separate these traffic types for performance and security. Nested ESXi also needs the outer switch to allow Promiscuous mode and Forged transmits, or MAC learning.
+```
+esxcli network vswitch standard list
+esxcli network vswitch standard portgroup add --portgroup-name=vMotion --vswitch-name=vSwitch0
+esxcli network vswitch standard portgroup set --portgroup-name=vMotion --vlan-id=20
+esxcli network ip interface add --interface-name=vmk1 --portgroup-name=vMotion
+esxcli network ip interface ipv4 set --interface-name=vmk1 --type=static --ipv4=10.10.20.61 --netmask=255.255.255.0
+esxcli network ip interface tag add -i vmk1 -t VMotion
+vmkping -I vmk1 10.10.20.62
+```
+V: `vmkping -I vmk1` reaches the other host's vMotion IP.
+F: VMs inside nested ESXi have no network || The outer switch must allow Promiscuous mode and Forged transmits.
+F: You lost management after a change || Use the DCUI's "Network Restore Options".
+I: What's a VMkernel port, and why separate the traffic types?
+G: uplink | аплинк (восходящий канал)
+G: port group | группа портов
+G: VMkernel adapter | адаптер VMkernel
+
+@@ p8-4
+U: VLAN tagging modes:
+U: - EST: the physical switch tags; the host port is an access port.
+U: - VST: the host port is a trunk and the port group carries the VLAN ID. This is the most common.
+U: - VGT: VLAN 4095 on the port group, and the guest OS does its own tagging.
+U: NIC teaming options: originating virtual port (the default), source MAC hash, IP hash (needs a static EtherChannel on the switch) and physical NIC load (distributed switches only). Failover order sets active, standby and unused adapters.
+```
+! Cisco L3 switch
+vlan 10
+ name SERVERS
+vlan 20
+ name VMOTION
+interface g1/0/1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30
+interface vlan 10
+ ip address 10.10.10.254 255.255.255.0
+ip routing
+show interfaces trunk
+
+# ESXi side
+esxcli network vswitch standard policy failover get -v vSwitch0
+```
+V: `show interfaces trunk` lists VLANs 10, 20 and 30 as forwarding.
+V: Pings between VLANs work through the switch's VLAN interface.
+V: Unplugging one uplink drops at most one ping.
+F: VMs in a VLAN can't talk || That VLAN isn't allowed on the trunk, or the native VLANs don't match.
+F: Drops and MAC flapping with IP hash || IP hash needs a matching EtherChannel on the physical switch.
+I: Which NIC teaming policy needs physical switch configuration, and why?
+G: trunk | транк
+G: VLAN tagging | тегирование VLAN
+G: NIC teaming | объединение сетевых адаптеров
+G: failover order | порядок переключения при отказе
+
+@@ p8-5
+U: VMware Tools provides the drivers (VMXNET3, PVSCSI), the balloon driver, time sync, graceful shutdown, heartbeats for HA VM monitoring, and quiescing for backups. Linux distributions ship open-vm-tools instead. VMXNET3 is paravirtual and uses less CPU than the emulated E1000. An OVF is a descriptor plus disk files; an OVA is the same thing packed into one file.
+```
+# Linux guest
+sudo dnf install -y open-vm-tools && sudo systemctl enable --now vmtoolsd
+vmware-toolbox-cmd -v
+# Windows guest
+Get-Service VMTools
+Get-NetAdapter | Select-Object Name, InterfaceDescription
+# Export with VMware OVF Tool
+ovftool vi://root@esx01.lab.local/WEB01 C:\Exports\WEB01.ova
+```
+V: vSphere shows "VMware Tools: Running" and the guest's IP address.
+V: The guest's adapter is "vmxnet3 Ethernet Adapter".
+F: Switching to VMXNET3 lost the static IP || It's a new adapter. Reconfigure the IP and remove the hidden old NIC.
+F: Backups fail to quiesce || VMware Tools isn't running in the guest.
+I: Why does vSphere HA care whether VMware Tools is running?
+G: paravirtual driver | паравиртуальный драйвер
+G: template | шаблон
+G: quiescing | приостановка ввода-вывода (quiescing)
+
+@@ p8-6
+U: VMFS is a clustered file system on block storage (local, FC or iSCSI), so several hosts can share one LUN safely. With NFS the NAS owns the file system. Disk provisioning types:
+U: - Thin grows as data is written, and can overfill the datastore.
+U: - Lazy-zeroed thick reserves the space and zeroes each block on first write.
+U: - Eager-zeroed thick zeroes everything up front, which some clustering features require.
+```
+esxcli storage filesystem list
+esxcli storage core adapter list
+esxcli storage core path list
+mkdir /vmfs/volumes/datastore1/test
+vmkfstools -c 10G -d thin /vmfs/volumes/datastore1/test/thin.vmdk
+vmkfstools -c 10G -d eagerzeroedthick /vmfs/volumes/datastore1/test/ezt.vmdk
+ls -lh /vmfs/volumes/datastore1/test/
+du -h /vmfs/volumes/datastore1/test/*
+```
+V: `ls -lh` shows 10G for both disks, while `du -h` shows almost nothing for thin and 10G for eager-zeroed.
+F: VMs pause with an "out of space" question || Thin disks or snapshots filled the datastore. Free space, and set alarms at 80%.
+I: What's the risk of thin provisioning, and how do you monitor it?
+G: datastore | хранилище данных
+G: thin provisioning | тонкое выделение
+G: LUN | логический номер устройства (LUN)
+
+@@ p8-7
+U: iSCSI on ESXi:
+U: - Enable the software iSCSI adapter.
+U: - Bind VMkernel ports to it.
+U: - Add the storage's portal (IP:3260) for discovery.
+U: - The target must allow your host's IQN (LUN masking).
+U: For NFS: v3 is simple (no multipathing) and the export must let the host write as root. v4.1 adds Kerberos and session trunking. vSAN pools local disks from three or more hosts into one datastore and protects data by storage policy.
+```
+esxcli iscsi software set --enabled=true
+esxcli iscsi adapter list
+esxcli iscsi adapter discovery sendtarget add --adapter=vmhba65 --address=10.10.10.70:3260
+esxcli storage core adapter rescan --all
+esxcli storage nfs add --host=10.10.10.70 --share=/mnt/pool/nfs --volume-name=NFS01
+esxcli storage nfs list
+```
+V: Both hosts see the same iSCSI LUN and the same NFS01 datastore.
+F: The LUN isn't visible || On TrueNAS the host's IQN isn't allowed, or the VMkernel port can't reach 10.10.10.70.
+F: The NFS mount is read-only or permission denied || The export must map root for the hosts' IPs (TrueNAS: Maproot User root).
+I: iSCSI or NFS for vSphere: what are the trade-offs?
+G: initiator | инициатор
+G: target | цель (таргет)
+G: shared storage | общее хранилище
+
+@@ p8-8
+U: Multipathing: VMware's native plugin picks a path selection policy for each device (Fixed, Most Recently Used or Round Robin). For iSCSI, use port binding with one vmk per uplink, each vmk having a single active NIC. Jumbo frames (MTU 9000) must be set end to end (vSwitch, vmk, physical switch and storage) or not at all. Size storage for IOPS and latency, not just capacity.
+```
+esxcli iscsi networkportal add --adapter=vmhba65 --nic=vmk2
+esxcli iscsi networkportal add --adapter=vmhba65 --nic=vmk3
+esxcli storage nmp device list
+esxcli storage nmp device set --device=naa.xxxxxxxxxxxxxxxx --psp=VMW_PSP_RR
+esxcli network ip interface set --interface-name=vmk2 --mtu=9000
+vmkping -I vmk2 -d -s 8972 10.10.10.70
+```
+V: `esxcli storage core path list` shows two active paths.
+V: With one uplink unplugged, the VM keeps writing.
+F: Jumbo pings fail (`vmkping -d -s 8972`) || The MTU is wrong somewhere along the path.
+F: Port binding shows as non-compliant || A bound vmk has more than one active NIC.
+I: Why test MTU 9000 with `vmkping -s 8972`?
+G: multipathing | многопутевой доступ (multipathing)
+G: path selection policy | политика выбора пути
+G: jumbo frames | jumbo-кадры
+
+@@ p8-9
+U: The vCenter Server Appliance installs in two stages: stage 1 deploys the appliance, stage 2 configures SSO (vsphere.local) and NTP. Its FQDN needs forward and reverse DNS. The inventory goes datacenter, cluster, hosts, VMs. A permission is a principal plus a role on an object, and it flows down the tree. Add AD as an identity source before you grant AD accounts.
+```
+# PowerCLI on your PC (newer releases are named VCF.PowerCLI)
+Install-Module VMware.PowerCLI -Scope CurrentUser
+Set-PowerCLIConfiguration -InvalidCertificateAction Ignore -Confirm:$false
+Connect-VIServer vcsa.lab.local
+New-Datacenter -Name LAB -Location (Get-Folder -NoRecursion)
+Add-VMHost esx01.lab.local -Location (Get-Datacenter LAB) -User root -Password 'lab-only' -Force
+New-VIPermission -Entity (Get-Datacenter LAB) -Principal "LAB\junior" -Role ReadOnly
+```
+V: `Get-VMHost` lists both hosts as Connected.
+V: junior can sign in and look around but can't change anything.
+F: Stage 2 fails || Almost always DNS (a missing reverse record) or NTP.
+F: "LAB\junior not found" || Add Active Directory as an identity source first.
+I: How do vCenter permissions propagate, and how would you give someone read-only access to one cluster?
+G: appliance | виртуальное устройство (appliance)
+G: single sign-on | единый вход (SSO)
+G: inventory | иерархия объектов (инвентарь)
+
+@@ p8-10
+U: A template is a master VM that can't be powered on. Cloning from it with a customisation spec (Sysprep for Windows) gives each VM its own name and IP. A snapshot is a delta disk (-00000x.vmdk) plus optional memory. It grows with every write, and long chains hurt performance. Keep snapshots under 72 hours. A snapshot is never a backup: if the base disk is lost, the snapshot is useless.
+```
+New-Template -VM WS2025-Base -Name WS2025-TPL -Location (Get-Datacenter LAB)
+New-VM -Name WEB01 -Template WS2025-TPL -VMHost esx01.lab.local -OSCustomizationSpec WIN-LAB
+New-Snapshot -VM WEB01 -Name "before change" -Memory:$false
+Get-VM | Get-Snapshot | Select-Object VM, Name, Created, SizeGB
+Get-Snapshot -VM WEB01 | Remove-Snapshot -Confirm:$false
+```
+V: Three VMs from the template get unique names and IPs and join lab.local.
+V: After you delete the snapshot, no -00000x delta files remain.
+F: "Virtual machine disks consolidation is needed" || A backup left a snapshot behind. Run Consolidate.
+F: Clones conflict on the domain || The customisation spec wasn't applied.
+I: Why isn't a snapshot a backup?
+I: How would you find old snapshots across 500 VMs?
+G: clone | клон
+G: customization specification | спецификация настройки гостевой ОС
+G: disk consolidation | консолидация дисков
+
+@@ p8-11
+U: A distributed switch (vDS) is defined once in vCenter and pushed to every host, so the configuration stays identical. It adds load-based teaming, NetFlow, port mirroring, Network I/O Control and LACP. Migrate one uplink and one vmk at a time with the "Manage host networking" wizard, so management never loses its path. If vCenter goes down, traffic keeps flowing; you just can't change the configuration.
+```
+New-VDSwitch -Name DSwitch-LAB -Location (Get-Datacenter LAB) -NumUplinkPorts 2
+Get-VMHost | ForEach-Object { Add-VDSwitchVMHost -VDSwitch DSwitch-LAB -VMHost $_ }
+New-VDPortgroup -VDSwitch DSwitch-LAB -Name DPG-Servers -VlanId 10
+Get-VM WEB01 | Get-NetworkAdapter | Set-NetworkAdapter -Portgroup (Get-VDPortgroup DPG-Servers) -Confirm:$false
+```
+V: Both hosts show the vDS with green uplinks.
+V: VMs keep answering ping throughout the migration.
+F: A host disconnects mid-migration || You moved the management vmk and its only uplink at the same time. ESXi rolls back on its own; if it doesn't, use the DCUI's restore options.
+I: What happens to VM networking on a vDS if vCenter goes down?
+G: distributed switch | распределённый коммутатор (vDS)
+G: network migration | миграция сети
+G: port mirroring | зеркалирование портов
+
+@@ p8-12
+U: HA restarts VMs on other hosts when a host fails, so the downtime is one reboot. A primary host watches the others through network heartbeats and datastore heartbeats. An isolated host (one that can't reach the others or its isolation address) applies the isolation response. Admission control reserves failover capacity. DRS balances load with vMotion, using automation levels and VM-host and VM-VM rules. EVC hides newer CPU features so vMotion works across CPU generations.
+U: N+1 sizing example: 3 hosts × 128 GB = 384 GB. To survive one failure you can use about 256 GB, minus overhead, so plan for around 240 GB of VM memory.
+```
+Get-Cluster LAB-CL | Select-Object HAEnabled, HAAdmissionControlEnabled, HAFailoverLevel, DrsEnabled, DrsAutomationLevel, EVCMode
+```
+V: You can explain with numbers why admission control refuses to power on one more VM.
+F: "Insufficient resources to satisfy vSphere HA failover level" || Admission control is protecting N+1. Right-size VMs or add a host; don't just disable it.
+F: False "host isolated" events || A single management NIC. Add a redundant management path or a second isolation address.
+I: What's the difference between HA and DRS?
+I: What is host isolation, and how can it lead to split-brain?
+G: high availability | высокая доступность (HA)
+G: admission control | контроль допуска
+G: isolation response | реакция на изоляцию
+G: heartbeat | сигнал пульса (heartbeat)
+
+@@ p8-13
+U: A cluster needs shared storage visible to every host, vMotion networking on every host, identical port group names, and EVC set before hosts with running VMs join. In a two-host lab, set admission control to 50% and add two shared datastores for heartbeating. Add hosts straight into the cluster, or put them in maintenance mode before moving them in.
+```
+New-Cluster -Name LAB-CL -Location (Get-Datacenter LAB) -HAEnabled -DrsEnabled -DrsAutomationLevel FullyAutomated
+Set-VMHost esx02.lab.local -State Maintenance
+Move-VMHost esx02.lab.local -Destination LAB-CL
+Set-VMHost esx02.lab.local -State Connected
+New-DrsRule -Cluster LAB-CL -Name "Separate DCs" -KeepTogether $false -VM (Get-VM DC01, DC02)
+Get-DrsRule -Cluster LAB-CL
+```
+V: HA shows one host as Primary and the cluster as healthy.
+V: DRS keeps DC01 and DC02 on different hosts.
+F: "The number of heartbeat datastores for host is 1, which is less than required: 2" || Add a second shared datastore. In a lab you can instead set the HA advanced option das.ignoreInsufficientHbDatastore = true.
+I: Why put two domain controllers in an anti-affinity rule?
+G: affinity / anti-affinity rule | правило привязки / разнесения
+G: maintenance mode | режим обслуживания
+G: cluster | кластер
+
+@@ p8-14
+U: vMotion copies a running VM's memory in rounds while it keeps working. It then pauses the VM for a moment to copy the last changed pages and switches it to the new host. It needs compatible CPUs (EVC), vMotion VMkernel ports on both hosts and the same port group names. Shared storage helps but isn't required. Storage vMotion moves the disks of a running VM. DRS uses vMotion to balance the cluster.
+```
+Move-VM -VM WEB01 -Destination esx02.lab.local
+Move-VM -VM WEB01 -Datastore NFS01
+Get-VIEvent -Entity (Get-VM WEB01) -MaxSamples 20 | Where-Object FullFormattedMessage -match "migrat"
+# Meanwhile, on CL01:
+ping -t web01.lab.local
+```
+V: A continuous ping loses at most one packet during vMotion.
+F: "The CPU of the host is incompatible" || Enable EVC on the cluster.
+F: "Unable to access file" || The VM has an ISO mounted from a local datastore. Disconnect it.
+F: vMotion times out || Test the vMotion network with `vmkping` between the vMotion vmk ports.
+I: How does vMotion move a running VM's memory without stopping it?
+G: live migration | динамическая (живая) миграция
+G: dirty pages | изменённые страницы памяти
+G: CPU compatibility | совместимость процессоров (EVC)
+
+@@ p8-15
+U: The vCenter appliance has file-based backup in its management interface (VAMI, https://vcsa:5480), scheduled to SFTP, SMB, NFS, FTP(S) or HTTP(S). To restore, you deploy a new appliance and import the backup. While vCenter is down, ESXi hosts and VMs keep running. Back up ESXi host configuration separately. VM data is protected by image-level backup, such as Veeam.
+```
+# ESXi: save and download the host configuration
+vim-cmd hostsvc/firmware/sync_config
+vim-cmd hostsvc/firmware/backup_config
+# PowerCLI alternative
+Get-VMHost esx01.lab.local | Get-VMHostFirmware -BackupConfiguration -DestinationPath C:\Backups\ESXi
+```
+V: VAMI > Backup shows a successful scheduled run.
+V: The ESXi configuration bundle (.tgz) has been downloaded.
+F: The VCSA backup fails || Target protocol, credentials or path, or clock drift.
+F: Restoring the ESXi config fails || The bundle must match the host's exact build number.
+I: vCenter is dead. How do you recover it, and what keeps running in the meantime?
+G: file-based backup | файловое резервное копирование
+G: configuration bundle | пакет конфигурации
+G: restore | восстановление
+
+@@ p8-16
+U: Patch order: vCenter first (it must be the same version as the hosts or newer), then hosts, then VMware Tools and VM hardware. vSphere Lifecycle Manager images (base image, vendor add-on, firmware) declare the desired state of a whole cluster; the older baselines are deprecated. Remediation is rolling: each host enters maintenance mode, DRS moves its VMs away, it patches and reboots, then the next host goes. Free ESXi has no vCenter, so you patch it with esxcli and an offline depot.
+```
+# VCSA appliance shell
+software-packages stage --url
+software-packages install --staged
+
+# Standalone ESXi with an offline depot
+esxcli system maintenanceMode set --enable true
+esxcli software sources profile list -d /vmfs/volumes/datastore1/VMware-ESXi-8.0U3-depot.zip
+esxcli software profile update -d /vmfs/volumes/datastore1/VMware-ESXi-8.0U3-depot.zip -p <profile-name>
+reboot
+```
+V: `esxcli system version get` shows the new build on both hosts, and no VM went down during remediation.
+F: A host won't enter maintenance mode || A VM has a local ISO mounted, DRS isn't fully automated, or HA admission control blocks evacuation in a two-host cluster.
+I: In what order do you patch vSphere, and why does vCenter go first?
+G: lifecycle manager | диспетчер жизненного цикла (vLCM)
+G: remediation | исправление (приведение к требуемому состоянию)
+G: offline bundle | автономный пакет обновлений
+G: rolling update | последовательное обновление
+
+@@ p9-1
+U: This is the project employers will look at. Build it from empty VMs without following a video, the way you would at a new job. Keep everything in one runbook: when you can rebuild the whole company from your notes alone, you really know it.
+H: Proof script: run it on CL01 as a Sales user
+```
+whoami /groups | Select-String "GG_"
+gpresult /r /scope user | Select-String "Applied Group Policy" -Context 0,6
+Get-PSDrive -PSProvider FileSystem | Where-Object DisplayRoot
+ipconfig /all | Select-String "DHCP Server|DNS Servers"
+Resolve-DnsName intranet.lab.local
+(Invoke-WebRequest https://intranet.lab.local -UseBasicParsing).StatusCode
+Test-Path S:\Sales
+```
+V: The proof script passes as a Sales user and fails exactly where it should as a Finance user.
+V: You restored a deleted folder from Veeam and wrote down the RTO you measured.
+V: The repository has a diagram, an IP and hostname table, the runbook and the proof output.
+F: Everything works only as Administrator || You tested with the wrong account. Always verify from a normal user on the client.
+I: Walk me through your lab company: design choices, what broke, and what you'd do differently.
+G: runbook | регламент (пошаговая инструкция)
+G: proof of concept | проверка концепции
+G: network diagram | сетевая схема
+
+@@ p9-2
+U: Real support work is tickets. Write every incident like a service desk: symptom, impact, start time, cause, fix, prevention. This maps straight onto ITIL. An incident is restoring service quickly; a problem is finding the underlying cause so it doesn't happen again.
+H: Incident record template
+```
+Ticket:        INC-0001
+Reported:      2027-05-10 09:12 by Finance (5 users)
+Symptom:       "Can't open S:\Finance"
+Impact:        Finance can't work; payroll due today
+Diagnosis:     whoami /groups -> GG_Finance missing; AD shows it removed yesterday
+Cause:         Group cleanup script removed members
+Fix:           Restored membership; users logged off/on (Kerberos ticket refresh)
+Prevention:    Script now runs with -WhatIf in review; change requires approval
+Time to fix:   18 minutes
+```
+V: Three incidents written up in the repository, each with the exact command that found the cause.
+F: The write-up says "restarted and it worked" || That's not a cause. Keep going until you can explain why it broke.
+I: Tell me about a time you solved a difficult technical problem. (Answer with one of these write-ups.)
+G: incident | инцидент
+G: root cause | первопричина
+G: impact | влияние (последствия)
+
+@@ p9-3
+U: AZ-802 replaced AZ-800 and AZ-801, which retired on 30 September 2026, and leads to Windows Server Administrator Associate. Its official study guide lists the skills measured. Treat that list as a checklist and do each skill in your lab, not just read about it. The fee (about US$165 when checked, regional prices vary) is separate from your materials budget, so book only when you're ready.
+H: Readiness tracker for your repo
+```
+| Skill (copied from the AZ-802 study guide) | Done in lab | Read only | Not yet | Lab note link |
+|--------------------------------------------|-------------|-----------|---------|---------------|
+| ...                                        |             |           |         |               |
+
+Book the exam when at least 80% of rows are "Done in lab".
+```
+V: Every skill row has a status, and at least 80% are done in the lab before you book.
+F: Booking on video knowledge alone || Scenario questions punish it. Lab every skill first.
+I: Which Windows Server skill are you strongest in, and how did you prove it in your lab?
+G: skills measured | проверяемые навыки
+G: study guide | руководство по подготовке
+G: practice assessment | пробный тест
+
+@@ p10-1
+U: Start with the vocabulary, because the exam tests precise English meanings. These are the ITIL 4 definitions, which the Version 5 topics carry forward; check the Version 5 syllabus wording before you memorise.
+U: - Value: the perceived benefits, usefulness and importance of something.
+U: - Outcome: a result for a stakeholder. An output is something produced, such as a report.
+U: - Utility: what a service does, "fit for purpose".
+U: - Warranty: how well it does it (availability, capacity, security, continuity), "fit for use".
+U: - A service is a means of enabling value co-creation by helping outcomes happen without the customer managing specific costs and risks.
+H: Glossary sheet (copy into your notes)
+```
+English term          | Russian explanation            | My own example
+----------------------|--------------------------------|---------------------------
+value                 | ценность                       |
+outcome / output      | результат (итог) / выход       | payroll paid / report
+utility               | полезность ("что делает")      | email sends and receives
+warranty              | гарантия ("насколько надёжно") | 99.9% available, secure
+service relationship  | отношения в рамках услуги      |
+```
+V: For every term you can give the definition from memory plus one example from your lab or work.
+F: Mixing up outcome and output || The output is what's produced; the outcome is what the customer achieves with it.
+I: Explain utility and warranty using your Exchange lab as the example.
+G: value co-creation | совместное создание ценности
+G: stakeholder | заинтересованная сторона
+G: service relationship | отношения в рамках услуги
+
+@@ p10-2
+U: This week covers the value system, the guiding principles, governance and continual improvement. Learn each principle as a decision rule you can apply to a short scenario, not just a list, because exam questions describe a situation and ask which principle fits. Use the Version 5 syllabus for the exact list and wording.
+H: How to study a principle
+```
+For each guiding principle write:
+1. The principle in one sentence (English)
+2. A Russian explanation in your own words
+3. An IT example from your lab ("Start where you are" -> reuse WSUS before buying a tool)
+4. A wrong-answer trap: a principle it is often confused with
+```
+V: You can answer timed scenario questions on principles in under 90 seconds each.
+F: Learning principles as a list only || Scenario questions need you to apply them. Write an example for each.
+I: Which guiding principle would you apply when a manager wants to replace every tool at once, and why?
+G: guiding principle | руководящий принцип
+G: governance | управление и контроль (governance)
+G: continual improvement | постоянное совершенствование
+
+@@ p10-3
+U: This week covers the product and service lifecycle, the four dimensions and how the practices fit together. In ITIL 4 the four dimensions are organisations and people, information and technology, partners and suppliers, and value streams and processes. Confirm how Version 5 presents them. Then link the practices to work you have done in the lab: incident, problem, change, service desk.
+H: Map practices to your lab
+```
+Practice (from syllabus) | What it means          | Where I did it in my lab
+-------------------------|------------------------|-------------------------------
+incident management      | restore service fast   | INC-0001 in 09-capstone
+problem management       | find and remove causes | why the GPO kept failing
+change enablement        | safe, approved changes | WSUS Pilot -> Production rings
+service desk             | single point of contact|
+```
+V: Every practice on the syllabus has a definition and a link to something you actually did.
+F: Treating incidents and problems as the same thing || An incident is about restoring service now; a problem is about the cause and preventing it next time.
+I: Give an example of an incident that should become a problem record.
+G: four dimensions | четыре измерения
+G: value stream | поток создания ценности
+G: practice | практика
+
+@@ p10-4
+U: Use this week to close gaps. Mark every learning outcome on the syllabus green, amber or red, then spend the week on red and amber only. Answer mixed questions under time pressure: 40 questions in 60 minutes means 90 seconds each.
+H: Weekly drill
+```
+Mon  20 flashcards (English term -> definition), 10 min
+Wed  15 mixed questions, timed (22 min)
+Fri  Review every wrong answer: why was my choice wrong?
+Sun  Re-test only the red/amber outcomes
+```
+V: Every syllabus outcome is green or amber, and your timed sets score 75% or better.
+F: Using an ITIL 4 question bank for Version 5 || Topics and wording differ. Use Version 5 material for practice papers.
+I: What's your method for learning something new under time pressure?
+G: learning outcome | результат обучения
+G: flashcard | карточка для запоминания
+G: time management | управление временем
+
+@@ p10-5
+U: The exam: 40 multiple-choice questions, 60 minutes, closed book, 65% to pass (26 correct). If English isn't your native or working language, the syllabus says you may get 25% extra time; ask for it when you register. The exam isn't offered in Russian, so practise in English. Our study rule (not PeopleCert's): book only after scoring 32/40 or better twice and being able to explain every wrong answer.
+H: Booking checklist
+```
+[ ] Practice paper 1: ___/40   date: ____
+[ ] Practice paper 2: ___/40   date: ____   (both >= 32)
+[ ] Every wrong answer explained in my notes
+[ ] Extra-time accommodation requested at registration
+[ ] Price compared: PeopleCert vs accredited provider (voucher, ebook, mock exam included?)
+[ ] Exam date protects university exams and recovery time
+```
+V: Two timed papers at 32/40 or better, and the checklist is complete before you pay.
+F: Booking because the date "feels right" || Book on evidence: two scores of 32+.
+I: How did you prepare for your ITIL exam, and how do you use ITIL in daily support work?
+G: closed book | без использования материалов
+G: pass mark | проходной балл
+G: accommodation (extra time) | особые условия (дополнительное время)

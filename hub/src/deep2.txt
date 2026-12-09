@@ -1,0 +1,568 @@
+@@ p5-1
+U: The path of one email:
+U: 1. Outlook (the MUA) submits the message over SMTP on port 587, authenticated.
+U: 2. The sending MTA looks up the recipient domain's MX record.
+U: 3. It delivers to that MTA over SMTP on port 25.
+U: 4. The MDA stores the message in the mailbox.
+U: 5. The recipient reads it over IMAP, POP3, MAPI over HTTP, EWS or ActiveSync.
+U: SPF is a TXT record listing which IPs may send for the domain. DKIM signs headers with a private key and publishes the public key in DNS. DMARC tells receivers what to do (none, quarantine or reject) when SPF or DKIM don't align with the From domain, and asks them to send reports.
+```
+Resolve-DnsName -Type MX gmail.com
+Resolve-DnsName -Type TXT gmail.com | Where-Object Strings -match "v=spf1"
+Resolve-DnsName -Type TXT _dmarc.gmail.com
+Test-NetConnection mail.lab.local -Port 25
+
+# Talk SMTP by hand (install the Telnet Client feature first)
+telnet mail.lab.local 25
+EHLO cl01.lab.local
+MAIL FROM:<test@lab.local>
+RCPT TO:<jdoe@lab.local>
+DATA
+Subject: hand-made mail
+
+Hello from telnet
+.
+QUIT
+```
+V: The hand-made message lands in jdoe's mailbox, and its headers show the Received chain.
+F: Mail to Gmail lands in spam || Missing SPF, DKIM or DMARC, or no PTR (reverse DNS) record for your public IP.
+F: "550 5.7.1 Unable to relay" || The sender isn't authenticated or allowed to relay. See the SMTP relay lesson.
+I: Explain SPF, DKIM and DMARC to a manager in one minute.
+I: What's the difference between port 25 and port 587?
+G: mail exchanger (MX) record | MX-запись (почтовый обменник)
+G: mail transfer agent | агент передачи почты (MTA)
+G: relay | ретрансляция
+G: message header | заголовок письма
+
+@@ p5-2
+U: Exchange Server SE comes from the same code as Exchange 2019 CU15 and has two roles: Mailbox and Edge Transport. Setup first extends the AD schema with /PrepareSchema, which needs Schema Admins and Enterprise Admins. Then /PrepareAD creates the Exchange organisation objects, and finally the role is installed.
+U: Prerequisites: .NET Framework 4.8.x, the Visual C++ 2012 and 2013 runtimes, the UCMA 4.0 runtime, the IIS URL Rewrite module, and the Windows features listed in the docs. The Deployment Assistant builds the exact list for your scenario.
+```
+.\Setup.exe /IAcceptExchangeServerLicenseTerms_DiagnosticDataOFF /PrepareSchema
+.\Setup.exe /IAcceptExchangeServerLicenseTerms_DiagnosticDataOFF /PrepareAD /OrganizationName:"LAB"
+.\Setup.exe /IAcceptExchangeServerLicenseTerms_DiagnosticDataOFF /Mode:Install /Roles:Mailbox
+Get-ExchangeServer | Format-List Name, Edition, AdminDisplayVersion
+# From github.com/microsoft/CSS-Exchange
+.\HealthChecker.ps1
+.\HealthChecker.ps1 -BuildHtmlServersReport
+```
+V: `Get-ExchangeServer` shows the SE build.
+V: https://ex01.lab.local/ecp opens.
+V: HealthChecker shows no red items.
+F: Setup stops at a prerequisite check || Install exactly what it lists. A pending reboot also blocks setup.
+F: /PrepareSchema says access denied || Your account isn't in Schema Admins and Enterprise Admins, or you didn't log off and on after joining them.
+I: Which permissions do /PrepareSchema and /PrepareAD need, and why?
+I: What does HealthChecker check, and why run it after every update?
+G: prerequisites | предварительные требования
+G: schema extension | расширение схемы
+G: cumulative update | накопительное обновление (CU)
+
+@@ p5-3
+U: The Exchange admin center (EAC, at /ecp) is the web console. Under it, everything is a cmdlet in the Exchange Management Shell, and some tasks exist only in the shell. RBAC controls who can run what. Management roles are sets of cmdlets and parameters. They're assigned to admins through role groups and to end users through role assignment policies. Scopes limit where an admin can act, for example a single OU.
+```
+Get-RoleGroup | Select-Object Name
+New-RoleGroup -Name "Helpdesk Recipients" -Roles "Mail Recipients" -RecipientOrganizationalUnitScope "lab.local/Departments" -Members helpdesk1
+Get-ManagementRoleAssignment -RoleAssignee helpdesk1
+Get-ManagementRoleEntry "Mail Recipients\Set-Mailbox"
+```
+V: helpdesk1 can change a mailbox in the Departments OU, but gets "outside your write scope" on an admin's mailbox.
+F: Role changes don't show up || RBAC is cached. Sign out of the admin center or open a new shell session.
+F: You locked yourself out of the admin center || Use an account that's in Organization Management.
+I: How would you let the helpdesk manage mailboxes for one department only?
+G: role-based access control | управление доступом на основе ролей (RBAC)
+G: role group | группа ролей
+G: management scope | область управления
+
+@@ p5-4
+U: A user mailbox is an AD user plus a mailbox. A shared mailbox has a disabled AD account and is reached through permissions. Room and equipment mailboxes are resources that can accept bookings automatically. OWA mailbox policies switch Outlook on the web features (such as attachments) on or off.
+```
+Get-User -RecipientTypeDetails User -OrganizationalUnit "lab.local/Departments" | Enable-Mailbox
+New-Mailbox -Shared -Name Helpdesk -PrimarySmtpAddress helpdesk@lab.local
+New-Mailbox -Room -Name "Room-101"
+Set-CalendarProcessing "Room-101" -AutomateProcessing AutoAccept -AllowConflicts $false
+New-OwaMailboxPolicy -Name Interns
+Set-OwaMailboxPolicy Interns -DirectFileAccessOnPublicComputersEnabled $false -DirectFileAccessOnPrivateComputersEnabled $false
+Set-CASMailbox intern1 -OwaMailboxPolicy Interns
+Get-Mailbox -ResultSize Unlimited | Get-MailboxStatistics | Sort-Object TotalItemSize -Descending | Select-Object -First 10 DisplayName, TotalItemSize
+```
+V: A second booking of Room-101 for the same time is declined automatically.
+V: intern1 can't open attachments in OWA.
+F: Enable-Mailbox says the user is already mail-enabled || A mail user or contact already exists for that account. Remove it or convert it.
+F: You deleted an AD user and their mail is gone || The mailbox is disconnected, not destroyed, for the retention period. Reconnect it with `Connect-Mailbox`.
+I: Shared mailbox or distribution group: when do you use each?
+G: shared mailbox | общий почтовый ящик
+G: resource mailbox | почтовый ящик ресурса
+G: disconnected mailbox | отключённый почтовый ящик
+
+@@ p5-5
+U: Accepted domains are the domains you receive mail for. They can be authoritative (all mailboxes are here), internal relay or external relay. Email address policies stamp addresses on recipients, such as %g.%s@lab.az for first.last, in priority order. Matching each user's UPN (sign-in name) to their primary email address makes Outlook and Microsoft 365 sign-in simple. Add the new UPN suffix to the forest first.
+```
+New-AcceptedDomain -Name lab.az -DomainName lab.az -DomainType Authoritative
+New-EmailAddressPolicy -Name "First.Last lab.az" -IncludedRecipients AllRecipients -EnabledEmailAddressTemplates "SMTP:%g.%s@lab.az", "smtp:%m@lab.local" -Priority 1
+Update-EmailAddressPolicy "First.Last lab.az"
+Get-ADForest | Set-ADForest -UPNSuffixes @{Add = "lab.az"}
+Get-ADUser -Filter * -SearchBase "OU=Departments,DC=lab,DC=local" -Properties mail | Where-Object mail | ForEach-Object { Set-ADUser $_ -UserPrincipalName $_.mail }
+```
+V: `Get-Mailbox jdoe | Select-Object PrimarySmtpAddress, UserPrincipalName` shows the same value twice.
+F: The new policy didn't change any addresses || It only applies after `Update-EmailAddressPolicy`, and it skips mailboxes with EmailAddressPolicyEnabled set to $false.
+I: Why make the UPN match the email address?
+G: accepted domain | обслуживаемый (принятый) домен
+G: email address policy | политика адресов электронной почты
+G: UPN suffix | UPN-суффикс
+
+@@ p5-6
+U: How clients find Exchange:
+U: - Domain-joined Outlook first asks AD for the SCP (service connection point).
+U: - Other clients try https://domain/autodiscover, then https://autodiscover.domain, then an SRV record.
+U: Split-brain DNS means the same name (mail.lab.az) resolves to EX01 inside and to the public IP outside, so one certificate name works everywhere. Set the same name on every virtual directory: OWA, ECP, EWS, MAPI, ActiveSync and OAB.
+```
+Add-DnsServerResourceRecordA -ZoneName lab.local -Name mail -IPv4Address 10.10.10.30
+Add-DnsServerResourceRecordCName -ZoneName lab.local -Name autodiscover -HostNameAlias mail.lab.local
+$u = "https://mail.lab.local"
+Get-OwaVirtualDirectory -Server EX01 | Set-OwaVirtualDirectory -InternalUrl "$u/owa" -ExternalUrl "$u/owa"
+Get-EcpVirtualDirectory -Server EX01 | Set-EcpVirtualDirectory -InternalUrl "$u/ecp" -ExternalUrl "$u/ecp"
+Get-WebServicesVirtualDirectory -Server EX01 | Set-WebServicesVirtualDirectory -InternalUrl "$u/EWS/Exchange.asmx" -ExternalUrl "$u/EWS/Exchange.asmx"
+Get-MapiVirtualDirectory -Server EX01 | Set-MapiVirtualDirectory -InternalUrl "$u/mapi" -ExternalUrl "$u/mapi"
+Get-ActiveSyncVirtualDirectory -Server EX01 | Set-ActiveSyncVirtualDirectory -InternalUrl "$u/Microsoft-Server-ActiveSync" -ExternalUrl "$u/Microsoft-Server-ActiveSync"
+Get-OabVirtualDirectory -Server EX01 | Set-OabVirtualDirectory -InternalUrl "$u/OAB" -ExternalUrl "$u/OAB"
+Set-ClientAccessService EX01 -AutoDiscoverServiceInternalUri "https://autodiscover.lab.local/Autodiscover/Autodiscover.xml"
+```
+V: Outlook's Test E-mail AutoConfiguration (Ctrl + right-click the tray icon) shows the URLs you set.
+F: Outlook shows a certificate warning || Some URL, often the SCP left as ex01.lab.local, uses a name that isn't on the certificate.
+F: Autodiscover fails from outside || The public autodiscover record is missing, or port 443 doesn't reach Exchange.
+I: How does Outlook find its Exchange server, inside the network and outside it?
+I: What is split-brain DNS, and why use it with Exchange?
+G: virtual directory | виртуальный каталог
+G: service connection point | точка подключения службы (SCP)
+G: split-brain DNS | раздельная DNS (split-brain)
+
+@@ p5-7
+U: Receive connectors listen for incoming SMTP:
+U: - Default Frontend (port 25) takes anonymous mail from the internet.
+U: - Client Frontend (port 587) takes authenticated submission.
+U: - The backend connectors on ports 2525 and 465 are internal transport plumbing. Leave the defaults alone and create new connectors instead.
+U: Send connectors are organisation-wide. Address space * sends internet mail out, either by MX lookup or through a smart host. The message tracking log records every hop.
+```
+Get-ReceiveConnector | Format-Table Name, Bindings, PermissionGroups -AutoSize
+New-SendConnector -Name "Internet via smart host" -Usage Internet -AddressSpaces "*" -SmartHosts relay.isp.example -SourceTransportServers EX01
+Get-MessageTrackingLog -Sender jdoe@lab.az -Start (Get-Date).AddHours(-2) | Select-Object Timestamp, EventId, Source, Recipients, MessageSubject
+Get-Queue
+Get-Queue | Get-Message
+```
+V: For an outbound message, the tracking log shows RECEIVE, then SUBMIT, then SEND.
+V: `Get-Queue` drains to zero.
+F: Mail sits in the queue with "451 4.4.0 DNS query failed" || Exchange can't resolve external MX records. Check its DNS servers and forwarders.
+F: The smart host rejects with "530 5.7.1 not authenticated" || The provider needs credentials. Add -SmartHostAuthMechanism with credentials, and turn on TLS.
+I: A user says their email to a customer never arrived. How do you trace it?
+G: send connector | соединитель отправки
+G: receive connector | соединитель получения
+G: smart host | промежуточный узел (смарт-хост)
+G: mail queue | почтовая очередь
+
+@@ p5-8
+U: Printers and apps need to send mail. The best option is authenticated submission on port 587. Otherwise, create a dedicated receive connector that only the device's IP may use, and let anonymous senders relay through it. An open relay (anyone on the internet can send through you) gets your IP blacklisted within hours.
+```
+New-ReceiveConnector -Name "Relay - Printers" -TransportRole FrontendTransport -Custom -Bindings 0.0.0.0:25 -RemoteIPRanges 10.10.10.150 -Server EX01
+Set-ReceiveConnector "EX01\Relay - Printers" -PermissionGroups AnonymousUsers
+Get-ReceiveConnector "EX01\Relay - Printers" | Add-ADPermission -User "NT AUTHORITY\ANONYMOUS LOGON" -ExtendedRights "Ms-Exch-SMTP-Accept-Any-Recipient"
+```
+V: From 10.10.10.150, telnet to an external recipient gets "250 Recipient OK".
+V: From any other IP you get "550 5.7.54 Unable to relay".
+F: The printer still can't relay || Exchange picks the connector with the most specific RemoteIPRanges match. Make sure the printer's exact IP is on the new connector, which runs in the FrontendTransport role.
+I: How do you let a scanner send email without creating an open relay?
+G: open relay | открытый ретранслятор (open relay)
+G: anonymous | анонимный
+G: permission group | группа разрешений
+
+@@ p5-9
+U: Exchange needs a SAN certificate covering mail and autodiscover, bound to IIS (OWA, EWS, MAPI) and to SMTP (STARTTLS). Extended Protection is on by default in current builds and blocks NTLM relay attacks. The Emergency Mitigation service applies Microsoft's temporary mitigations automatically. The ProxyLogon and ProxyShell attacks showed that an unpatched Exchange server is compromised within days, so keep it on the latest update.
+```
+$req = New-ExchangeCertificate -GenerateRequest -SubjectName "CN=mail.lab.local" -DomainName mail.lab.local, autodiscover.lab.local -PrivateKeyExportable $true -FriendlyName "Exchange SAN"
+Set-Content -Path C:\Temp\ex.req -Value $req
+certreq -submit -attrib "CertificateTemplate:WebServer" C:\Temp\ex.req C:\Temp\ex.cer
+Import-ExchangeCertificate -FileData ([System.IO.File]::ReadAllBytes("C:\Temp\ex.cer")) -Server EX01
+Get-ExchangeCertificate | Format-Table Thumbprint, Services, NotAfter, Subject
+Enable-ExchangeCertificate -Thumbprint <thumbprint> -Services IIS, SMTP
+```
+V: OWA opens on CL01 with no warning.
+V: `Get-ExchangeCertificate` shows IIS and SMTP on the new certificate.
+F: OWA goes blank or throws HTTP 500 after a certificate change || The Exchange Back End site (port 444) still needs the self-signed "Microsoft Exchange" certificate. Never delete it.
+F: The CA says "denied by policy module" || The template isn't published, or your account lacks Enroll permission.
+I: Which names go on an Exchange certificate, and why?
+I: Why must Exchange be patched within days of a security update?
+G: subject alternative name | альтернативное имя субъекта (SAN)
+G: certificate binding | привязка сертификата
+G: security update | обновление безопасности
+
+@@ p5-10
+U: MAPI over HTTP is how Outlook talks to Exchange now; Outlook Anywhere (RPC over HTTP) is the legacy fallback. Autodiscover returns XML holding every server URL, so a user only types an email address and password. When you publish Exchange to the internet, open only 443 (and 25 for mail), ideally through a reverse proxy, and don't expose /ecp outside.
+```
+Get-OrganizationConfig | Select-Object MapiHttpEnabled
+Get-OutlookAnywhere -Server EX01 | Format-List InternalHostname, ExternalHostname, ExternalClientsRequireSsl
+Set-OutlookAnywhere "EX01\Rpc (Default Web Site)" -InternalHostname mail.lab.local -ExternalHostname mail.lab.local -InternalClientsRequireSsl $true -ExternalClientsRequireSsl $true -DefaultAuthenticationMethod NTLM
+```
+V: In Outlook, Ctrl + right-click the tray icon > Connection Status shows protocol HTTP and the server mail.lab.local.
+F: Outlook keeps asking for a password || Mismatched authentication settings (NTLM vs Negotiate) on the MAPI or EWS virtual directories, or a certificate name mismatch.
+I: Step by step, what happens when a user types only their email and password into Outlook?
+G: Outlook profile | профиль Outlook
+G: reverse proxy | обратный прокси
+G: credential prompt | запрос учётных данных
+
+@@ p5-11
+U: Exchange's database engine (ESE) writes every change to transaction logs first, then to the .edb file later; the checkpoint marks what has reached the database. Logs are deleted (truncated) only after a successful Exchange-aware backup. Circular logging also truncates them, but it kills point-in-time recovery. A database is either in Clean Shutdown, or in Dirty Shutdown, where it needs its logs replayed.
+```
+New-MailboxDatabase -Name DB02 -Server EX01 -EdbFilePath E:\DB02\DB02.edb -LogFolderPath F:\DB02Logs
+Restart-Service MSExchangeIS
+Mount-Database DB02
+Get-Mailbox -Database DB01 -ResultSize 10 | New-MoveRequest -TargetDatabase DB02
+Get-MoveRequest | Get-MoveRequestStatistics
+Get-MailboxDatabase -Status | Format-Table Name, Mounted, DatabaseSize, AvailableNewMailboxSpace, LastFullBackup
+eseutil /mh E:\DB02\DB02.edb
+```
+V: On a dismounted database, `eseutil /mh` shows "State: Clean Shutdown".
+V: The move requests reach Completed.
+F: The log disk fills up || No backup has succeeded, so logs aren't truncating. Fix the backup. Never delete log files by hand.
+F: Dirty Shutdown after a crash || Replay the logs with `eseutil /r`. `eseutil /p` (repair) is a last resort that loses data.
+I: Exchange logs are filling the disk. What happened, and what's the right fix?
+G: transaction log | журнал транзакций
+G: checkpoint | контрольная точка
+G: circular logging | циклическое ведение журнала
+G: mount / dismount | подключение / отключение базы
+
+@@ p5-12
+U: A DAG groups up to 16 Mailbox servers on top of Windows failover clustering, managed entirely by Exchange. Each database has one active copy, and the passive copies are kept current by log shipping. Active Manager decides which copy to mount, using health and activation preference. Quorum needs a majority of votes, so an even number of nodes needs a file share witness. DAC mode prevents split-brain across sites.
+```
+New-DatabaseAvailabilityGroup -Name DAG1 -WitnessServer srv01.lab.local -WitnessDirectory C:\DAG1FSW -DatabaseAvailabilityGroupIpAddresses ([System.Net.IPAddress]::None)
+Add-DatabaseAvailabilityGroupServer DAG1 -MailboxServer EX01
+Add-DatabaseAvailabilityGroupServer DAG1 -MailboxServer EX02
+Add-MailboxDatabaseCopy DB01 -MailboxServer EX02 -ActivationPreference 2
+Get-MailboxDatabaseCopyStatus * | Format-Table Name, Status, CopyQueueLength, ReplayQueueLength, ContentIndexState
+Move-ActiveMailboxDatabase DB01 -ActivateOnServer EX02
+Test-ReplicationHealth -Server EX02
+```
+V: With EX01 shut down, DB01 shows Mounted on EX02 within about 30 seconds.
+V: Copy and replay queues return to near zero afterwards.
+F: Creating the witness fails || On SRV01, add "Exchange Trusted Subsystem" to the local Administrators group.
+F: A copy shows FailedAndSuspended || Reseed it: `Update-MailboxDatabaseCopy DB01\EX02 -DeleteExistingFiles`.
+I: Why does a two-node DAG need a witness?
+I: What's the difference between a switchover and a failover?
+G: database availability group | группа обеспечения доступности баз данных (DAG)
+G: quorum | кворум
+G: file share witness | файловый ресурс-свидетель
+G: log shipping | доставка журналов
+
+@@ p5-13
+U: Messaging records management works through retention tags:
+U: - Default policy tags apply to the whole mailbox.
+U: - Retention policy tags apply to default folders.
+U: - Personal tags are ones users can choose.
+U: Tags are grouped into a retention policy, and the Managed Folder Assistant applies it on a cycle. An archive mailbox is a second mailbox for old mail. Litigation hold preserves everything whatever the retention policy says.
+```
+Enable-Mailbox jdoe -Archive
+New-RetentionPolicyTag "Move to archive after 1 year" -Type All -RetentionEnabled $true -AgeLimitForRetention 365 -RetentionAction MoveToArchive
+New-RetentionPolicy "Finance 1y archive" -RetentionPolicyTagLinks "Move to archive after 1 year"
+Get-Mailbox -OrganizationalUnit "lab.local/Departments/Finance" | Set-Mailbox -RetentionPolicy "Finance 1y archive"
+Start-ManagedFolderAssistant jdoe
+Get-MailboxStatistics jdoe -Archive | Select-Object ItemCount, TotalItemSize
+```
+V: Old test items move to the Online Archive in OWA, and the archive's statistics show items.
+F: Nothing moves || The assistant hasn't run yet, your test items are newer than the age limit, or the policy isn't assigned to the mailbox.
+I: What's the difference between a retention policy and litigation hold?
+G: archive mailbox | архивный почтовый ящик
+G: retention tag | тег хранения
+G: litigation hold | хранение для судебного разбирательства
+
+@@ p5-14
+U: Mailbox permissions:
+U: - Full Access opens the mailbox. Outlook auto-maps it, but only for users granted directly, not through a group.
+U: - Send As makes mail appear to come from the mailbox itself.
+U: - Send on Behalf shows "X on behalf of Y".
+U: Quotas have three levels: issue warning, prohibit send, prohibit send and receive. Message size limits exist at the organisation, connector and mailbox level, and the smallest wins. Encoding adds about 33%, so a 20 MB attachment needs roughly a 27 MB limit.
+```
+Add-MailboxPermission Helpdesk -User jdoe -AccessRights FullAccess -InheritanceType All -AutoMapping $true
+Add-ADPermission -Identity Helpdesk -User GG_Helpdesk -ExtendedRights "Send As"
+Set-Mailbox Helpdesk -GrantSendOnBehalfTo manager1
+Set-Mailbox jdoe -UseDatabaseQuotaDefaults $false -IssueWarningQuota 1.8GB -ProhibitSendQuota 2GB -ProhibitSendReceiveQuota 2.2GB
+Set-TransportConfig -MaxSendSize 30MB -MaxReceiveSize 30MB
+Get-MailboxPermission Helpdesk | Where-Object { -not $_.IsInherited }
+```
+V: Mail sent as Helpdesk shows only "Helpdesk" as the sender.
+V: Send on Behalf shows "manager1 on behalf of Helpdesk".
+F: The shared mailbox doesn't appear in Outlook || Full Access was granted through a group, so auto-mapping doesn't happen. Grant users directly, or add the mailbox by hand.
+F: Send As fails right after you grant it || AD replication plus the Information Store cache. Wait (up to about two hours) or restart Outlook later.
+I: Send As or Send on Behalf: what's the difference, and when do you use each?
+I: The limit is 25 MB, yet a 20 MB attachment is rejected. Why?
+G: full access | полный доступ
+G: send as / send on behalf | отправить как / отправить от имени
+G: storage quota | квота хранилища
+G: forwarding | пересылка
+
+@@ p5-15
+U: Modern public folders live inside public folder mailboxes, so a DAG protects them like any mailbox. Permissions are set per folder (Owner, Editor, Author, Reviewer). The offline address book (OAB) is generated on a schedule and downloaded by Outlook in cached mode. That's why a new hire appears in OWA straight away but in Outlook only after the next OAB update and download.
+```
+New-Mailbox -PublicFolder -Name PFMailbox1
+New-PublicFolder -Name Projects
+Add-PublicFolderClientPermission "\Projects" -User GG_Projects -AccessRights Editor
+New-OfflineAddressBook -Name "LAB OAB" -AddressLists "\Default Global Address List"
+Set-MailboxDatabase DB01 -OfflineAddressBook "LAB OAB"
+Update-OfflineAddressBook "LAB OAB"
+```
+V: The Projects folder shows in Outlook's folder list.
+V: After Send/Receive > Download Address Book, the new user appears.
+F: A new employee isn't in Outlook's address book || Cached mode uses the OAB, which updates daily. Update the OAB and download it, or search online.
+I: A new employee shows up in OWA but not in Outlook's address book. Why?
+G: public folder | общедоступная папка
+G: offline address book | автономная адресная книга (OAB)
+G: global address list | глобальный список адресов (GAL)
+
+@@ p5-16
+U: The safe order for any Exchange migration:
+U: 1. Install the new server.
+U: 2. Move namespaces (DNS and URLs) to it.
+U: 3. Move mailboxes, arbitration mailboxes first.
+U: 4. Move public folders.
+U: 5. Move mail flow (connectors).
+U: 6. Leave the old server switched on but unused for a while.
+U: 7. Remove its databases and uninstall it.
+U: For 2026: Exchange 2019 CU14 or CU15 upgrades in place to SE, like installing a cumulative update. Exchange 2016 needs a side-by-side migration.
+```
+Get-Mailbox -Arbitration -Server EX2016 | New-MoveRequest -TargetDatabase DB01
+Get-Mailbox -Server EX2016 -ResultSize Unlimited | New-MoveRequest -TargetDatabase DB01 -BatchName Wave1
+Get-MoveRequest -BatchName Wave1 | Get-MoveRequestStatistics | Select-Object DisplayName, Status, PercentComplete
+Set-SendConnector "Internet via smart host" -SourceTransportServers EX01
+# Before uninstalling, every one of these must return nothing
+Get-Mailbox -Database OldDB
+Get-Mailbox -Database OldDB -Arbitration
+Get-Mailbox -Database OldDB -AuditLog
+```
+V: The old databases are empty, mail flows with the old server shut down for a week, and the uninstall completes.
+F: The uninstall says the database still contains mailboxes || Arbitration, audit or monitoring mailboxes are left. Move them first.
+F: Users get password prompts after the move || The URLs still point to the old server. Switch namespaces before moving mailboxes.
+I: Walk me through retiring an old Exchange server safely.
+G: coexistence | сосуществование
+G: decommission | вывод из эксплуатации
+G: move request | запрос на перемещение
+G: namespace | пространство имён
+
+@@ p5-17
+U: A tenant is your Microsoft 365 organisation (yourname.onmicrosoft.com). Add your own domain and prove you own it with a TXT record. Then publish three records: MX pointing to the tenant's mail endpoint, an autodiscover CNAME to autodiscover.outlook.com, and an SPF record containing include:spf.protection.outlook.com. A license gives each user a mailbox. PST files are imported by network upload through Microsoft Purview.
+```
+Install-Module ExchangeOnlineManagement -Scope CurrentUser
+Connect-ExchangeOnline -UserPrincipalName admin@yourtenant.onmicrosoft.com
+Get-AcceptedDomain
+Get-EXOMailbox -ResultSize 10 | Select-Object DisplayName, PrimarySmtpAddress
+Get-EXOMailboxStatistics jdoe@yourdomain.example | Select-Object ItemCount, TotalItemSize
+```
+V: The admin center shows your domain as Healthy, and Outlook connects with only an email address and password.
+F: Domain verification fails || The TXT record hasn't propagated yet, or you added it to the wrong DNS zone.
+F: No mail arrives in the cloud mailbox || The MX record still points to the old server.
+I: Which DNS records does a domain need to use Exchange Online?
+G: tenant | клиент (тенант) Microsoft 365
+G: license | лицензия
+G: custom domain | собственный (пользовательский) домен
+
+@@ p5-18
+U: Entra Connect Sync (or Cloud Sync) copies AD users into Microsoft Entra ID; password hash sync is the simplest method. The Hybrid Configuration Wizard sets up:
+U: - OAuth and organisation relationships, so free/busy works across on-premises and cloud.
+U: - TLS connectors between on-premises Exchange and Exchange Online.
+U: - The MRS proxy endpoint used for mailbox moves.
+U: A mailbox moved to the cloud becomes a remote mailbox on-premises. A real hybrid needs a public domain and a public certificate, so in the lab, sync identities and do what you can.
+```
+Start-ADSyncSyncCycle -PolicyType Delta
+Set-WebServicesVirtualDirectory "EX01\EWS (Default Web Site)" -MRSProxyEnabled $true
+Get-RemoteMailbox | Select-Object Name, RemoteRoutingAddress
+Get-OrganizationRelationship | Format-List Name, FreeBusyAccessEnabled
+# Run in Exchange Online PowerShell: move one mailbox to the cloud
+New-MoveRequest -Identity jdoe@yourdomain.example -Remote -RemoteHostName mail.yourdomain.example -TargetDeliveryDomain yourtenant.mail.onmicrosoft.com -RemoteCredential (Get-Credential)
+```
+V: After the move, `Get-RemoteMailbox jdoe` works on-premises.
+V: Free/busy shows correctly between a cloud user and an on-premises user.
+F: Free/busy fails || OAuth or the organisation relationship. Test with `Test-OAuthConnectivity`.
+F: Moves fail with an MRS proxy error || MRSProxy is disabled on the EWS virtual directory, or EWS isn't reachable from the internet.
+I: What does the Hybrid Configuration Wizard actually configure?
+G: hybrid deployment | гибридное развёртывание
+G: directory synchronization | синхронизация каталогов
+G: free/busy | сведения о занятости
+G: remote mailbox | удалённый почтовый ящик
+
+@@ p6-1
+U: The Veeam components:
+U: - The backup server orchestrates everything and keeps its configuration database in PostgreSQL by default in current versions.
+U: - Backup proxies read and compress the data.
+U: - Repositories store it: .vbk full backups, .vib incrementals and .vrb reverse incrementals.
+U: - Mount servers handle file restores.
+U: Forward incremental adds increments to a full and makes periodic synthetic or active fulls. Forever forward merges the oldest increment into the full. Reverse incremental keeps the newest point as the full, so restores are fast but jobs are slower.
+U: 3-2-1-1-0 means 3 copies, on 2 kinds of media, 1 offsite, 1 immutable or offline, and 0 errors when you test a restore.
+```
+Import-Module Veeam.Backup.PowerShell
+Get-VBRBackupRepository | Select-Object Name, Path, Type
+Get-VBRViProxy
+Get-VBRJob | Select-Object Name, JobType, IsScheduleEnabled
+```
+V: Your diagram names where each component runs and which network each data flow uses.
+F: The repository sits on the same storage as production || One disaster takes out both. Keep backups on separate hardware.
+F: The backup server is joined to the production domain || If AD is compromised, so are your backups. Prefer a workgroup or a separate management domain, plus MFA on the console.
+I: Explain 3-2-1-1-0.
+I: Forward or reverse incremental: what's the trade-off for restore speed and storage?
+G: backup proxy | прокси резервного копирования
+G: backup repository | репозиторий резервных копий
+G: incremental backup | инкрементная резервная копия
+G: synthetic full | синтетическая полная копия
+
+@@ p6-2
+U: Community Edition is free with no time limit, and covers up to 10 workloads. The installer brings PostgreSQL with it. Give the guest-processing account only the rights it needs, and keep the backup server outside the production domain if you can.
+```
+Get-Service Veeam* | Select-Object Name, Status
+Import-Module Veeam.Backup.PowerShell
+Add-VBRCredentials -Credential (Get-Credential) -Description "Guest processing"
+Get-VBRServer
+Get-VBRBackupSession | Sort-Object CreationTime -Descending | Select-Object -First 5 Name, Result, CreationTime
+```
+V: The first backup session's Result is Success, and the restore point appears under Backups > Disk.
+F: "Failed to prepare guest for hot backup" || Wrong guest credentials or a broken VSS writer. Run `vssadmin list writers` inside the VM.
+I: Why might you keep the backup server out of the production domain?
+G: Community Edition | бесплатная редакция
+G: service account | служебная учётная запись
+G: restore point | точка восстановления
+
+@@ p6-3
+U: Veeam reads VMs through the vSphere APIs. Proxy transport modes:
+U: - Direct SAN: the proxy reads the LUN itself. Fastest, but it needs SAN access.
+U: - Virtual appliance (hot-add): the proxy is a VM and attaches the disks.
+U: - Network (NBD): reads over the ESXi management network. Slowest, but always works.
+U: Changed Block Tracking (CBT) means incrementals read only the blocks that changed. Each backup takes a VM snapshot and removes it, so watch for snapshots that get left behind.
+```
+Add-VBRESXi -Name esx01.lab.local -Credentials (Get-VBRCredentials | Select-Object -First 1)
+Get-VBRServer -Type ESXi
+Find-VBRViEntity -Name DC01
+Get-VBRBackupSession | Select-Object -Last 1 | Get-VBRTaskSession | Select-Object Name, Status
+```
+V: The job log shows [hotadd] or [nbd] next to each disk.
+V: The second run moves far less data than the first, thanks to CBT.
+F: CBT errors after a storage migration || Reset CBT (the job has an option to reset CBT on active full).
+F: vSphere says "Virtual machine disks consolidation is needed" || A snapshot was left behind. Run Consolidate.
+I: Which transport mode would you pick when the proxy is a VM on the same host, and why?
+G: transport mode | режим передачи
+G: changed block tracking | отслеживание изменённых блоков (CBT)
+G: hot-add | горячее подключение дисков
+
+@@ p6-4
+U: Backup traffic is heavy, so keep it off user networks with a dedicated VLAN or NIC. Veeam's network traffic rules choose the preferred backup network, throttle bandwidth by time of day, and can encrypt traffic in flight. A rule only affects traffic between Veeam components that both have an IP in that subnet. Check Veeam's ports page for the full list (console 9392, a data-mover port range, and 443/902 to vCenter and ESXi).
+```
+Get-NetIPAddress -AddressFamily IPv4 | Select-Object InterfaceAlias, IPAddress
+Test-NetConnection vbr01.lab.local -Port 9392
+Test-NetConnection esx01.lab.local -Port 902
+Get-VBRNetworkTrafficRule
+```
+V: During a job, Resource Monitor > Network shows the traffic on the backup NIC's IP, not the production one.
+F: The preferred network is ignored || One of the components has no IP in that subnet.
+I: Why separate backup traffic from production traffic?
+G: throttling | ограничение пропускной способности
+G: dedicated network | выделенная сеть
+G: data mover | модуль переноса данных
+
+@@ p6-5
+U: ReFS (Windows) and XFS with reflink (Linux) support block cloning. A synthetic full then just points at blocks that already exist, so it's fast and takes almost no extra space; Veeam calls this Fast Clone. A hardened Linux repository uses credentials only during setup and marks backups immutable for N days. Even an attacker with admin rights on the backup server can't delete them before they expire. A scale-out repository combines a performance tier with object-storage capacity and archive tiers.
+```
+# Windows: ReFS with 64 KB clusters
+Format-Volume -DriveLetter R -FileSystem ReFS -AllocationUnitSize 65536 -NewFileSystemLabel VeeamRepo
+
+# Ubuntu hardened repository (you know Linux from RHCSA)
+sudo mkfs.xfs -b size=4096 -m reflink=1,crc=1 /dev/sdb
+sudo mkdir /backups && echo '/dev/sdb /backups xfs defaults 0 0' | sudo tee -a /etc/fstab && sudo mount -a
+sudo useradd -m veeamrepo && sudo chown veeamrepo:veeamrepo /backups && sudo chmod 700 /backups
+# After the first backup: look for the "i" (immutable) flag
+lsattr -R /backups | head
+```
+V: Deleting the backup from the console fails with "immutable until" a date.
+V: `lsattr` shows the i flag on the backup files.
+F: Fast Clone isn't used || The volume is NTFS, or XFS was formatted without reflink.
+F: Immutability periods look wrong || The Linux server's clock is off. Configure NTP (chrony).
+I: How does a hardened repository protect backups from ransomware even when the backup server is compromised?
+G: immutability | неизменяемость
+G: block cloning | клонирование блоков
+G: scale-out repository | масштабируемый репозиторий (SOBR)
+
+@@ p6-6
+U: Application-aware processing uses VSS inside the guest to take application-consistent backups of AD, Exchange and SQL Server, and truncates their logs. Retention is a number of restore points or days. GFS additionally keeps weekly, monthly and yearly fulls. SureBackup boots the backups in an isolated virtual lab and runs heartbeat, ping and application tests, which is what proves the "0 errors" in 3-2-1-1-0.
+```
+$vms = "DC01", "EX01", "SRV01" | ForEach-Object { Find-VBRViEntity -Name $_ }
+Add-VBRViBackupJob -Name "Core servers" -Entity $vms -BackupRepository (Get-VBRBackupRepository -Name "ReFS-Repo")
+Start-VBRJob -Job "Core servers"
+Get-VBRBackupSession | Where-Object JobName -eq "Core servers" | Sort-Object CreationTime | Select-Object -Last 1 Result, Progress
+```
+V: Every VM in the session shows Success.
+V: The SureBackup report shows heartbeat and ping passing for DC01.
+F: Exchange logs don't truncate after backups || Application-aware processing is off or failing. Read the job log for the VSS error.
+F: The SureBackup job won't start || The virtual lab's proxy appliance network is misconfigured.
+I: What's the difference between a crash-consistent and an application-consistent backup?
+G: application-aware processing | обработка с учётом приложений
+G: consistency | согласованность
+G: retention | срок хранения
+G: verification | проверка восстановления
+
+@@ p6-7
+U: A replica is a ready-to-boot copy of a VM on another host, with an RPO of minutes. Failover powers it on. Failback sends the changes back to the original. Instant VM Recovery runs a VM straight from the backup file, then you migrate it to production storage. File-level restore mounts a backup and copies files out. RTO is how long recovery takes; RPO is how much data you can afford to lose.
+```
+# Usually done in the console; PowerShell shown for reference
+$rp = Get-VBRRestorePoint -Backup (Get-VBRBackup -Name "Core servers") | Where-Object Name -eq SRV01 | Sort-Object CreationTime | Select-Object -Last 1
+Start-VBRInstantRecovery -RestorePoint $rp -VMName SRV01_restored
+Get-VBRInstantRecovery
+Get-VBRReplica | Select-Object Name, JobName
+```
+V: The restored VM answers ping and serves its share within minutes, and you've written down the RTO you measured.
+F: An instantly recovered VM is slow || It's running from compressed backup storage. Migrate it to production storage quickly.
+F: The replica conflicts on IP after failover || Use re-IP rules, or fail over into an isolated network.
+I: Explain RPO and RTO with a real example.
+I: Replica or backup: when do you use each?
+G: failover / failback | переключение / возврат
+G: recovery time objective | целевое время восстановления (RTO)
+G: recovery point objective | целевая точка восстановления (RPO)
+
+@@ p6-8
+U: A non-authoritative restore brings a DC back, and then its partners replicate newer changes into it, which re-deletes deleted objects. An authoritative restore raises the version numbers of the restored objects so they win. Veeam Explorer for AD restores single objects or attributes from a backup straight into live AD. The AD Recycle Bin is your first line of defence: it needs no backup, within the deleted object lifetime (180 days by default).
+```
+Enable-ADOptionalFeature "Recycle Bin Feature" -Scope ForestOrConfigurationSet -Target lab.local
+Get-ADObject -Filter 'isDeleted -eq $true' -IncludeDeletedObjects | Select-Object Name, LastKnownParent
+Get-ADObject -Filter 'Name -like "jdoe*"' -IncludeDeletedObjects | Restore-ADObject
+Set-ADOrganizationalUnit "OU=Finance,OU=Departments,DC=lab,DC=local" -ProtectedFromAccidentalDeletion $true
+```
+V: Restored users keep their group memberships and can log on with their old passwords.
+F: Restoring users fails || Their parent OU doesn't exist yet. Restore the OU first (Veeam Explorer handles the order for you).
+F: You reverted a DC to an old snapshot || USN rollback risk. Never casually revert DC snapshots; restore with a supported, AD-aware method.
+I: Authoritative or non-authoritative restore: what's the difference, and when do you use each?
+I: Someone just deleted an OU with 200 users. What do you do first?
+G: AD Recycle Bin | корзина Active Directory
+G: authoritative restore | полномочное восстановление
+G: USN rollback | откат USN
+
+@@ p6-9
+U: An Exchange-aware backup goes through the Exchange VSS writer, and Exchange truncates its logs only after the backup succeeds. In a DAG, back up the passive copies to keep load off the active one. Veeam Explorer for Exchange opens the .edb from the backup and restores items, folders or whole mailboxes, or exports them to PST. Before that, try Recoverable Items: deleted items are kept for 14 days by default.
+```
+Get-MailboxDatabase -Status | Select-Object Name, LastFullBackup, LastIncrementalBackup
+Get-MailboxDatabase DB01 | Select-Object DeletedItemRetention, CircularLoggingEnabled
+vssadmin list writers
+Get-RecoverableItems -Identity jdoe -FilterItemType IPM.Note
+```
+V: LastFullBackup updates after the job.
+V: The restored folder reappears in the mailbox.
+F: "Microsoft Exchange Writer" is in a failed state || Restart the Microsoft Exchange Replication or Information Store service out of hours. Until it's fixed, logs keep growing.
+I: Why do Exchange transaction logs disappear after a backup, and what does it mean if they don't?
+G: VSS writer | модуль записи VSS
+G: log truncation | усечение журналов
+G: recoverable items | восстанавливаемые элементы
+
+@@ p6-10
+U: File-level restore mounts the backup's volumes on the mount server and copies files back, with their NTFS permissions if you choose "restore permissions". Veeam Agent for Windows protects physical or standalone machines. Shadow copies (Previous Versions) let users restore their own files from a share, which is the fastest fix of all.
+```
+vssadmin create shadow /for=D:
+vssadmin list shadows
+icacls D:\Shares\Finance /save C:\Backup\finance-acl.txt /t
+icacls D:\Shares /restore C:\Backup\finance-acl.txt
+```
+V: The restored folder's Security tab shows the original groups (DL_FinanceShare_RW), not just inherited defaults.
+F: Restored files have the wrong permissions || "Keep" was chosen instead of "restore permissions", or the files were copied rather than restored.
+I: A user deleted a folder yesterday. Name three ways to get it back, fastest first.
+G: file-level restore | восстановление на уровне файлов
+G: shadow copy | теневая копия
+G: backup agent | агент резервного копирования

@@ -1,0 +1,20 @@
+# Secrets
+*.pfx
+*.p12
+*.key
+*.pem
+*password*
+*secret*
+.env
+
+# VM disks and installers
+*.vhd
+*.vhdx
+*.vmdk
+*.ova
+*.ovf
+*.iso
+
+# OS files
+.DS_Store
+Thumbs.db
