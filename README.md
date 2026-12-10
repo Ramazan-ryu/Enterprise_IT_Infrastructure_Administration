@@ -4,8 +4,9 @@ My study notebook for the Ingress Academy course: Windows Server, Exchange, Veea
 
 ## Study hub
 
-- **Online:** https://claude.ai/artifact/3wfYL8vJC8VCX1i8UqGuts. It saves my progress, and its AI teacher works there.
-- **Offline copy:** [hub/dist/index.html](hub/dist/index.html). Download it and open it in a browser. The AI teacher doesn't work offline.
+- **Website:** [ramazan-ryu.github.io/Enterprise_IT_Infrastructure_Administration](https://ramazan-ryu.github.io/Enterprise_IT_Infrastructure_Administration/). Opens in any browser and saves progress in that browser. The AI teacher doesn't work here.
+- **With the AI teacher:** [claude.ai/artifact/3wfYL8vJC8VCX1i8UqGuts](https://claude.ai/artifact/3wfYL8vJC8VCX1i8UqGuts). Needs a Claude sign-in; progress syncs to the Claude account.
+- **Source:** [hub/dist/index.html](hub/dist/index.html) is the built page that the website serves.
 
 The hub has 84 lessons, each with a lab task and a deep dive. A deep dive covers how the topic works, the key commands, how to prove the lab works, common failures, interview questions and English → Russian terms. The hub also holds my timeline, weekly plan and resource library.
 
