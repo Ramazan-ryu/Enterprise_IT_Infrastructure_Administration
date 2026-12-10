@@ -70,6 +70,9 @@ h3{font-size:20px;line-height:1.25;margin:0;font-weight:600}
 .btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .btn.acc{background:var(--acc);border-color:var(--acc);color:#160700}
 .sync{font-size:13px;color:var(--mute);margin:12px 0 0}
+.cnote{font-size:15px;max-width:60ch;margin:10px 0 0;padding-left:10px;border-left:3px solid var(--acc)}
+.ls{margin-left:auto;flex:none;min-height:40px;font:inherit;font-size:15px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--ink);cursor:pointer}
+@media(max-width:700px){.ls{order:-1;margin-left:0}}
 .nav{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);background:var(--bg);border-block:1px solid var(--line)}
 .nav a,.nav button{flex:none;padding:10px 14px;border-radius:8px;text-decoration:none;font:inherit;font-size:15px;font-weight:500;color:var(--ink);background:none;border:0;cursor:pointer;white-space:nowrap}
 .nav a:hover,.nav button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
@@ -211,8 +214,9 @@ body.t-open .fab{display:none}
  <div class="wrap">
   <div class="top">
    <div>
-    <h1>Enterprise IT Study Hub</h1>
-    <p class="lede">Twenty weeks from your first subnet to a VMware cluster, planned around your RHCSA and CCNA exams, with ITIL beside it. Every lesson has a lab and a deep dive: how it works, the commands, how it breaks, interview questions and English–Russian terms.</p>
+    <h1 data-t="title">Enterprise IT Study Hub</h1>
+    <p class="lede" data-t="lede">Twenty weeks from your first subnet to a VMware cluster, planned around your RHCSA and CCNA exams, with ITIL beside it. Every lesson has a lab and a deep dive: how it works, the commands, how it breaks, interview questions and English–Russian terms.</p>
+    <p class="cnote" id="cnote" hidden></p>
    </div>
    <div class="stats" id="stats"></div>
   </div>
@@ -224,53 +228,53 @@ body.t-open .fab{display:none}
  </div>
 </header>
 <nav class="nav" aria-label="Sections">
- <a href="#plan">My plan</a><a href="#roadmap">Roadmap</a><a href="#lab">Lab setup</a><a href="#library">Library</a><a href="#notes">2026 notes</a><a href="#method">Study method</a><button type="button" data-open="1">Ask your teacher</button>
+ <a href="#plan" data-t="nPlan">My plan</a><a href="#roadmap" data-t="nRoad">Roadmap</a><a href="#lab" data-t="nLab">Lab setup</a><a href="#library" data-t="nLib">Library</a><a href="#notes" data-t="nNotes">2026 notes</a><a href="#method" data-t="nMethod">Study method</a><button type="button" data-open="1" data-t="ask">Ask your teacher</button><select class="ls" id="ulang" aria-label="Language" data-ta="langLabel"><option value="en">English</option><option value="ru">Русский</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="it">Italiano</option></select>
 </nav>
 <section class="band" id="plan"><div class="wrap">
- <div class="sec"><h2>Your plan</h2><p>One main goal at a time: RHCSA first, CCNA next, then this course, with ITIL alongside at a gentle pace. About 6–8 study hours a week in total, outside university and work.</p></div>
+ <div class="sec"><h2 data-t="planH">Your plan</h2><p data-t="planP">One main goal at a time: RHCSA first, CCNA next, then this course, with ITIL alongside at a gentle pace. About 6–8 study hours a week in total, outside university and work.</p></div>
  <ol class="tl" id="tline"></ol>
  <div class="cols">
-  <div class="box"><h3>Check before you pay Ingress</h3><ul>
-   <li>The Wednesday class (19:00–21:00) overlaps your university evenings (Monday–Wednesday, 17:50–22:00). Ask about recordings, a make-up option or a different cohort.</li>
-   <li>The course page says both Hybrid and On-site. Confirm which it actually is.</li>
-   <li>If you don't join, this roadmap still works as self-study at 4–5 hours a week.</li></ul></div>
-  <div class="box"><h3>Budget rule</h3><ul>
-   <li>Spend $0 while the free material is working.</li>
-   <li>If a paid course would help, buy one under $25 first, in a sale, after watching the preview and checking it covers Server 2022 or 2025.</li>
-   <li>Keep the rest of your $50–75 until you know which topic is still hard.</li>
-   <li>Exam fees are separate. When checked, AZ-802 was about US$165 and PeopleCert's ITIL Foundation bundle about US$690; regional prices differ.</li></ul></div>
-  <div class="box"><h3>Your first assignment</h3><p>After CCNA, before the first AD lesson, tell your teacher:</p><ol>
-   <li>Which computer you'll use for the lab, and its RAM and free SSD space</li>
-   <li>Which hypervisor it can run</li>
-   <li>Whether it can run two VMs at the same time</li>
-   <li>Your planned hostnames, IP addresses and network diagram</li></ol>
-   <button class="btn acc" type="button" data-labcheck="1">Check my lab plan with the teacher</button></div>
+  <div class="box"><h3 data-t="b1H">Check before you pay Ingress</h3><ul>
+   <li data-t="b1a">The Wednesday class (19:00–21:00) overlaps your university evenings (Monday–Wednesday, 17:50–22:00). Ask about recordings, a make-up option or a different cohort.</li>
+   <li data-t="b1b">The course page says both Hybrid and On-site. Confirm which it actually is.</li>
+   <li data-t="b1c">If you don't join, this roadmap still works as self-study at 4–5 hours a week.</li></ul></div>
+  <div class="box"><h3 data-t="b2H">Budget rule</h3><ul>
+   <li data-t="b2a">Spend $0 while the free material is working.</li>
+   <li data-t="b2b">If a paid course would help, buy one under $25 first, in a sale, after watching the preview and checking it covers Server 2022 or 2025.</li>
+   <li data-t="b2c">Keep the rest of your $50–75 until you know which topic is still hard.</li>
+   <li data-t="b2d">Exam fees are separate. When checked, AZ-802 was about US$165 and PeopleCert's ITIL Foundation bundle about US$690; regional prices differ.</li></ul></div>
+  <div class="box"><h3 data-t="b3H">Your first assignment</h3><p data-t="b3p">After CCNA, before the first AD lesson, tell your teacher:</p><ol>
+   <li data-t="b3a">Which computer you'll use for the lab, and its RAM and free SSD space</li>
+   <li data-t="b3b">Which hypervisor it can run</li>
+   <li data-t="b3c">Whether it can run two VMs at the same time</li>
+   <li data-t="b3d">Your planned hostnames, IP addresses and network diagram</li></ol>
+   <button class="btn acc" type="button" data-labcheck="1" data-t="b3btn">Check my lab plan with the teacher</button></div>
  </div>
 </div></section>
 <main id="roadmap"></main>
 <section class="band" id="lab"><div class="wrap">
- <div class="sec"><h2>Build one lab, use it for 20 weeks</h2><p>Every lesson uses the same domain, <code>lab.local</code> on <code>10.10.10.0/24</code>. Build it in pre-work, snapshot it, and switch on only what each phase needs.</p></div>
- <div class="tw"><table class="stack"><thead><tr><th>VM</th><th>Roles and IP</th><th>vCPU</th><th>RAM</th><th>Needed</th></tr></thead><tbody id="vms"></tbody></table></div>
- <p class="tip"><b>Start small.</b> For the first month, OPNsense, DC01 and CL01 (about 9 GB of RAM) are enough. Add a server only when a phase needs it. Take a snapshot before risky changes, but remember a snapshot is not a backup. Always verify from the client side: a role showing as installed doesn't prove the service works.</p>
- <p class="tip"><b>Apple Silicon Macs can't host this lab.</b> M-series Macs only virtualise ARM operating systems, so Windows Server x64, Exchange and nested ESXi won't run on them at usable speed. Use a Windows or Linux PC with 32 GB or more (a used mini PC or workstation is cheaper than you might think). Until then, use VMware Hands-on Labs and Microsoft Learn's free sandboxes.</p>
- <p class="hint">Host: 32 GB RAM and a 1 TB SSD is the minimum if you run one phase at a time; 64 GB makes the Exchange DAG and vSphere cluster weeks comfortable. Windows Server and Exchange install as 180-day trials and vCenter as a 60-day evaluation, so build each piece when its phase starts. VMware Workstation Pro is free and runs nested ESXi; Hyper-V and Proxmox work too.</p>
+ <div class="sec"><h2 data-t="labH">Build one lab, use it for 20 weeks</h2><p data-t="labP">Every lesson uses the same domain, <code>lab.local</code> on <code>10.10.10.0/24</code>. Build it in pre-work, snapshot it, and switch on only what each phase needs.</p></div>
+ <div class="tw"><table class="stack"><thead><tr><th data-t="thVM">VM</th><th data-t="thRoles">Roles and IP</th><th data-t="thCPU">vCPU</th><th data-t="thRAM">RAM</th><th data-t="thNeed">Needed</th></tr></thead><tbody id="vms"></tbody></table></div>
+ <p class="tip" data-t="tip1"><b>Start small.</b> For the first month, OPNsense, DC01 and CL01 (about 9 GB of RAM) are enough. Add a server only when a phase needs it. Take a snapshot before risky changes, but remember a snapshot is not a backup. Always verify from the client side: a role showing as installed doesn't prove the service works.</p>
+ <p class="tip" data-t="tip2"><b>Apple Silicon Macs can't host this lab.</b> M-series Macs only virtualise ARM operating systems, so Windows Server x64, Exchange and nested ESXi won't run on them at usable speed. Use a Windows or Linux PC with 32 GB or more (a used mini PC or workstation is cheaper than you might think). Until then, use VMware Hands-on Labs and Microsoft Learn's free sandboxes.</p>
+ <p class="hint" data-t="labHint">Host: 32 GB RAM and a 1 TB SSD is the minimum if you run one phase at a time; 64 GB makes the Exchange DAG and vSphere cluster weeks comfortable. Windows Server and Exchange install as 180-day trials and vCenter as a 60-day evaluation, so build each piece when its phase starts. VMware Workstation Pro is free and runs nested ESXi; Hyper-V and Proxmox work too.</p>
 </div></section>
 <section class="band" id="library" style="background:color-mix(in srgb,var(--ink) 4%,var(--bg))"><div class="wrap">
- <div class="sec"><h2>Library</h2><p>Every video channel, course, lab platform and doc linked in the roadmap, in one place. Free first; paid courses are marked.</p></div>
+ <div class="sec"><h2 data-t="libH">Library</h2><p data-t="libP">Every video channel, course, lab platform and doc linked in the roadmap, in one place. Free first; paid courses are marked.</p></div>
  <div class="lf" id="lf"></div>
  <div id="lib"></div>
 </div></section>
 <section class="band" id="notes"><div class="wrap">
- <div class="sec"><h2>What changed by 2026</h2><p>Course material ages fast. Know these before an interview, so you sound current rather than five years behind.</p></div>
+ <div class="sec"><h2 data-t="notesH">What changed by 2026</h2><p data-t="notesP">Course material ages fast. Know these before an interview, so you sound current rather than five years behind.</p></div>
  <div class="notes" id="nts"></div>
 </div></section>
 <section class="band" id="method" style="background:color-mix(in srgb,var(--ink) 4%,var(--bg))"><div class="wrap">
- <div class="sec"><h2>How to learn this deeply</h2><p>Watching is not learning. Each lesson goes through six steps, and only the last one proves you own it.</p></div>
+ <div class="sec"><h2 data-t="methH">How to learn this deeply</h2><p data-t="methP">Watching is not learning. Each lesson goes through six steps, and only the last one proves you own it.</p></div>
  <div class="steps" id="steps"></div>
- <h3 style="margin-bottom:12px">Your week, built around university, class and ITIL</h3>
+ <h3 style="margin-bottom:12px" data-t="weekH">Your week, built around university, class and ITIL</h3>
  <div class="week" id="week"></div>
- <h3 style="margin-bottom:6px">Lab-note template for your GitHub repo</h3>
- <p class="hint" style="margin:0 0 12px">One note per lab in <a href="https://github.com/Ramazan-ryu/Enterprise_IT_Infrastructure_Administration">your repository</a>. After 20 weeks it is a portfolio that shows employers what you can do.</p>
+ <h3 style="margin-bottom:6px" data-t="tplH">Lab-note template for your GitHub repo</h3>
+ <p class="hint" style="margin:0 0 12px" data-t="tplP">One note per lab in <a href="https://github.com/Ramazan-ryu/Enterprise_IT_Infrastructure_Administration">your repository</a>. After 20 weeks it is a portfolio that shows employers what you can do.</p>
  <div class="pre"><button class="cp" type="button">Copy</button><pre><code id="tpl"># Lab: DHCP failover between DC01 and SRV01
 Module: Networking essentials · Week 2 · Date:
 
@@ -292,18 +296,18 @@ The error, the log or command that found it, the fix
 ## Interview answer
 Explain this in five sentences to a hiring manager</code></pre></div>
 </div></section>
-<footer class="band" style="padding-top:0"><div class="wrap">Built from the Ingress course outline and your self-study guide. Links checked December 2026. Course pages, prices and exam codes change often, so check the provider's own page before paying for anything.</div></footer>
-<button class="fab" type="button" data-open="1">Ask your teacher</button>
+<footer class="band" style="padding-top:0"><div class="wrap" data-t="foot">Built from the Ingress course outline and your self-study guide. Links checked December 2026. Course pages, prices and exam codes change often, so check the provider's own page before paying for anything.</div></footer>
+<button class="fab" type="button" data-open="1" data-t="ask">Ask your teacher</button>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Your teacher">
- <div class="dh"><h3>Your teacher</h3><button class="btn" id="tclose" type="button">Close</button></div>
+ <div class="dh"><h3 data-t="tH">Your teacher</h3><button class="btn" id="tclose" type="button" data-t="close">Close</button></div>
  <div class="dc">
-  <label class="sr" for="tl">Lesson</label><select id="tl"></select>
-  <div class="two"><select id="tlang" aria-label="Answer language"><option value="English">English</option><option value="Azerbaijani">Azərbaycanca</option><option value="Russian">Русский</option><option value="Turkish">Türkçe</option></select><select id="tlev" aria-label="Level"><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option></select></div>
+  <label class="sr" for="tl" data-t="lesson">Lesson</label><select id="tl"></select>
+  <div class="two"><select id="tlang" aria-label="Answer language" data-ta="ansLang"><option value="English">English</option><option value="Russian">Русский</option><option value="French">Français</option><option value="German">Deutsch</option><option value="Italian">Italiano</option><option value="Azerbaijani">Azərbaycanca</option><option value="Turkish">Türkçe</option></select><select id="tlev" aria-label="Level" data-ta="level"><option value="Beginner" data-t="lev0">Beginner</option><option value="Intermediate" data-t="lev1" selected>Intermediate</option><option value="Advanced" data-t="lev2">Advanced</option></select></div>
   <div class="two"><button class="btn" type="button" data-m="explain">Explain it</button><button class="btn acc" type="button" data-m="quiz">Quiz me</button><button class="btn" type="button" data-m="lab">Lab challenge</button><button class="btn" type="button" data-m="troubleshoot">Troubleshoot me</button><button class="btn" type="button" data-m="interview">Interview me</button><button class="btn" type="button" data-m="glossary">Glossary EN→RU</button></div>
  </div>
  <div id="tout"><p class="empty">Pick a lesson, then choose a mode or type a question below. The teacher explains with your own lab (DC01, SRV01, EX01…), checks your answers and asks follow-up questions.</p></div>
- <form class="df" id="tform"><textarea id="tq" placeholder="Ask about this lesson, or answer the interviewer…" aria-label="Your message"></textarea><button class="btn pri" type="submit">Send</button></form>
+ <form class="df" id="tform"><textarea id="tq" data-tp="tq" placeholder="Ask about this lesson, or answer the interviewer…" aria-label="Your message"></textarea><button class="btn pri" type="submit" data-t="send">Send</button></form>
 </aside>
 <script>
 {
@@ -573,22 +577,455 @@ const STEPS=[["Learn","Watch and read before class, so class time answers questi
 const WEEK=[["Mon","University 17:50–22:00. Before it: flashcards or subnetting","15 min"],["Tue","University. Before it: read the next lesson's deep dive","20 min"],["Wed","Class 19:00–21:00 clashes with university. Watch the recording, or catch up Thursday","Ask Ingress",2],["Thu","Rebuild the class lab alone, without the video","1.5 h"],["Fri","Break and fix, write the lab note, then ITIL","1.5 h + 45 min"],["Sat","Class 10:00–12:00, then ITIL","2 h + 45 min",1],["Sun","TryHackMe or HTB room, push notes to GitHub","1.5 h"]];
 const START=new Date(2026,11,25);
 const TLINE=[["14–16 Dec 2026","RHCSA exam","Your main focus this week. Don't start new course work.",new Date(2026,11,16)],["20 Dec 2026","CCNA attempt","Use the networking lessons here as revision only. If it doesn't go your way, the score report plans your next attempt.",new Date(2026,11,20)],["21–24 Dec","Pre-work","Build the lab host, DC01 and CL01, and start your GitHub notebook.",new Date(2026,11,24)],["25 Dec – 13 May 2027","Infrastructure course, 20 weeks","Two classes a week plus about 4–5 hours of your own lab time.",new Date(2027,4,13)],["From January 2027","ITIL Foundation (Version 5)","2–3 sessions of 45 minutes a week. Book after two practice papers at 32/40 or better.",null],["After the course","Choose your next path","Go deeper in infrastructure (AZ-802, VMware, Veeam) or return to Holberton for cybersecurity and AI security. For infrastructure jobs, finishing this track first is the stronger default.",null]];
+const TR={
+en:{
+name:"English",
+title:"Enterprise IT Study Hub",
+lede:"Twenty weeks from your first subnet to a VMware cluster, planned around your RHCSA and CCNA exams, with ITIL beside it. Every lesson has a lab and a deep dive: how it works, the commands, how it breaks, interview questions and English–Russian terms.",
+cnote:"",
+syncLocal:"Progress is saved in this browser.",
+syncAcct:"Progress syncs to your Claude account, so it follows you to any device.",
+syncFail:"Saved in this browser. Account sync failed, and will retry on your next change.",
+syncOff:"Saved in this browser. Account sync is offline right now.",
+nPlan:"My plan",nRoad:"Roadmap",nLab:"Lab setup",nLib:"Library",nNotes:"2026 notes",nMethod:"Study method",ask:"Ask your teacher",langLabel:"Language",
+planH:"Your plan",
+planP:"One main goal at a time: RHCSA first, CCNA next, then this course, with ITIL alongside at a gentle pace. About 6–8 study hours a week in total, outside university and work.",
+b1H:"Check before you pay Ingress",
+b1a:"The Wednesday class (19:00–21:00) overlaps your university evenings (Monday–Wednesday, 17:50–22:00). Ask about recordings, a make-up option or a different cohort.",
+b1b:"The course page says both Hybrid and On-site. Confirm which it actually is.",
+b1c:"If you don't join, this roadmap still works as self-study at 4–5 hours a week.",
+b2H:"Budget rule",
+b2a:"Spend $0 while the free material is working.",
+b2b:"If a paid course would help, buy one under $25 first, in a sale, after watching the preview and checking it covers Server 2022 or 2025.",
+b2c:"Keep the rest of your $50–75 until you know which topic is still hard.",
+b2d:"Exam fees are separate. When checked, AZ-802 was about US$165 and PeopleCert's ITIL Foundation bundle about US$690; regional prices differ.",
+b3H:"Your first assignment",
+b3p:"After CCNA, before the first AD lesson, tell your teacher:",
+b3a:"Which computer you'll use for the lab, and its RAM and free SSD space",
+b3b:"Which hypervisor it can run",
+b3c:"Whether it can run two VMs at the same time",
+b3d:"Your planned hostnames, IP addresses and network diagram",
+b3btn:"Check my lab plan with the teacher",
+labH:"Build one lab, use it for 20 weeks",
+labP:"Every lesson uses the same domain, <code>lab.local</code> on <code>10.10.10.0/24</code>. Build it in pre-work, snapshot it, and switch on only what each phase needs.",
+thVM:"VM",thRoles:"Roles and IP",thCPU:"vCPU",thRAM:"RAM",thNeed:"Needed",
+tip1:"<b>Start small.</b> For the first month, OPNsense, DC01 and CL01 (about 9 GB of RAM) are enough. Add a server only when a phase needs it. Take a snapshot before risky changes, but remember a snapshot is not a backup. Always verify from the client side: a role showing as installed doesn't prove the service works.",
+tip2:"<b>Apple Silicon Macs can't host this lab.</b> M-series Macs only virtualise ARM operating systems, so Windows Server x64, Exchange and nested ESXi won't run on them at usable speed. Use a Windows or Linux PC with 32 GB or more (a used mini PC or workstation is cheaper than you might think). Until then, use VMware Hands-on Labs and Microsoft Learn's free sandboxes.",
+labHint:"Host: 32 GB RAM and a 1 TB SSD is the minimum if you run one phase at a time; 64 GB makes the Exchange DAG and vSphere cluster weeks comfortable. Windows Server and Exchange install as 180-day trials and vCenter as a 60-day evaluation, so build each piece when its phase starts. VMware Workstation Pro is free and runs nested ESXi; Hyper-V and Proxmox work too.",
+libH:"Library",
+libP:"Every video channel, course, lab platform and doc linked in the roadmap, in one place. Free first; paid courses are marked.",
+notesH:"What changed by 2026",
+notesP:"Course material ages fast. Know these before an interview, so you sound current rather than five years behind.",
+methH:"How to learn this deeply",
+methP:"Watching is not learning. Each lesson goes through six steps, and only the last one proves you own it.",
+weekH:"Your week, built around university, class and ITIL",
+tplH:"Lab-note template for your GitHub repo",
+tplP:"One note per lab in <a href='https://github.com/Ramazan-ryu/Enterprise_IT_Infrastructure_Administration'>your repository</a>. After 20 weeks it is a portfolio that shows employers what you can do.",
+foot:"Built from the Ingress course outline and your self-study guide. Links checked December 2026. Course pages, prices and exam codes change often, so check the provider's own page before paying for anything.",
+tH:"Your teacher",close:"Close",lesson:"Lesson",ansLang:"Answer language",level:"Level",
+lev0:"Beginner",lev1:"Intermediate",lev2:"Advanced",
+m_explain:"Explain it",m_quiz:"Quiz me",m_lab:"Lab challenge",m_troubleshoot:"Troubleshoot me",m_interview:"Interview me",m_labcheck:"Check my lab plan",gloss:"Glossary",
+tEmpty:"Pick a lesson, then choose a mode or type a question below. The teacher explains with your own lab (DC01, SRV01, EX01…), checks your answers and asks follow-up questions.",
+tNew:"New lesson selected. Choose a mode or ask a question.",
+tq:"Ask about this lesson, or answer the interviewer…",send:"Send",
+thinking:"Thinking…",writingQuiz:"Writing your quiz…",
+needClaude:"The teacher works when this page is open on claude.ai while you are signed in.",
+errDecl:"Teacher access was declined. Allow it when asked to use the teacher.",
+errBusy:"The teacher is busy. Wait a minute, then try again.",
+errGen:"Something went wrong. Try again in a moment.",
+score:"Score: {0} of {1}",strong:". Strong work.",review:". Review the explanations, then try a new quiz.",
+markLesson:"Mark this lesson done",marked:"Marked done",
+copy:"Copy",copied:"Copied",selCopy:"Select and copy",
+dHow:"How it works",dCmd:"Key commands",dProve:"Prove it works",dBreak:"When it breaks",dInt:"Interview questions",dPrac:"Practise with the teacher",dGl:"English → Russian",
+dSum:"Deep dive: how it works, commands, troubleshooting, terms",
+sDone:"lessons done",sNone:"None yet",sAvg:"quiz average",sDays:"{0} days",sFin:"Done",sWeek:"Week {0}",sUntil:"until class starts",sComplete:"20 weeks complete",sOf20:"of 20",
+of:"{0} of {1}",wk:"Wk {0}–{1}",now:"Now",
+weeks:"Weeks {0}–{1}, {2} to {3}",nowUntil:"Now until {0}",
+cal1:"<b>RHCSA comes first.</b> Your exam is 14–16 December, so don't start this course yet. Class starts 25 December, in {0} days.",
+cal2:"<b>CCNA next.</b> Your attempt is on 20 December. The networking lessons here overlap, so use them as revision, not new work.",
+cal3:"<b>Class starts Friday 25 December</b>, in {0} days. Use them for pre-work: the lab, subnetting and PowerShell.",
+cal4:"<b>All 20 weeks are over.</b> Keep labbing and book your first certification exam.",
+calWk:"<b>Week {0}: {1}.</b> ",
+behind:"{0} earlier lessons still open. Catch up before the next class.",
+onTrack:"You are on track with the calendar.",
+finK:"Finished",finH:"Every lesson is done.",finP:"Go back through your quiz scores and redo any below 5 of 6, then book an exam.",
+upNext:"Up next",labL:"Lab:",markDone:"Mark done",parL:"Parallel, ITIL:",
+done:"Done",quizTag:"Quiz {0}/{1}",doneAria:"Done: {0}",explain:"Explain",phDone:"{0} of {1} done",
+all:"All",ruOnly:"Russian only",search:"Search the library",none:"Nothing matches. Try another word.",
+cost:{},sn:{}
+},
+ru:{
+name:"Русский",
+title:"Enterprise IT: учебный центр",
+lede:"Двадцать недель от первой подсети до кластера VMware — с учётом ваших экзаменов RHCSA и CCNA и с ITIL параллельно. В каждом уроке есть лабораторная и подробный разбор: как это работает, команды, что ломается, вопросы с собеседований и термины на английском и русском.",
+cnote:"Уроки и разборы написаны на английском: на нём идут экзамены и интерфейсы консолей. Попросите учителя объяснить любой урок по-русски.",
+syncLocal:"Прогресс сохраняется в этом браузере.",
+syncAcct:"Прогресс синхронизируется с вашим аккаунтом Claude и доступен на любом устройстве.",
+syncFail:"Сохранено в этом браузере. Синхронизация с аккаунтом не удалась; попробуем снова при следующем изменении.",
+syncOff:"Сохранено в этом браузере. Синхронизация с аккаунтом сейчас недоступна.",
+nPlan:"Мой план",nRoad:"Программа",nLab:"Лаборатория",nLib:"Библиотека",nNotes:"Новое в 2026",nMethod:"Метод",ask:"Спросить учителя",langLabel:"Язык",
+planH:"Ваш план",
+planP:"Одна главная цель за раз: сначала RHCSA, затем CCNA, потом этот курс, а ITIL — параллельно, в спокойном темпе. Всего около 6–8 часов учёбы в неделю, помимо университета и работы.",
+b1H:"Проверьте до оплаты Ingress",
+b1a:"Занятие в среду (19:00–21:00) пересекается с университетом (понедельник–среда, 17:50–22:00). Спросите про записи, отработку или другой поток.",
+b1b:"На странице курса указан и гибридный, и очный формат. Уточните, какой на самом деле.",
+b1c:"Если не запишетесь, эта программа всё равно подходит для самообучения по 4–5 часов в неделю.",
+b2H:"Правило бюджета",
+b2a:"Не тратьте ничего, пока помогают бесплатные материалы.",
+b2b:"Если платный курс поможет, сначала купите один дешевле $25 на распродаже — после просмотра превью и проверки, что он охватывает Server 2022 или 2025.",
+b2c:"Остаток из $50–75 держите, пока не поймёте, какая тема всё ещё трудная.",
+b2d:"Экзамены оплачиваются отдельно. На момент проверки AZ-802 стоил около 165 долларов США, а пакет ITIL Foundation от PeopleCert — около 690; региональные цены отличаются.",
+b3H:"Ваше первое задание",
+b3p:"После CCNA, до первого урока по AD, сообщите учителю:",
+b3a:"Какой компьютер будет для лаборатории, сколько у него RAM и свободного места на SSD",
+b3b:"Какой гипервизор на нём работает",
+b3c:"Потянет ли он две ВМ одновременно",
+b3d:"Планируемые имена хостов, IP-адреса и схему сети",
+b3btn:"Проверить план лаборатории с учителем",
+labH:"Одна лаборатория на все 20 недель",
+labP:"Во всех уроках один домен — <code>lab.local</code> в сети <code>10.10.10.0/24</code>. Соберите его на подготовке, сделайте снимок и включайте только то, что нужно текущему этапу.",
+thVM:"ВМ",thRoles:"Роли и IP",thCPU:"vCPU",thRAM:"RAM",thNeed:"Когда нужна",
+tip1:"<b>Начните с малого.</b> В первый месяц хватит OPNsense, DC01 и CL01 (около 9 ГБ RAM). Добавляйте сервер, только когда он нужен этапу. Делайте снимок перед рискованными изменениями, но помните: снимок — не резервная копия. Всегда проверяйте со стороны клиента: установленная роль ещё не значит, что служба работает.",
+tip2:"<b>Mac на Apple Silicon не подходит для этой лаборатории.</b> Mac с чипами M виртуализируют только ARM-системы, поэтому Windows Server x64, Exchange и вложенный ESXi не будут работать с приемлемой скоростью. Нужен ПК на Windows или Linux с 32 ГБ RAM и больше (б/у мини-ПК или рабочая станция дешевле, чем кажется). А пока используйте VMware Hands-on Labs и бесплатные песочницы Microsoft Learn.",
+labHint:"Хост: 32 ГБ RAM и SSD на 1 ТБ — минимум, если запускать по одному этапу; с 64 ГБ недели с Exchange DAG и кластером vSphere пройдут комфортно. Windows Server и Exchange ставятся как 180-дневные пробные версии, vCenter — как 60-дневная, поэтому собирайте каждую часть в начале её этапа. VMware Workstation Pro бесплатен и запускает вложенный ESXi; Hyper-V и Proxmox тоже подойдут.",
+libH:"Библиотека",
+libP:"Все видеоканалы, курсы, лабораторные платформы и документация из программы — в одном месте. Сначала бесплатное; платные курсы отмечены.",
+notesH:"Что изменилось к 2026 году",
+notesP:"Учебные материалы быстро устаревают. Знайте это перед собеседованием, чтобы звучать актуально, а не отставать на пять лет.",
+methH:"Как учиться глубоко",
+methP:"Смотреть — не значит учиться. Каждый урок проходит шесть шагов, и только последний доказывает, что вы им владеете.",
+weekH:"Ваша неделя с учётом университета, занятий и ITIL",
+tplH:"Шаблон заметки о лабораторной для GitHub",
+tplP:"Одна заметка на лабораторную в <a href='https://github.com/Ramazan-ryu/Enterprise_IT_Infrastructure_Administration'>вашем репозитории</a>. Через 20 недель это портфолио, которое показывает работодателям, что вы умеете.",
+foot:"Составлено по программе курса Ingress и вашему плану самообучения. Ссылки проверены в декабре 2026 года. Страницы курсов, цены и коды экзаменов часто меняются, поэтому перед оплатой проверяйте сайт поставщика.",
+tH:"Ваш учитель",close:"Закрыть",lesson:"Урок",ansLang:"Язык ответа",level:"Уровень",
+lev0:"Начальный",lev1:"Средний",lev2:"Продвинутый",
+m_explain:"Объясни",m_quiz:"Проверь меня",m_lab:"Лабораторное задание",m_troubleshoot:"Найди неисправность",m_interview:"Собеседование",m_labcheck:"Проверить план лаборатории",gloss:"Глоссарий",
+tEmpty:"Выберите урок, затем режим, или задайте вопрос ниже. Учитель объясняет на примере вашей лаборатории (DC01, SRV01, EX01…), проверяет ответы и задаёт уточняющие вопросы.",
+tNew:"Выбран новый урок. Выберите режим или задайте вопрос.",
+tq:"Спросите об этом уроке или ответьте интервьюеру…",send:"Отправить",
+thinking:"Думаю…",writingQuiz:"Составляю тест…",
+needClaude:"Учитель работает, когда страница открыта на claude.ai и вы вошли в аккаунт.",
+errDecl:"Доступ для учителя отклонён. Разрешите его, когда появится запрос.",
+errBusy:"Учитель занят. Подождите минуту и попробуйте снова.",
+errGen:"Что-то пошло не так. Попробуйте ещё раз чуть позже.",
+score:"Результат: {0} из {1}",strong:". Отличная работа.",review:". Разберите объяснения и попробуйте новый тест.",
+markLesson:"Отметить урок как пройденный",marked:"Отмечено",
+copy:"Копировать",copied:"Скопировано",selCopy:"Выделите и скопируйте",
+dHow:"Как это работает",dCmd:"Ключевые команды",dProve:"Как доказать, что работает",dBreak:"Когда ломается",dInt:"Вопросы с собеседований",dPrac:"Потренироваться с учителем",dGl:"Английский → русский",
+dSum:"Подробный разбор: как работает, команды, неисправности, термины",
+sDone:"уроков пройдено",sNone:"Пока нет",sAvg:"средний балл тестов",sDays:"{0} дн.",sFin:"Готово",sWeek:"Неделя {0}",sUntil:"до начала занятий",sComplete:"20 недель пройдено",sOf20:"из 20",
+of:"{0} из {1}",wk:"Нед. {0}–{1}",now:"Сейчас",
+weeks:"Недели {0}–{1}, {2} – {3}",nowUntil:"Сейчас – {0}",
+cal1:"<b>Сначала RHCSA.</b> Экзамен 14–16 декабря, так что курс пока не начинайте. Занятия начнутся 25 декабря, через {0} дн.",
+cal2:"<b>Дальше CCNA.</b> Ваша попытка — 20 декабря. Уроки по сетям здесь с ней пересекаются, так что используйте их для повторения, а не как новый материал.",
+cal3:"<b>Занятия начнутся в пятницу, 25 декабря</b>, через {0} дн. Потратьте их на подготовку: лабораторию, подсети и PowerShell.",
+cal4:"<b>Все 20 недель позади.</b> Продолжайте практиковаться и запишитесь на первый сертификационный экзамен.",
+calWk:"<b>Неделя {0}: {1}.</b> ",
+behind:"Незакрытых прошлых уроков: {0}. Догоните до следующего занятия.",
+onTrack:"Вы идёте по графику.",
+finK:"Готово",finH:"Все уроки пройдены.",finP:"Пройдитесь по результатам тестов, пересдайте всё, что ниже 5 из 6, и записывайтесь на экзамен.",
+upNext:"Далее",labL:"Лабораторная:",markDone:"Отметить пройденным",parL:"Параллельно, ITIL:",
+done:"Пройдено",quizTag:"Тест {0}/{1}",doneAria:"Пройдено: {0}",explain:"Объяснить",phDone:"пройдено {0} из {1}",
+all:"Все",ruOnly:"Только на русском",search:"Поиск по библиотеке",none:"Ничего не найдено. Попробуйте другое слово.",
+kind:{yt:"Видео",course:"Курс",lab:"Практика",doc:"Документация",cert:"Сертификация"},
+area:{net:"Сети",win:"Windows Server и Active Directory",ex:"Exchange и Microsoft 365",veeam:"Veeam",cm:"Configuration Manager",vmw:"VMware",sec:"Практика по безопасности: TryHackMe и Hack The Box",itil:"Управление ИТ-услугами: ITIL",gen:"Общее"},
+cost:{"Free":"Бесплатно","Subscription":"Подписка","Paid":"Платно","Paid or audit":"Платно или бесплатный просмотр","Free basic":"Базовый доступ бесплатно","Free tier":"Бесплатный тариф","Exam fee":"Плата за экзамен"},
+sn:{p0:"Подготовка",p1:"Сети",p2:"AD и GPO",p4:"Файлы, RDS, WSUS",p9:"Итоговый проект"},
+when:{p0:"21–24 декабря, после экзамена CCNA",p9:"С 20-й недели, с мая 2027",p10:"Параллельный трек, около 5 недель, после CCNA"},
+tag:{p0:"21–24 дек.",p9:"Нед. 20+",p10:"Параллельно"},
+vmR:["Маршрутизатор, NAT и VPN, 10.10.10.1","AD DS, DNS, DHCP, .10","Второй DC, FSMO, отказоустойчивый DHCP, .11","Файлы, FSRM, IIS, WSUS, WDS, свидетель DAG, .20","Корпоративный ЦС, .21","Exchange SE и DAG, .30 и .31","Veeam Backup and Replication, .50","Configuration Manager и SQL Server, .40","Вложенные хосты ESXi, .61 и .62","vCenter Server (Tiny), .60","Хранилище iSCSI и NFS, .70","Клиенты Windows 11 по DHCP"],
+vmS:["1 ГБ","4 ГБ","3 ГБ","4 ГБ","2 ГБ","12–16 ГБ каждый","8 ГБ","12–16 ГБ","12 ГБ каждый","14 ГБ","8 ГБ","4 ГБ каждый"],
+vmN:["Всегда","Всегда","Недели 1–8","Недели 1–12","С 5-й недели","Недели 9–12","Недели 13–14","Недели 15–16","Подготовка, недели 13–20","Недели 17–20","Недели 17–20","Всегда"],
+steps:[["Изучить","Смотрите и читайте до занятия, чтобы на нём разбирать вопросы, а не впервые слышать термины."],["Собрать","Повторите лабораторную с занятия сами, с чистой ВМ и без видео."],["Сломать","Вызовите сбой намеренно: остановите службу, удалите запись, отключите сетевой адаптер."],["Починить","Найдите причину по журналам и командам, а не переустановкой."],["Записать","Напишите заметку о лабораторной и отправьте её на GitHub на той же неделе."],["Объяснить","Объясните тему учителю и сдайте тест минимум на 5 из 6."]],
+week:[["Пн","Университет 17:50–22:00. До него: карточки или подсети","15 мин"],["Вт","Университет. До него: прочитайте разбор следующего урока","20 мин"],["Ср","Занятие 19:00–21:00 пересекается с университетом. Посмотрите запись или наверстайте в четверг","Спросите Ingress"],["Чт","Пересоберите лабораторную с занятия сами, без видео","1,5 ч"],["Пт","Сломать и починить, написать заметку, затем ITIL","1,5 ч + 45 мин"],["Сб","Занятие 10:00–12:00, затем ITIL","2 ч + 45 мин"],["Вс","Комната TryHackMe или HTB, заметки на GitHub","1,5 ч"]],
+tline:[["14–16 дек. 2026","Экзамен RHCSA","Главное на этой неделе. Не начинайте новую работу по курсу."],["20 дек. 2026","Попытка CCNA","Уроки по сетям здесь — только для повторения. Если не получится, отчёт о результатах подскажет план следующей попытки."],["21–24 дек.","Подготовка","Соберите хост лаборатории, DC01 и CL01 и заведите заметки на GitHub."],["25 дек. – 13 мая 2027","Курс по инфраструктуре, 20 недель","Два занятия в неделю плюс около 4–5 часов своей практики."],["С января 2027","ITIL Foundation (Version 5)","2–3 занятия по 45 минут в неделю. Записывайтесь на экзамен после двух пробных тестов на 32/40 или выше."],["После курса","Выбор следующего пути","Углубиться в инфраструктуру (AZ-802, VMware, Veeam) или вернуться в Holberton ради кибербезопасности и безопасности ИИ. Для работы в инфраструктуре разумнее сначала закончить этот трек."]]
+},
+fr:{
+name:"Français",
+title:"Centre d'études Enterprise IT",
+lede:"Vingt semaines, de votre premier sous-réseau à un cluster VMware, organisées autour de vos examens RHCSA et CCNA, avec ITIL en parallèle. Chaque leçon comprend un lab et une analyse approfondie : le fonctionnement, les commandes, les pannes, les questions d'entretien et les termes anglais–russe.",
+cnote:"Les leçons et les analyses sont en anglais, la langue des examens et des consoles d'administration. Demandez au professeur d'expliquer n'importe quelle leçon en français.",
+syncLocal:"Votre progression est enregistrée dans ce navigateur.",
+syncAcct:"Votre progression se synchronise avec votre compte Claude et vous suit sur tous vos appareils.",
+syncFail:"Enregistré dans ce navigateur. La synchronisation du compte a échoué ; elle sera relancée à votre prochaine modification.",
+syncOff:"Enregistré dans ce navigateur. La synchronisation du compte est hors ligne pour le moment.",
+nPlan:"Mon plan",nRoad:"Programme",nLab:"Le lab",nLib:"Bibliothèque",nNotes:"Nouveautés 2026",nMethod:"Méthode",ask:"Demander au professeur",langLabel:"Langue",
+planH:"Votre plan",
+planP:"Un objectif principal à la fois : d'abord RHCSA, puis CCNA, puis ce cours, avec ITIL en parallèle à un rythme tranquille. Environ 6 à 8 heures d'étude par semaine au total, en dehors de l'université et du travail.",
+b1H:"À vérifier avant de payer Ingress",
+b1a:"Le cours du mercredi (19:00–21:00) chevauche vos soirées à l'université (lundi–mercredi, 17:50–22:00). Demandez s'il existe des enregistrements, un rattrapage ou une autre promotion.",
+b1b:"La page du cours indique à la fois hybride et présentiel. Confirmez ce qu'il en est vraiment.",
+b1c:"Si vous ne vous inscrivez pas, ce programme fonctionne aussi en autoformation, à raison de 4 à 5 heures par semaine.",
+b2H:"Règle de budget",
+b2a:"Ne dépensez rien tant que les ressources gratuites suffisent.",
+b2b:"Si un cours payant peut aider, achetez-en d'abord un à moins de 25 $, en promotion, après avoir regardé l'aperçu et vérifié qu'il couvre Server 2022 ou 2025.",
+b2c:"Gardez le reste de vos 50–75 $ jusqu'à savoir quel sujet reste difficile.",
+b2d:"Les frais d'examen sont à part. Lors de la vérification, AZ-802 coûtait environ 165 $ US et le pack ITIL Foundation de PeopleCert environ 690 $ US ; les prix varient selon les régions.",
+b3H:"Votre premier devoir",
+b3p:"Après CCNA, avant la première leçon sur AD, indiquez à votre professeur :",
+b3a:"L'ordinateur que vous utiliserez pour le lab, avec sa RAM et l'espace libre sur son SSD",
+b3b:"L'hyperviseur qu'il peut faire tourner",
+b3c:"S'il peut exécuter deux VM en même temps",
+b3d:"Les noms d'hôte, adresses IP et le schéma réseau prévus",
+b3btn:"Vérifier mon plan de lab avec le professeur",
+labH:"Un seul lab, pour 20 semaines",
+labP:"Toutes les leçons utilisent le même domaine, <code>lab.local</code> sur <code>10.10.10.0/24</code>. Montez-le pendant la préparation, prenez un instantané et n'allumez que ce dont chaque phase a besoin.",
+thVM:"VM",thRoles:"Rôles et IP",thCPU:"vCPU",thRAM:"RAM",thNeed:"Nécessaire",
+tip1:"<b>Commencez petit.</b> Le premier mois, OPNsense, DC01 et CL01 (environ 9 Go de RAM) suffisent. N'ajoutez un serveur que lorsqu'une phase en a besoin. Prenez un instantané avant les changements risqués, mais un instantané n'est pas une sauvegarde. Vérifiez toujours côté client : un rôle installé ne prouve pas que le service fonctionne.",
+tip2:"<b>Les Mac Apple Silicon ne peuvent pas héberger ce lab.</b> Les Mac à puce M ne virtualisent que des systèmes ARM : Windows Server x64, Exchange et ESXi imbriqué n'y tourneront pas à une vitesse utilisable. Utilisez un PC Windows ou Linux avec 32 Go ou plus (un mini-PC ou une station de travail d'occasion coûte moins cher qu'on ne le pense). En attendant, utilisez VMware Hands-on Labs et les bacs à sable gratuits de Microsoft Learn.",
+labHint:"Hôte : 32 Go de RAM et un SSD de 1 To au minimum si vous exécutez une phase à la fois ; avec 64 Go, les semaines Exchange DAG et cluster vSphere sont confortables. Windows Server et Exchange s'installent en version d'essai de 180 jours et vCenter en évaluation de 60 jours : montez donc chaque élément au début de sa phase. VMware Workstation Pro est gratuit et fait tourner ESXi imbriqué ; Hyper-V et Proxmox conviennent aussi.",
+libH:"Bibliothèque",
+libP:"Toutes les chaînes vidéo, cours, plateformes de lab et documentations du programme, au même endroit. Le gratuit d'abord ; les cours payants sont signalés.",
+notesH:"Ce qui a changé en 2026",
+notesP:"Les supports de cours vieillissent vite. Sachez ceci avant un entretien, pour paraître à jour plutôt qu'en retard de cinq ans.",
+methH:"Comment apprendre en profondeur",
+methP:"Regarder n'est pas apprendre. Chaque leçon passe par six étapes, et seule la dernière prouve que vous la maîtrisez.",
+weekH:"Votre semaine, organisée autour de l'université, des cours et d'ITIL",
+tplH:"Modèle de note de lab pour votre dépôt GitHub",
+tplP:"Une note par lab dans <a href='https://github.com/Ramazan-ryu/Enterprise_IT_Infrastructure_Administration'>votre dépôt</a>. Après 20 semaines, c'est un portfolio qui montre aux employeurs ce que vous savez faire.",
+foot:"Construit à partir du programme du cours Ingress et de votre guide d'autoformation. Liens vérifiés en décembre 2026. Les pages de cours, les prix et les codes d'examen changent souvent : vérifiez la page du fournisseur avant de payer quoi que ce soit.",
+tH:"Votre professeur",close:"Fermer",lesson:"Leçon",ansLang:"Langue de réponse",level:"Niveau",
+lev0:"Débutant",lev1:"Intermédiaire",lev2:"Avancé",
+m_explain:"Explique-moi",m_quiz:"Interroge-moi",m_lab:"Défi de lab",m_troubleshoot:"Diagnostic de panne",m_interview:"Entretien d'embauche",m_labcheck:"Vérifier mon plan de lab",gloss:"Glossaire",
+tEmpty:"Choisissez une leçon, puis un mode, ou posez une question ci-dessous. Le professeur explique avec votre propre lab (DC01, SRV01, EX01…), vérifie vos réponses et pose des questions de suivi.",
+tNew:"Nouvelle leçon sélectionnée. Choisissez un mode ou posez une question.",
+tq:"Posez une question sur cette leçon ou répondez au recruteur…",send:"Envoyer",
+thinking:"Réflexion…",writingQuiz:"Rédaction du quiz…",
+needClaude:"Le professeur fonctionne lorsque cette page est ouverte sur claude.ai et que vous êtes connecté.",
+errDecl:"L'accès du professeur a été refusé. Autorisez-le lorsque la demande s'affiche.",
+errBusy:"Le professeur est occupé. Attendez une minute, puis réessayez.",
+errGen:"Un problème est survenu. Réessayez dans un instant.",
+score:"Score : {0} sur {1}",strong:". Excellent travail.",review:". Relisez les explications, puis essayez un nouveau quiz.",
+markLesson:"Marquer cette leçon comme terminée",marked:"Marquée comme terminée",
+copy:"Copier",copied:"Copié",selCopy:"Sélectionnez et copiez",
+dHow:"Fonctionnement",dCmd:"Commandes clés",dProve:"Prouver que ça marche",dBreak:"Quand ça casse",dInt:"Questions d'entretien",dPrac:"S'entraîner avec le professeur",dGl:"Anglais → russe",
+dSum:"Analyse approfondie : fonctionnement, commandes, dépannage, termes",
+sDone:"leçons terminées",sNone:"Aucun",sAvg:"moyenne des quiz",sDays:"{0} jours",sFin:"Terminé",sWeek:"Semaine {0}",sUntil:"avant le début des cours",sComplete:"20 semaines terminées",sOf20:"sur 20",
+of:"{0} sur {1}",wk:"Sem. {0}–{1}",now:"En cours",
+weeks:"Semaines {0}–{1}, du {2} au {3}",nowUntil:"Jusqu'au {0}",
+cal1:"<b>RHCSA d'abord.</b> Votre examen a lieu du 14 au 16 décembre : ne commencez pas encore ce cours. Les cours commencent le 25 décembre, dans {0} jours.",
+cal2:"<b>Ensuite, CCNA.</b> Votre tentative a lieu le 20 décembre. Les leçons réseau d'ici recoupent l'examen : utilisez-les pour réviser, pas comme nouveau contenu.",
+cal3:"<b>Les cours commencent le vendredi 25 décembre</b>, dans {0} jours. Consacrez-les à la préparation : le lab, les sous-réseaux et PowerShell.",
+cal4:"<b>Les 20 semaines sont terminées.</b> Continuez à pratiquer et réservez votre premier examen de certification.",
+calWk:"<b>Semaine {0} : {1}.</b> ",
+behind:"{0} leçons précédentes encore ouvertes. Rattrapez-les avant le prochain cours.",
+onTrack:"Vous êtes dans les temps.",
+finK:"Terminé",finH:"Toutes les leçons sont terminées.",finP:"Reprenez vos scores de quiz, refaites ceux en dessous de 5 sur 6, puis réservez un examen.",
+upNext:"À suivre",labL:"Lab :",markDone:"Marquer terminée",parL:"En parallèle, ITIL :",
+done:"Terminée",quizTag:"Quiz {0}/{1}",doneAria:"Terminée : {0}",explain:"Expliquer",phDone:"{0} sur {1} terminées",
+all:"Tout",ruOnly:"En russe uniquement",search:"Rechercher dans la bibliothèque",none:"Aucun résultat. Essayez un autre mot.",
+kind:{yt:"Vidéo",course:"Cours",lab:"Lab",doc:"Docs",cert:"Certif."},
+area:{net:"Réseau",win:"Windows Server et Active Directory",ex:"Exchange et Microsoft 365",veeam:"Veeam",cm:"Configuration Manager",vmw:"VMware",sec:"Labs de sécurité : TryHackMe et Hack The Box",itil:"Gestion des services ITIL",gen:"Général"},
+cost:{"Free":"Gratuit","Subscription":"Abonnement","Paid":"Payant","Paid or audit":"Payant ou auditeur libre","Free basic":"Base gratuite","Free tier":"Offre gratuite","Exam fee":"Frais d'examen"},
+sn:{p0:"Préparation",p1:"Réseau",p2:"AD et GPO",p4:"Fichiers, RDS, WSUS",p9:"Projet final"},
+when:{p0:"21–24 décembre, après votre examen CCNA",p9:"Semaine 20 et après, à partir de mai 2027",p10:"Parcours parallèle, environ 5 semaines, après CCNA"},
+tag:{p0:"21–24 déc.",p9:"Sem. 20+",p10:"Parallèle"},
+vmR:["Routeur, NAT et VPN, 10.10.10.1","AD DS, DNS, DHCP, .10","Second DC, FSMO, basculement DHCP, .11","Fichiers, FSRM, IIS, WSUS, WDS, témoin DAG, .20","Autorité de certification d'entreprise, .21","Exchange SE et DAG, .30 et .31","Veeam Backup and Replication, .50","Configuration Manager et SQL Server, .40","Hôtes ESXi imbriqués, .61 et .62","vCenter Server (Tiny), .60","Stockage iSCSI et NFS, .70","Clients Windows 11 en DHCP"],
+vmS:["1 Go","4 Go","3 Go","4 Go","2 Go","12–16 Go chacun","8 Go","12–16 Go","12 Go chacun","14 Go","8 Go","4 Go chacun"],
+vmN:["Toujours","Toujours","Semaines 1–8","Semaines 1–12","Dès la semaine 5","Semaines 9–12","Semaines 13–14","Semaines 15–16","Préparation, semaines 13–20","Semaines 17–20","Semaines 17–20","Toujours"],
+steps:[["Apprendre","Regardez et lisez avant le cours, pour que le cours réponde à vos questions au lieu d'introduire du vocabulaire."],["Construire","Refaites le lab du cours seul, depuis une VM vide, sans la vidéo."],["Casser","Provoquez une panne exprès : arrêtez un service, supprimez un enregistrement, débranchez une carte réseau."],["Réparer","Trouvez la cause avec les journaux et les commandes, jamais en réinstallant."],["Documenter","Rédigez la note de lab et poussez-la sur GitHub la même semaine."],["Enseigner","Expliquez le sujet au professeur et réussissez le quiz avec au moins 5 sur 6."]],
+week:[["Lun","Université 17:50–22:00. Avant : cartes mémoire ou sous-réseaux","15 min"],["Mar","Université. Avant : lisez l'analyse de la leçon suivante","20 min"],["Mer","Le cours 19:00–21:00 chevauche l'université. Regardez l'enregistrement ou rattrapez jeudi","Demandez à Ingress"],["Jeu","Refaites le lab du cours seul, sans la vidéo","1 h 30"],["Ven","Casser et réparer, rédiger la note de lab, puis ITIL","1 h 30 + 45 min"],["Sam","Cours 10:00–12:00, puis ITIL","2 h + 45 min"],["Dim","Salle TryHackMe ou HTB, notes poussées sur GitHub","1 h 30"]],
+tline:[["14–16 déc. 2026","Examen RHCSA","Votre priorité cette semaine. Ne commencez pas de nouveau travail sur le cours."],["20 déc. 2026","Tentative CCNA","Utilisez les leçons réseau d'ici uniquement pour réviser. Si ça ne passe pas, le rapport de score guidera votre prochaine tentative."],["21–24 déc.","Préparation","Montez l'hôte du lab, DC01 et CL01, et démarrez votre carnet sur GitHub."],["25 déc. – 13 mai 2027","Cours d'infrastructure, 20 semaines","Deux cours par semaine, plus environ 4 à 5 heures de lab personnel."],["À partir de janvier 2027","ITIL Foundation (Version 5)","2 à 3 séances de 45 minutes par semaine. Réservez l'examen après deux examens blancs à 32/40 ou plus."],["Après le cours","Choisir la suite","Approfondir l'infrastructure (AZ-802, VMware, Veeam) ou revenir à Holberton pour la cybersécurité et la sécurité de l'IA. Pour un emploi en infrastructure, terminer d'abord ce parcours est le meilleur choix par défaut."]]
+},
+de:{
+name:"Deutsch",
+title:"Enterprise IT Lernzentrale",
+lede:"Zwanzig Wochen vom ersten Subnetz bis zum VMware-Cluster, abgestimmt auf deine RHCSA- und CCNA-Prüfungen, mit ITIL nebenher. Jede Lektion hat ein Lab und eine Vertiefung: wie es funktioniert, die Befehle, wie es kaputtgeht, Interviewfragen und Begriffe auf Englisch und Russisch.",
+cnote:"Lektionen und Vertiefungen sind auf Englisch, der Sprache der Prüfungen und Admin-Konsolen. Bitte den Lehrer, dir jede Lektion auf Deutsch zu erklären.",
+syncLocal:"Dein Fortschritt wird in diesem Browser gespeichert.",
+syncAcct:"Dein Fortschritt wird mit deinem Claude-Konto synchronisiert und ist auf jedem Gerät verfügbar.",
+syncFail:"In diesem Browser gespeichert. Die Kontosynchronisierung ist fehlgeschlagen und wird bei deiner nächsten Änderung wiederholt.",
+syncOff:"In diesem Browser gespeichert. Die Kontosynchronisierung ist gerade offline.",
+nPlan:"Mein Plan",nRoad:"Lehrplan",nLab:"Lab-Aufbau",nLib:"Bibliothek",nNotes:"Neu in 2026",nMethod:"Lernmethode",ask:"Frag deinen Lehrer",langLabel:"Sprache",
+planH:"Dein Plan",
+planP:"Ein Hauptziel nach dem anderen: zuerst RHCSA, dann CCNA, dann dieser Kurs, mit ITIL nebenher in ruhigem Tempo. Insgesamt etwa 6–8 Lernstunden pro Woche, neben Uni und Arbeit.",
+b1H:"Vor der Zahlung an Ingress prüfen",
+b1a:"Der Mittwochskurs (19:00–21:00) überschneidet sich mit deinen Uni-Abenden (Montag–Mittwoch, 17:50–22:00). Frag nach Aufzeichnungen, einem Nachholtermin oder einer anderen Gruppe.",
+b1b:"Auf der Kursseite steht sowohl Hybrid als auch Präsenz. Kläre, was tatsächlich gilt.",
+b1c:"Wenn du nicht teilnimmst, funktioniert dieser Plan auch im Selbststudium mit 4–5 Stunden pro Woche.",
+b2H:"Budgetregel",
+b2a:"Gib nichts aus, solange das kostenlose Material reicht.",
+b2b:"Wenn ein bezahlter Kurs helfen würde, kauf zuerst einen unter 25 $ im Angebot, nachdem du die Vorschau gesehen und geprüft hast, dass er Server 2022 oder 2025 abdeckt.",
+b2c:"Behalte den Rest deiner 50–75 $, bis du weißt, welches Thema noch schwierig ist.",
+b2d:"Prüfungsgebühren kommen hinzu. Zum Zeitpunkt der Prüfung kostete AZ-802 etwa 165 US-$ und das ITIL-Foundation-Paket von PeopleCert etwa 690 US-$; regionale Preise weichen ab.",
+b3H:"Deine erste Aufgabe",
+b3p:"Sag deinem Lehrer nach CCNA und vor der ersten AD-Lektion:",
+b3a:"Welchen Computer du für das Lab nutzt, mit RAM und freiem SSD-Speicher",
+b3b:"Welchen Hypervisor er ausführen kann",
+b3c:"Ob er zwei VMs gleichzeitig ausführen kann",
+b3d:"Deine geplanten Hostnamen, IP-Adressen und dein Netzwerkdiagramm",
+b3btn:"Lab-Plan mit dem Lehrer prüfen",
+labH:"Ein Lab für alle 20 Wochen",
+labP:"Jede Lektion nutzt dieselbe Domäne, <code>lab.local</code> in <code>10.10.10.0/24</code>. Bau sie in der Vorbereitung auf, erstelle einen Snapshot und schalte nur ein, was die jeweilige Phase braucht.",
+thVM:"VM",thRoles:"Rollen und IP",thCPU:"vCPU",thRAM:"RAM",thNeed:"Benötigt",
+tip1:"<b>Fang klein an.</b> Im ersten Monat reichen OPNsense, DC01 und CL01 (etwa 9 GB RAM). Füge einen Server erst hinzu, wenn eine Phase ihn braucht. Erstelle vor riskanten Änderungen einen Snapshot, aber ein Snapshot ist kein Backup. Prüfe immer von der Client-Seite: Eine installierte Rolle beweist nicht, dass der Dienst funktioniert.",
+tip2:"<b>Macs mit Apple Silicon können dieses Lab nicht hosten.</b> Macs mit M-Chip virtualisieren nur ARM-Betriebssysteme, daher laufen Windows Server x64, Exchange und verschachteltes ESXi darauf nicht mit brauchbarer Geschwindigkeit. Nutze einen Windows- oder Linux-PC mit 32 GB oder mehr (ein gebrauchter Mini-PC oder eine Workstation ist günstiger als gedacht). Bis dahin nutze VMware Hands-on Labs und die kostenlosen Sandboxes von Microsoft Learn.",
+labHint:"Host: 32 GB RAM und eine 1-TB-SSD sind das Minimum, wenn du jeweils nur eine Phase betreibst; mit 64 GB laufen die Wochen mit Exchange-DAG und vSphere-Cluster bequem. Windows Server und Exchange werden als 180-Tage-Testversionen installiert, vCenter als 60-Tage-Evaluierung, also baue jeden Teil erst zu Beginn seiner Phase auf. VMware Workstation Pro ist kostenlos und führt verschachteltes ESXi aus; Hyper-V und Proxmox gehen auch.",
+libH:"Bibliothek",
+libP:"Alle Videokanäle, Kurse, Lab-Plattformen und Dokumentationen aus dem Lehrplan an einem Ort. Kostenloses zuerst; bezahlte Kurse sind markiert.",
+notesH:"Was sich bis 2026 geändert hat",
+notesP:"Kursmaterial veraltet schnell. Kenne diese Punkte vor einem Vorstellungsgespräch, damit du aktuell klingst statt fünf Jahre hinterher.",
+methH:"So lernst du es gründlich",
+methP:"Zuschauen ist kein Lernen. Jede Lektion durchläuft sechs Schritte, und erst der letzte beweist, dass du sie beherrschst.",
+weekH:"Deine Woche, abgestimmt auf Uni, Kurs und ITIL",
+tplH:"Vorlage für Lab-Notizen in deinem GitHub-Repo",
+tplP:"Eine Notiz pro Lab in <a href='https://github.com/Ramazan-ryu/Enterprise_IT_Infrastructure_Administration'>deinem Repository</a>. Nach 20 Wochen ist das ein Portfolio, das Arbeitgebern zeigt, was du kannst.",
+foot:"Erstellt aus dem Ingress-Kursplan und deinem Leitfaden zum Selbststudium. Links geprüft im Dezember 2026. Kursseiten, Preise und Prüfungscodes ändern sich oft, also prüfe vor dem Bezahlen die Seite des Anbieters.",
+tH:"Dein Lehrer",close:"Schließen",lesson:"Lektion",ansLang:"Antwortsprache",level:"Niveau",
+lev0:"Anfänger",lev1:"Mittelstufe",lev2:"Fortgeschritten",
+m_explain:"Erklär es mir",m_quiz:"Frag mich ab",m_lab:"Lab-Aufgabe",m_troubleshoot:"Fehlersuche",m_interview:"Job-Interview",m_labcheck:"Lab-Plan prüfen",gloss:"Glossar",
+tEmpty:"Wähle eine Lektion, dann einen Modus, oder stell unten eine Frage. Der Lehrer erklärt anhand deines eigenen Labs (DC01, SRV01, EX01…), prüft deine Antworten und stellt Rückfragen.",
+tNew:"Neue Lektion ausgewählt. Wähle einen Modus oder stell eine Frage.",
+tq:"Frag etwas zu dieser Lektion oder antworte dem Interviewer…",send:"Senden",
+thinking:"Denke nach…",writingQuiz:"Quiz wird erstellt…",
+needClaude:"Der Lehrer funktioniert, wenn diese Seite auf claude.ai geöffnet ist und du angemeldet bist.",
+errDecl:"Der Zugriff für den Lehrer wurde abgelehnt. Erlaube ihn, wenn du gefragt wirst.",
+errBusy:"Der Lehrer ist gerade beschäftigt. Warte eine Minute und versuch es dann erneut.",
+errGen:"Etwas ist schiefgelaufen. Versuch es gleich noch einmal.",
+score:"Ergebnis: {0} von {1}",strong:". Starke Leistung.",review:". Lies die Erklärungen und versuch dann ein neues Quiz.",
+markLesson:"Lektion als erledigt markieren",marked:"Als erledigt markiert",
+copy:"Kopieren",copied:"Kopiert",selCopy:"Markieren und kopieren",
+dHow:"So funktioniert es",dCmd:"Wichtige Befehle",dProve:"Beweise, dass es funktioniert",dBreak:"Wenn es kaputtgeht",dInt:"Interviewfragen",dPrac:"Mit dem Lehrer üben",dGl:"Englisch → Russisch",
+dSum:"Vertiefung: Funktionsweise, Befehle, Fehlersuche, Begriffe",
+sDone:"Lektionen erledigt",sNone:"Noch keine",sAvg:"Quiz-Durchschnitt",sDays:"{0} Tage",sFin:"Fertig",sWeek:"Woche {0}",sUntil:"bis Kursbeginn",sComplete:"20 Wochen abgeschlossen",sOf20:"von 20",
+of:"{0} von {1}",wk:"Wo. {0}–{1}",now:"Jetzt",
+weeks:"Wochen {0}–{1}, {2} bis {3}",nowUntil:"Jetzt bis {0}",
+cal1:"<b>Zuerst RHCSA.</b> Deine Prüfung ist vom 14. bis 16. Dezember, also fang mit diesem Kurs noch nicht an. Der Kurs beginnt am 25. Dezember, in {0} Tagen.",
+cal2:"<b>Als Nächstes CCNA.</b> Dein Versuch ist am 20. Dezember. Die Netzwerklektionen hier überschneiden sich damit, also nutze sie zur Wiederholung, nicht als neuen Stoff.",
+cal3:"<b>Der Kurs beginnt am Freitag, 25. Dezember</b>, in {0} Tagen. Nutze sie für die Vorbereitung: Lab, Subnetting und PowerShell.",
+cal4:"<b>Alle 20 Wochen sind vorbei.</b> Bleib im Lab und buche deine erste Zertifizierungsprüfung.",
+calWk:"<b>Woche {0}: {1}.</b> ",
+behind:"{0} frühere Lektionen noch offen. Hol sie vor dem nächsten Kurstermin nach.",
+onTrack:"Du liegst im Zeitplan.",
+finK:"Fertig",finH:"Alle Lektionen sind erledigt.",finP:"Geh deine Quiz-Ergebnisse durch, wiederhole alle unter 5 von 6 und buche dann eine Prüfung.",
+upNext:"Als Nächstes",labL:"Lab:",markDone:"Als erledigt markieren",parL:"Parallel, ITIL:",
+done:"Erledigt",quizTag:"Quiz {0}/{1}",doneAria:"Erledigt: {0}",explain:"Erklären",phDone:"{0} von {1} erledigt",
+all:"Alle",ruOnly:"Nur Russisch",search:"Bibliothek durchsuchen",none:"Keine Treffer. Versuch ein anderes Wort.",
+kind:{yt:"Video",course:"Kurs",lab:"Lab",doc:"Doku",cert:"Zertifikat"},
+area:{net:"Netzwerk",win:"Windows Server und Active Directory",ex:"Exchange und Microsoft 365",veeam:"Veeam",cm:"Configuration Manager",vmw:"VMware",sec:"Security-Labs: TryHackMe und Hack The Box",itil:"ITIL-Servicemanagement",gen:"Allgemein"},
+cost:{"Free":"Kostenlos","Subscription":"Abo","Paid":"Kostenpflichtig","Paid or audit":"Kostenpflichtig oder als Gasthörer","Free basic":"Basis kostenlos","Free tier":"Kostenlose Stufe","Exam fee":"Prüfungsgebühr"},
+sn:{p0:"Vorbereitung",p1:"Netzwerk",p2:"AD und GPO",p4:"Dateien, RDS, WSUS",p9:"Abschlussprojekt"},
+when:{p0:"21.–24. Dezember, nach deiner CCNA-Prüfung",p9:"Ab Woche 20, ab Mai 2027",p10:"Paralleler Track, etwa 5 Wochen, nach CCNA"},
+tag:{p0:"21.–24. Dez.",p9:"Wo. 20+",p10:"Parallel"},
+vmR:["Router, NAT und VPN, 10.10.10.1","AD DS, DNS, DHCP, .10","Zweiter DC, FSMO, DHCP-Failover, .11","Dateien, FSRM, IIS, WSUS, WDS, DAG-Zeuge, .20","Unternehmens-CA, .21","Exchange SE und DAG, .30 und .31","Veeam Backup and Replication, .50","Configuration Manager und SQL Server, .40","Verschachtelte ESXi-Hosts, .61 und .62","vCenter Server (Tiny), .60","iSCSI- und NFS-Speicher, .70","Windows-11-Clients per DHCP"],
+vmS:["1 GB","4 GB","3 GB","4 GB","2 GB","je 12–16 GB","8 GB","12–16 GB","je 12 GB","14 GB","8 GB","je 4 GB"],
+vmN:["Immer","Immer","Wochen 1–8","Wochen 1–12","Ab Woche 5","Wochen 9–12","Wochen 13–14","Wochen 15–16","Vorbereitung, Wochen 13–20","Wochen 17–20","Wochen 17–20","Immer"],
+steps:[["Lernen","Schau und lies vor dem Kurs, damit der Kurs Fragen beantwortet, statt Begriffe einzuführen."],["Bauen","Bau das Kurs-Lab allein nach, von einer leeren VM aus, ohne Video."],["Kaputtmachen","Verursache absichtlich einen Fehler: Dienst stoppen, Eintrag löschen, Netzwerkkarte trennen."],["Reparieren","Finde die Ursache mit Logs und Befehlen, nie durch Neuinstallation."],["Dokumentieren","Schreib die Lab-Notiz und pushe sie in derselben Woche auf GitHub."],["Erklären","Erklär es deinem Lehrer und bestehe das Quiz mit mindestens 5 von 6."]],
+week:[["Mo","Uni 17:50–22:00. Davor: Karteikarten oder Subnetting","15 Min."],["Di","Uni. Davor: die Vertiefung der nächsten Lektion lesen","20 Min."],["Mi","Kurs 19:00–21:00 kollidiert mit der Uni. Aufzeichnung ansehen oder am Donnerstag nachholen","Bei Ingress fragen"],["Do","Das Kurs-Lab allein nachbauen, ohne Video","1,5 Std."],["Fr","Kaputtmachen und reparieren, Lab-Notiz schreiben, dann ITIL","1,5 Std. + 45 Min."],["Sa","Kurs 10:00–12:00, dann ITIL","2 Std. + 45 Min."],["So","TryHackMe- oder HTB-Raum, Notizen auf GitHub pushen","1,5 Std."]],
+tline:[["14.–16. Dez. 2026","RHCSA-Prüfung","Dein Hauptfokus diese Woche. Fang keine neue Kursarbeit an."],["20. Dez. 2026","CCNA-Versuch","Nutze die Netzwerklektionen hier nur zur Wiederholung. Falls es nicht klappt, hilft dir der Ergebnisbericht, den nächsten Versuch zu planen."],["21.–24. Dez.","Vorbereitung","Lab-Host, DC01 und CL01 aufbauen und dein GitHub-Notizbuch starten."],["25. Dez. – 13. Mai 2027","Infrastrukturkurs, 20 Wochen","Zwei Kurstermine pro Woche plus etwa 4–5 Stunden eigene Lab-Zeit."],["Ab Januar 2027","ITIL Foundation (Version 5)","2–3 Einheiten à 45 Minuten pro Woche. Buche die Prüfung nach zwei Probeprüfungen mit 32/40 oder besser."],["Nach dem Kurs","Nächsten Weg wählen","Tiefer in die Infrastruktur (AZ-802, VMware, Veeam) oder zurück zu Holberton für Cybersicherheit und KI-Sicherheit. Für Infrastruktur-Jobs ist es meist besser, zuerst diesen Weg abzuschließen."]]
+},
+it:{
+name:"Italiano",
+title:"Centro studi Enterprise IT",
+lede:"Venti settimane dalla prima subnet a un cluster VMware, pianificate attorno ai tuoi esami RHCSA e CCNA, con ITIL in parallelo. Ogni lezione ha un lab e un approfondimento: come funziona, i comandi, come si rompe, domande da colloquio e termini inglese–russo.",
+cnote:"Lezioni e approfondimenti sono in inglese, la lingua degli esami e delle console di amministrazione. Chiedi all'insegnante di spiegarti qualsiasi lezione in italiano.",
+syncLocal:"I tuoi progressi sono salvati in questo browser.",
+syncAcct:"I tuoi progressi si sincronizzano con il tuo account Claude e ti seguono su ogni dispositivo.",
+syncFail:"Salvato in questo browser. La sincronizzazione dell'account non è riuscita e verrà ritentata alla prossima modifica.",
+syncOff:"Salvato in questo browser. La sincronizzazione dell'account al momento è offline.",
+nPlan:"Il mio piano",nRoad:"Programma",nLab:"Il lab",nLib:"Biblioteca",nNotes:"Novità 2026",nMethod:"Metodo",ask:"Chiedi all'insegnante",langLabel:"Lingua",
+planH:"Il tuo piano",
+planP:"Un obiettivo principale alla volta: prima RHCSA, poi CCNA, poi questo corso, con ITIL in parallelo a ritmo tranquillo. In tutto circa 6–8 ore di studio a settimana, oltre a università e lavoro.",
+b1H:"Da verificare prima di pagare Ingress",
+b1a:"La lezione del mercoledì (19:00–21:00) si sovrappone alle tue serate all'università (lunedì–mercoledì, 17:50–22:00). Chiedi se ci sono registrazioni, un recupero o un'altra classe.",
+b1b:"La pagina del corso indica sia ibrido sia in presenza. Verifica quale sia davvero.",
+b1c:"Se non ti iscrivi, questo programma funziona anche come autoapprendimento con 4–5 ore a settimana.",
+b2H:"Regola del budget",
+b2a:"Non spendere nulla finché il materiale gratuito funziona.",
+b2b:"Se un corso a pagamento può aiutare, comprane prima uno sotto i 25 $, in offerta, dopo averne visto l'anteprima e verificato che copra Server 2022 o 2025.",
+b2c:"Tieni il resto dei tuoi 50–75 $ finché non sai quale argomento è ancora difficile.",
+b2d:"Le tasse d'esame sono a parte. Al momento della verifica, AZ-802 costava circa 165 dollari USA e il pacchetto ITIL Foundation di PeopleCert circa 690; i prezzi variano da regione a regione.",
+b3H:"Il tuo primo compito",
+b3p:"Dopo CCNA, prima della prima lezione su AD, comunica all'insegnante:",
+b3a:"Quale computer userai per il lab, con RAM e spazio libero sull'SSD",
+b3b:"Quale hypervisor può eseguire",
+b3c:"Se può eseguire due VM contemporaneamente",
+b3d:"Gli hostname, gli indirizzi IP e lo schema di rete che hai pianificato",
+b3btn:"Verifica il mio piano di lab con l'insegnante",
+labH:"Un solo lab per 20 settimane",
+labP:"Ogni lezione usa lo stesso dominio, <code>lab.local</code> su <code>10.10.10.0/24</code>. Costruiscilo durante la preparazione, fai uno snapshot e accendi solo ciò che serve a ogni fase.",
+thVM:"VM",thRoles:"Ruoli e IP",thCPU:"vCPU",thRAM:"RAM",thNeed:"Quando serve",
+tip1:"<b>Parti in piccolo.</b> Per il primo mese bastano OPNsense, DC01 e CL01 (circa 9 GB di RAM). Aggiungi un server solo quando una fase lo richiede. Fai uno snapshot prima delle modifiche rischiose, ma ricorda che uno snapshot non è un backup. Verifica sempre dal lato client: un ruolo installato non dimostra che il servizio funzioni.",
+tip2:"<b>I Mac con Apple Silicon non possono ospitare questo lab.</b> I Mac con chip M virtualizzano solo sistemi ARM, quindi Windows Server x64, Exchange ed ESXi annidato non girano a una velocità utilizzabile. Usa un PC Windows o Linux con 32 GB o più (un mini PC o una workstation usati costano meno di quanto pensi). Nel frattempo usa VMware Hands-on Labs e le sandbox gratuite di Microsoft Learn.",
+labHint:"Host: 32 GB di RAM e un SSD da 1 TB sono il minimo se esegui una fase alla volta; con 64 GB le settimane di Exchange DAG e cluster vSphere sono comode. Windows Server ed Exchange si installano come prove di 180 giorni e vCenter come valutazione di 60 giorni, quindi costruisci ogni parte all'inizio della sua fase. VMware Workstation Pro è gratuito ed esegue ESXi annidato; vanno bene anche Hyper-V e Proxmox.",
+libH:"Biblioteca",
+libP:"Tutti i canali video, i corsi, le piattaforme di lab e la documentazione del programma, in un unico posto. Prima il gratuito; i corsi a pagamento sono segnalati.",
+notesH:"Cosa è cambiato nel 2026",
+notesP:"Il materiale dei corsi invecchia in fretta. Conosci questi punti prima di un colloquio, per sembrare aggiornato e non indietro di cinque anni.",
+methH:"Come imparare in profondità",
+methP:"Guardare non è imparare. Ogni lezione attraversa sei passaggi, e solo l'ultimo dimostra che la padroneggi.",
+weekH:"La tua settimana, tra università, lezioni e ITIL",
+tplH:"Modello di nota di lab per il tuo repository GitHub",
+tplP:"Una nota per lab nel <a href='https://github.com/Ramazan-ryu/Enterprise_IT_Infrastructure_Administration'>tuo repository</a>. Dopo 20 settimane è un portfolio che mostra ai datori di lavoro cosa sai fare.",
+foot:"Basato sul programma del corso Ingress e sulla tua guida di autoapprendimento. Link verificati a dicembre 2026. Pagine dei corsi, prezzi e codici d'esame cambiano spesso, quindi controlla la pagina del fornitore prima di pagare qualsiasi cosa.",
+tH:"Il tuo insegnante",close:"Chiudi",lesson:"Lezione",ansLang:"Lingua della risposta",level:"Livello",
+lev0:"Principiante",lev1:"Intermedio",lev2:"Avanzato",
+m_explain:"Spiegamelo",m_quiz:"Interrogami",m_lab:"Sfida di lab",m_troubleshoot:"Trova il guasto",m_interview:"Colloquio di lavoro",m_labcheck:"Verifica il piano di lab",gloss:"Glossario",
+tEmpty:"Scegli una lezione, poi una modalità, oppure fai una domanda qui sotto. L'insegnante spiega con il tuo lab (DC01, SRV01, EX01…), controlla le tue risposte e fa domande di approfondimento.",
+tNew:"Nuova lezione selezionata. Scegli una modalità o fai una domanda.",
+tq:"Fai una domanda su questa lezione o rispondi all'intervistatore…",send:"Invia",
+thinking:"Sto pensando…",writingQuiz:"Sto preparando il quiz…",
+needClaude:"L'insegnante funziona quando questa pagina è aperta su claude.ai e hai effettuato l'accesso.",
+errDecl:"L'accesso dell'insegnante è stato negato. Consentilo quando ti viene chiesto.",
+errBusy:"L'insegnante è occupato. Aspetta un minuto e riprova.",
+errGen:"Qualcosa è andato storto. Riprova tra un momento.",
+score:"Punteggio: {0} su {1}",strong:". Ottimo lavoro.",review:". Rileggi le spiegazioni, poi prova un nuovo quiz.",
+markLesson:"Segna questa lezione come completata",marked:"Segnata come completata",
+copy:"Copia",copied:"Copiato",selCopy:"Seleziona e copia",
+dHow:"Come funziona",dCmd:"Comandi chiave",dProve:"Dimostra che funziona",dBreak:"Quando si rompe",dInt:"Domande da colloquio",dPrac:"Esercitati con l'insegnante",dGl:"Inglese → russo",
+dSum:"Approfondimento: funzionamento, comandi, risoluzione dei problemi, termini",
+sDone:"lezioni completate",sNone:"Ancora nessuno",sAvg:"media dei quiz",sDays:"{0} giorni",sFin:"Fatto",sWeek:"Settimana {0}",sUntil:"all'inizio delle lezioni",sComplete:"20 settimane completate",sOf20:"di 20",
+of:"{0} di {1}",wk:"Sett. {0}–{1}",now:"Ora",
+weeks:"Settimane {0}–{1}, dal {2} al {3}",nowUntil:"Fino al {0}",
+cal1:"<b>Prima RHCSA.</b> Il tuo esame è dal 14 al 16 dicembre, quindi non iniziare ancora questo corso. Le lezioni iniziano il 25 dicembre, tra {0} giorni.",
+cal2:"<b>Poi CCNA.</b> Il tuo tentativo è il 20 dicembre. Le lezioni di rete qui si sovrappongono all'esame, quindi usale per ripassare, non come materiale nuovo.",
+cal3:"<b>Le lezioni iniziano venerdì 25 dicembre</b>, tra {0} giorni. Usali per la preparazione: lab, subnetting e PowerShell.",
+cal4:"<b>Tutte le 20 settimane sono finite.</b> Continua a fare lab e prenota il tuo primo esame di certificazione.",
+calWk:"<b>Settimana {0}: {1}.</b> ",
+behind:"{0} lezioni precedenti ancora aperte. Recuperale prima della prossima lezione.",
+onTrack:"Sei in linea con il calendario.",
+finK:"Finito",finH:"Tutte le lezioni sono completate.",finP:"Rivedi i punteggi dei quiz, rifai quelli sotto 5 su 6, poi prenota un esame.",
+upNext:"Prossima lezione",labL:"Lab:",markDone:"Segna come fatta",parL:"In parallelo, ITIL:",
+done:"Fatta",quizTag:"Quiz {0}/{1}",doneAria:"Fatta: {0}",explain:"Spiega",phDone:"{0} di {1} completate",
+all:"Tutti",ruOnly:"Solo in russo",search:"Cerca nella biblioteca",none:"Nessun risultato. Prova un'altra parola.",
+kind:{yt:"Video",course:"Corso",lab:"Lab",doc:"Documentazione",cert:"Certificazione"},
+area:{net:"Reti",win:"Windows Server e Active Directory",ex:"Exchange e Microsoft 365",veeam:"Veeam",cm:"Configuration Manager",vmw:"VMware",sec:"Lab di sicurezza: TryHackMe e Hack The Box",itil:"Gestione dei servizi ITIL",gen:"Generale"},
+cost:{"Free":"Gratuito","Subscription":"Abbonamento","Paid":"A pagamento","Paid or audit":"A pagamento o come uditore","Free basic":"Base gratuita","Free tier":"Piano gratuito","Exam fee":"Tassa d'esame"},
+sn:{p0:"Preparazione",p1:"Reti",p2:"AD e GPO",p4:"File, RDS, WSUS",p9:"Progetto finale"},
+when:{p0:"21–24 dicembre, dopo l'esame CCNA",p9:"Dalla settimana 20, da maggio 2027",p10:"Percorso parallelo, circa 5 settimane, dopo CCNA"},
+tag:{p0:"21–24 dic",p9:"Sett. 20+",p10:"Parallelo"},
+vmR:["Router, NAT e VPN, 10.10.10.1","AD DS, DNS, DHCP, .10","Secondo DC, FSMO, failover DHCP, .11","File, FSRM, IIS, WSUS, WDS, testimone DAG, .20","CA aziendale, .21","Exchange SE e DAG, .30 e .31","Veeam Backup and Replication, .50","Configuration Manager e SQL Server, .40","Host ESXi annidati, .61 e .62","vCenter Server (Tiny), .60","Storage iSCSI e NFS, .70","Client Windows 11 in DHCP"],
+vmS:["1 GB","4 GB","3 GB","4 GB","2 GB","12–16 GB ciascuno","8 GB","12–16 GB","12 GB ciascuno","14 GB","8 GB","4 GB ciascuno"],
+vmN:["Sempre","Sempre","Settimane 1–8","Settimane 1–12","Dalla settimana 5","Settimane 9–12","Settimane 13–14","Settimane 15–16","Preparazione, settimane 13–20","Settimane 17–20","Settimane 17–20","Sempre"],
+steps:[["Studiare","Guarda e leggi prima della lezione, così in classe chiarisci dubbi invece di sentire parole nuove."],["Costruire","Rifai il lab della lezione da solo, partendo da una VM vuota, senza video."],["Rompere","Provoca un guasto di proposito: ferma un servizio, elimina un record, scollega una scheda di rete."],["Riparare","Trova la causa con log e comandi, mai reinstallando."],["Documentare","Scrivi la nota di lab e caricala su GitHub nella stessa settimana."],["Insegnare","Spiegalo all'insegnante e supera il quiz con almeno 5 su 6."]],
+week:[["Lun","Università 17:50–22:00. Prima: flashcard o subnetting","15 min"],["Mar","Università. Prima: leggi l'approfondimento della prossima lezione","20 min"],["Mer","La lezione 19:00–21:00 coincide con l'università. Guarda la registrazione o recupera giovedì","Chiedi a Ingress"],["Gio","Rifai il lab della lezione da solo, senza video","1,5 h"],["Ven","Rompi e ripara, scrivi la nota di lab, poi ITIL","1,5 h + 45 min"],["Sab","Lezione 10:00–12:00, poi ITIL","2 h + 45 min"],["Dom","Stanza TryHackMe o HTB, carica le note su GitHub","1,5 h"]],
+tline:[["14–16 dic 2026","Esame RHCSA","La tua priorità questa settimana. Non iniziare nuovo lavoro del corso."],["20 dic 2026","Tentativo CCNA","Usa le lezioni di rete qui solo per ripassare. Se non va, il report del punteggio ti aiuterà a pianificare il prossimo tentativo."],["21–24 dic","Preparazione","Costruisci l'host del lab, DC01 e CL01, e avvia il tuo quaderno su GitHub."],["25 dic – 13 mag 2027","Corso di infrastruttura, 20 settimane","Due lezioni a settimana più circa 4–5 ore di lab personale."],["Da gennaio 2027","ITIL Foundation (Version 5)","2–3 sessioni da 45 minuti a settimana. Prenota l'esame dopo due simulazioni con 32/40 o più."],["Dopo il corso","Scegli il prossimo percorso","Approfondire l'infrastruttura (AZ-802, VMware, Veeam) o tornare a Holberton per cybersicurezza e sicurezza dell'IA. Per lavorare nell'infrastruttura, completare prima questo percorso è la scelta migliore."]]
+}
+};
+TR.en.kind=KIND;TR.en.area=AREA;TR.en.steps=STEPS;TR.en.week=WEEK.map(d=>d.slice(0,3));TR.en.tline=TLINE.map(x=>x.slice(0,3));TR.en.vmR=VMS.map(v=>v[1]);TR.en.vmS=VMS.map(v=>v[3]);TR.en.vmN=VMS.map(v=>v[4]);TR.en.when={};TR.en.tag={};P.forEach(p=>{if(p.when)TR.en.when[p.id]=p.when;if(p.tag)TR.en.tag[p.id]=p.tag});
+const LOC={en:"en-GB",ru:"ru-RU",fr:"fr-FR",de:"de-DE",it:"it-IT"};
+const TLN={en:"English",ru:"Russian",fr:"French",de:"German",it:"Italian"};
+const GCODE={English:"RU",Russian:"RU",French:"FR",German:"DE",Italian:"IT",Azerbaijani:"AZ",Turkish:"TR"};
+let LG="en";try{const v=localStorage.getItem("eit-hub-lang")||(navigator.language||"").slice(0,2).toLowerCase();if(TR[v])LG=v}catch(e){}
+const tx=(k,...a)=>{let v=TR[LG]&&TR[LG][k]!=null?TR[LG][k]:TR.en[k];if(v==null)v=k;if(typeof v==="string"&&a.length)v=v.replace(/\{(\d)\}/g,(m,i)=>a[i]);return v};
+const txm=(k,id,dflt)=>{const m=tx(k);return m&&m[id]!=null?m[id]:dflt};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>");
-const dfmt=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+const dfmt=d=>d.toLocaleDateString(LOC[LG],{day:"numeric",month:"short"});
 const wkStart=w=>new Date(START.getFullYear(),START.getMonth(),START.getDate()+7*(w-1));
 const wkEnd=w=>new Date(START.getFullYear(),START.getMonth(),START.getDate()+7*w-1);
-const span=p=>p.when?p.when:p.w?("Weeks "+p.w[0]+"–"+p.w[1]+", "+dfmt(wkStart(p.w[0]))+" to "+dfmt(wkEnd(p.w[1]))):"Now until "+dfmt(new Date(START.getFullYear(),START.getMonth(),START.getDate()-1));
+const span=p=>p.when?txm("when",p.id,p.when):p.w?tx("weeks",p.w[0],p.w[1],dfmt(wkStart(p.w[0])),dfmt(wkEnd(p.w[1]))):tx("nowUntil",dfmt(new Date(START.getFullYear(),START.getMonth(),START.getDate()-1)));
 const KEY="eit-hub-v1";
 let S={done:{},scores:{}};
 try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&typeof v==="object"){S.done=v.done||{};S.scores=v.scores||{}}}catch(e){}
 let ref=null,loaded=false,writing=false,dirty=false,tmr=null;
 const pend={done:{},scores:{}};
-const setSync=t=>{$("#sync").textContent=t};
+let syncK="syncLocal";const setSync=k=>{syncK=k;$("#sync").textContent=tx(k)};
 const better=(a,b)=>!b||(a.r/a.t)>(b.r/b.t);
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!ref)return;clearTimeout(tmr);tmr=setTimeout(flush,600)}
-async function flush(){if(!ref)return;if(writing){dirty=true;return}writing=true;try{await ref.set({done:S.done,scores:S.scores,updated:Date.now()});setSync("Progress syncs to your Claude account, so it follows you to any device.")}catch(e){setSync("Saved in this browser. Account sync failed, and will retry on your next change.")}writing=false;if(dirty){dirty=false;flush()}}
+async function flush(){if(!ref)return;if(writing){dirty=true;return}writing=true;try{await ref.set({done:S.done,scores:S.scores,updated:Date.now()});setSync("syncAcct")}catch(e){setSync("syncFail")}writing=false;if(dirty){dirty=false;flush()}}
 function setDone(id,v){if(v)S.done[id]=true;else delete S.done[id];if(!loaded)pend.done[id]=v;persist();refresh()}
 function setScore(id,r,t){const n={r,t};if(better(n,S.scores[id])){S.scores[id]=n;if(!loaded)pend.scores[id]=n;persist();refresh()}}
 const nextL=()=>ALL.find(l=>!S.done[l.id]&&!l.ph.par);
@@ -597,33 +1034,37 @@ const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth()
 const OPEN=new Set();
 document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.matches&&d.matches("details[data-d]")){if(d.open)OPEN.add(d.dataset.d);else OPEN.delete(d.dataset.d)}},true);
 function uHTML(lines){let h="",list=null;const close=()=>{if(list){h+="</"+list+">";list=null}};lines.forEach(t=>{let m;if((m=t.match(/^- (.*)/))){if(list!=="ul"){close();h+="<ul>";list="ul"}h+="<li>"+fmt(m[1])+"</li>"}else if((m=t.match(/^\d+\. (.*)/))){if(list!=="ol"){close();h+="<ol>";list="ol"}h+="<li>"+fmt(m[1])+"</li>"}else{close();h+="<p>"+fmt(t)+"</p>"}});close();return h}
-function deep(l){const d=DEEP[l.id];if(!d)return"";const sec=(t,b,w)=>'<section'+(w?' class="wide"':"")+"><h5>"+esc(t)+"</h5>"+b+"</section>";let h=sec("How it works",uHTML(d.u),1);if(d.c)h+=sec(d.h||"Key commands",'<div class="pre"><button class="cp" type="button">Copy</button><pre><code>'+esc(d.c)+"</code></pre></div>",1);if(d.v.length)h+=sec("Prove it works","<ul>"+d.v.map(x=>"<li>"+fmt(x)+"</li>").join("")+"</ul>");if(d.f.length)h+=sec("When it breaks",'<dl class="fx">'+d.f.map(x=>"<dt>"+fmt(x[0])+"</dt><dd>"+fmt(x[1])+"</dd>").join("")+"</dl>");if(d.i.length)h+=sec("Interview questions","<ol>"+d.i.map(x=>"<li>"+fmt(x)+"</li>").join("")+'</ol><button class="btn sm" type="button" data-ask="interview" data-id="'+l.id+'">Practise with the teacher</button>');if(d.g.length)h+=sec("English → Russian",'<table class="gl"><tbody>'+d.g.map(x=>"<tr><td>"+esc(x[0])+"</td><td>"+esc(x[1])+"</td></tr>").join("")+"</tbody></table>");return'<details class="deep" data-d="'+l.id+'"'+(OPEN.has(l.id)?" open":"")+'><summary>Deep dive: how it works, commands, troubleshooting, terms</summary><div class="dg">'+h+"</div></details>"}
-function renderTL(){const t=today();let cur=false;$("#tline").innerHTML=TLINE.map(x=>{let c="";if(x[3]&&x[3]<t)c="past";else if(!cur){c="now";cur=true}return'<li class="'+c+'"><time>'+esc(x[0])+"</time><b>"+esc(x[1])+"</b><span>"+esc(x[2])+"</span></li>"}).join("")}
+function deep(l){const d=DEEP[l.id];if(!d)return"";const sec=(t,b,w)=>'<section'+(w?' class="wide"':"")+"><h5>"+esc(t)+"</h5>"+b+"</section>";let h=sec(tx("dHow"),uHTML(d.u),1);if(d.c)h+=sec(d.h||tx("dCmd"),'<div class="pre"><button class="cp" type="button">'+tx("copy")+'</button><pre><code>'+esc(d.c)+"</code></pre></div>",1);if(d.v.length)h+=sec(tx("dProve"),"<ul>"+d.v.map(x=>"<li>"+fmt(x)+"</li>").join("")+"</ul>");if(d.f.length)h+=sec(tx("dBreak"),'<dl class="fx">'+d.f.map(x=>"<dt>"+fmt(x[0])+"</dt><dd>"+fmt(x[1])+"</dd>").join("")+"</dl>");if(d.i.length)h+=sec(tx("dInt"),"<ol>"+d.i.map(x=>"<li>"+fmt(x)+"</li>").join("")+'</ol><button class="btn sm" type="button" data-ask="interview" data-id="'+l.id+'">'+esc(tx("dPrac"))+'</button>');if(d.g.length)h+=sec(tx("dGl"),'<table class="gl"><tbody>'+d.g.map(x=>"<tr><td>"+esc(x[0])+"</td><td>"+esc(x[1])+"</td></tr>").join("")+"</tbody></table>");return'<details class="deep" data-d="'+l.id+'"'+(OPEN.has(l.id)?" open":"")+'><summary>'+esc(tx("dSum"))+'</summary><div class="dg">'+h+"</div></details>"}
+function renderTL(){const t=today();let cur=false;const tl=tx("tline");$("#tline").innerHTML=TLINE.map((x,i)=>{const y=tl[i]||x;let c="";if(x[3]&&x[3]<t)c="past";else if(!cur){c="now";cur=true}return'<li class="'+c+'"><time>'+esc(y[0])+"</time><b>"+esc(y[1])+"</b><span>"+esc(y[2])+"</span></li>"}).join("")}
 function calPhase(){const now=new Date();const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());const days=Math.round((START-today)/864e5);if(days>0)return{pre:true,days,p:P[0]};const wk=Math.floor(-days/7)+1;if(wk>20)return{over:true};return{wk,p:P.find(p=>p.w&&wk>=p.w[0]&&wk<=p.w[1])}}
-function renderStats(){const n=Object.keys(S.done).filter(k=>BY[k]).length;const q=Object.values(S.scores);const avg=q.length?Math.round(100*q.reduce((a,s)=>a+s.r/s.t,0)/q.length):0;const c=calPhase();const when=c.pre?c.days+" days":c.over?"Done":"Week "+c.wk;$("#stats").innerHTML=[[n+" / "+ALL.length,"lessons done"],[q.length?avg+"%":"None yet","quiz average"],[when,c.pre?"until class starts":c.over?"20 weeks complete":"of 20"]].map(s=>'<div class="stat"><b>'+esc(s[0])+"</b><span>"+esc(s[1])+"</span></div>").join("")}
-function renderRack(){const nx=nextL();const n=Object.keys(S.done).filter(k=>BY[k]).length;const pct=Math.round(100*n/ALL.length);$("#rack").innerHTML='<div class="status"><span class="read mono">'+pct+'%</span><span class="sbar"><i style="width:'+pct+'%"></i></span><small>'+n+" of "+ALL.length+"</small></div>"+P.map(p=>{const d=p.L.filter(l=>S.done[l.id]).length;return'<button class="unit" type="button" data-go="'+p.id+'"><span class="u-n">'+esc(p.s)+'</span><span class="u-w">'+esc(p.tag||(p.w?"Wk "+p.w[0]+"–"+p.w[1]:"Now"))+'</span><span class="leds">'+p.L.map(l=>'<i class="led'+(S.done[l.id]?" on":nx&&nx.id===l.id?" nx":"")+'" title="'+esc(l.t)+'"></i>').join("")+'</span><span class="u-p">'+Math.round(100*d/p.L.length)+"%</span></button>"}).join("")}
-function renderNext(){const nx=nextL();const c=calPhase();const t=today();let cal;if(c.pre&&t<=new Date(2026,11,16))cal="<b>RHCSA comes first.</b> Your exam is 14–16 December, so don't start this course yet. Class starts 25 December, in "+c.days+" days.";else if(c.pre&&t<=new Date(2026,11,20))cal="<b>CCNA next.</b> Your attempt is on 20 December. The networking lessons here overlap, so use them as revision, not new work.";else if(c.pre)cal="<b>Class starts Friday 25 December</b>, in "+c.days+" days. Use them for pre-work: the lab, subnetting and PowerShell.";else if(c.over)cal="<b>All 20 weeks are over.</b> Keep labbing and book your first certification exam.";else{const i=P.indexOf(c.p);const exp=P.slice(0,i).reduce((a,p)=>a+p.L.length,0);const got=P.slice(0,i).reduce((a,p)=>a+p.L.filter(l=>S.done[l.id]).length,0);cal="<b>Week "+c.wk+": "+esc(c.p.n)+".</b> "+(exp-got>0?(exp-got)+" earlier lessons still open. Catch up before the next class.":"You are on track with the calendar.")}
+function renderStats(){const n=Object.keys(S.done).filter(k=>BY[k]).length;const q=Object.values(S.scores);const avg=q.length?Math.round(100*q.reduce((a,s)=>a+s.r/s.t,0)/q.length):0;const c=calPhase();const when=c.pre?tx("sDays",c.days):c.over?tx("sFin"):tx("sWeek",c.wk);$("#stats").innerHTML=[[n+" / "+ALL.length,tx("sDone")],[q.length?avg+"%":tx("sNone"),tx("sAvg")],[when,c.pre?tx("sUntil"):c.over?tx("sComplete"):tx("sOf20")]].map(s=>'<div class="stat"><b>'+esc(s[0])+"</b><span>"+esc(s[1])+"</span></div>").join("")}
+function renderRack(){const nx=nextL();const n=Object.keys(S.done).filter(k=>BY[k]).length;const pct=Math.round(100*n/ALL.length);$("#rack").innerHTML='<div class="status"><span class="read mono">'+pct+'%</span><span class="sbar"><i style="width:'+pct+'%"></i></span><small>'+tx("of",n,ALL.length)+"</small></div>"+P.map(p=>{const d=p.L.filter(l=>S.done[l.id]).length;return'<button class="unit" type="button" data-go="'+p.id+'"><span class="u-n">'+esc(txm("sn",p.id,p.s))+'</span><span class="u-w">'+esc(p.tag?txm("tag",p.id,p.tag):p.w?tx("wk",p.w[0],p.w[1]):tx("now"))+'</span><span class="leds">'+p.L.map(l=>'<i class="led'+(S.done[l.id]?" on":nx&&nx.id===l.id?" nx":"")+'" title="'+esc(l.t)+'"></i>').join("")+'</span><span class="u-p">'+Math.round(100*d/p.L.length)+"%</span></button>"}).join("")}
+function renderNext(){const nx=nextL();const c=calPhase();const t=today();let cal;if(c.pre&&t<=new Date(2026,11,16))cal=tx("cal1",c.days);else if(c.pre&&t<=new Date(2026,11,20))cal=tx("cal2");else if(c.pre)cal=tx("cal3",c.days);else if(c.over)cal=tx("cal4");else{const i=P.indexOf(c.p);const exp=P.slice(0,i).reduce((a,p)=>a+p.L.length,0);const got=P.slice(0,i).reduce((a,p)=>a+p.L.filter(l=>S.done[l.id]).length,0);cal=tx("calWk",c.wk,esc(c.p.n))+(exp-got>0?tx("behind",exp-got):tx("onTrack"))}
 const np=nextPar();
-if(!nx){$("#next").innerHTML='<p class="k">Finished</p><h3>Every lesson is done.</h3><p class="labt">Go back through your quiz scores and redo any below 5 of 6, then book an exam.</p><div class="cal">'+cal+"</div>";return}
-$("#next").innerHTML='<p class="k">Up next</p><h3>'+esc(nx.t)+'</h3><p class="meta">'+esc(nx.ph.n)+" · "+esc(span(nx.ph))+'</p><p class="labt"><b>Lab:</b> '+fmt(nx.lab)+'</p><div class="btns"><button class="btn pri" type="button" data-done="'+nx.id+'">Mark done</button><button class="btn" type="button" data-ask="explain" data-id="'+nx.id+'">Explain it</button><button class="btn acc" type="button" data-ask="quiz" data-id="'+nx.id+'">Quiz me</button></div>'+(np?'<p class="par"><b>Parallel, ITIL:</b> '+esc(np.t)+"</p>":"")+'<div class="cal">'+cal+"</div>"}
-function lesson(l){const sc=S.scores[l.id];return'<article class="les'+(S.done[l.id]?" done":"")+'" id="'+l.id+'"><label class="chk"><input type="checkbox" data-id="'+l.id+'"'+(S.done[l.id]?" checked":"")+' aria-label="Done: '+esc(l.t)+'"></label><div><h4>'+esc(l.t)+(S.done[l.id]?'<span class="tag">Done</span>':"")+(sc?'<span class="tag">Quiz '+sc.r+"/"+sc.t+"</span>":"")+'</h4><ul class="pts">'+l.p.map(x=>"<li>"+esc(x)+"</li>").join("")+'</ul><p class="lab"><b>Lab:</b> '+fmt(l.lab)+'</p><div class="res">'+l.r.map(k=>{const x=R[k];return'<a class="chip" href="'+esc(x[1])+'" target="_blank" rel="noopener"><em>'+KIND[x[2]]+"</em>"+(x[5]==="ru"?'<span class="ru">RU</span>':"")+esc(x[0])+"</a>"}).join("")+"</div>"+deep(l)+'</div><div class="act"><button class="btn" type="button" data-ask="explain" data-id="'+l.id+'">Explain</button><button class="btn" type="button" data-ask="quiz" data-id="'+l.id+'">Quiz me</button></div></article>'}
-function renderRoad(){$("#roadmap").innerHTML=P.map((p,i)=>{const d=p.L.filter(l=>S.done[l.id]).length;return'<section class="band" id="'+p.id+'"'+(i%2?' style="background:color-mix(in srgb,var(--ink) 4%,var(--bg))"':"")+'><div class="wrap"><header class="ph"><div><h2>'+esc(p.n)+'</h2><p class="pmeta">'+esc(span(p))+" · "+d+" of "+p.L.length+' done</p></div><p class="goal">'+esc(p.g)+"</p></header>"+(p.tip?'<p class="tip">'+esc(p.tip)+"</p>":"")+p.L.map(lesson).join("")+"</div></section>"}).join("")}
+if(!nx){$("#next").innerHTML='<p class="k">'+tx("finK")+"</p><h3>"+tx("finH")+'</h3><p class="labt">'+tx("finP")+'</p><div class="cal">'+cal+"</div>";return}
+$("#next").innerHTML='<p class="k">'+tx("upNext")+"</p><h3>"+esc(nx.t)+'</h3><p class="meta">'+esc(nx.ph.n)+" · "+esc(span(nx.ph))+'</p><p class="labt"><b>'+tx("labL")+"</b> "+fmt(nx.lab)+'</p><div class="btns"><button class="btn pri" type="button" data-done="'+nx.id+'">'+tx("markDone")+'</button><button class="btn" type="button" data-ask="explain" data-id="'+nx.id+'">'+tx("m_explain")+'</button><button class="btn acc" type="button" data-ask="quiz" data-id="'+nx.id+'">'+tx("m_quiz")+"</button></div>"+(np?'<p class="par"><b>'+tx("parL")+"</b> "+esc(np.t)+"</p>":"")+'<div class="cal">'+cal+"</div>"}
+function lesson(l){const sc=S.scores[l.id];return'<article class="les'+(S.done[l.id]?" done":"")+'" id="'+l.id+'"><label class="chk"><input type="checkbox" data-id="'+l.id+'"'+(S.done[l.id]?" checked":"")+' aria-label="'+esc(tx("doneAria",l.t))+'"></label><div><h4>'+esc(l.t)+(S.done[l.id]?'<span class="tag">'+tx("done")+"</span>":"")+(sc?'<span class="tag">'+tx("quizTag",sc.r,sc.t)+"</span>":"")+'</h4><ul class="pts">'+l.p.map(x=>"<li>"+esc(x)+"</li>").join("")+'</ul><p class="lab"><b>'+tx("labL")+"</b> "+fmt(l.lab)+'</p><div class="res">'+l.r.map(k=>{const x=R[k];return'<a class="chip" href="'+esc(x[1])+'" target="_blank" rel="noopener"><em>'+txm("kind",x[2],KIND[x[2]])+"</em>"+(x[5]==="ru"?'<span class="ru">RU</span>':"")+esc(x[0])+"</a>"}).join("")+"</div>"+deep(l)+'</div><div class="act"><button class="btn" type="button" data-ask="explain" data-id="'+l.id+'">'+tx("explain")+'</button><button class="btn" type="button" data-ask="quiz" data-id="'+l.id+'">'+tx("m_quiz")+"</button></div></article>"}
+function renderRoad(){$("#roadmap").innerHTML=P.map((p,i)=>{const d=p.L.filter(l=>S.done[l.id]).length;return'<section class="band" id="'+p.id+'"'+(i%2?' style="background:color-mix(in srgb,var(--ink) 4%,var(--bg))"':"")+'><div class="wrap"><header class="ph"><div><h2>'+esc(p.n)+'</h2><p class="pmeta">'+esc(span(p))+" · "+tx("phDone",d,p.L.length)+'</p></div><p class="goal">'+esc(p.g)+"</p></header>"+(p.tip?'<p class="tip">'+esc(p.tip)+"</p>":"")+p.L.map(lesson).join("")+"</div></section>"}).join("")}
 function refresh(){renderStats();renderTL();renderRack();renderNext();const y=scrollY;renderRoad();scrollTo(0,y)}
-$("#vms").innerHTML=VMS.map(v=>'<tr><td data-l="VM" class="nw"><b>'+esc(v[0])+'</b></td><td data-l="Roles">'+esc(v[1])+'</td><td data-l="vCPU">'+v[2]+'</td><td data-l="RAM" class="nw">'+esc(v[3])+'</td><td data-l="Needed">'+esc(v[4])+"</td></tr>").join("");
+function renderFixed(){const r=tx("vmR"),z=tx("vmS"),w=tx("vmN");$("#vms").innerHTML=VMS.map((v,i)=>'<tr><td data-l="'+esc(tx("thVM"))+'" class="nw"><b>'+esc(v[0])+'</b></td><td data-l="'+esc(tx("thRoles"))+'">'+esc(r[i]||v[1])+'</td><td data-l="vCPU">'+v[2]+'</td><td data-l="RAM" class="nw">'+esc(z[i]||v[3])+'</td><td data-l="'+esc(tx("thNeed"))+'">'+esc(w[i]||v[4])+"</td></tr>").join("");
 $("#nts").innerHTML=NOTES.map(n=>'<div class="note"><h3>'+esc(n[0])+"</h3><p>"+esc(n[1])+'</p><a href="'+esc(R[n[2]][1])+'" target="_blank" rel="noopener">'+esc(R[n[2]][0])+"</a></div>").join("");
-$("#steps").innerHTML=STEPS.map(s=>'<div class="step"><b>'+s[0]+"</b><span>"+s[1]+"</span></div>").join("");
-$("#week").innerHTML=WEEK.map(d=>'<div class="day'+(d[3]===1?" cls":d[3]===2?" warn":"")+'"><b>'+d[0]+"</b><span>"+d[1]+"<br>"+d[2]+"</span></div>").join("");
+const st=tx("steps");$("#steps").innerHTML=STEPS.map((s,i)=>{const y=st[i]||s;return'<div class="step"><b>'+esc(y[0])+"</b><span>"+esc(y[1])+"</span></div>"}).join("");
+const wk=tx("week");$("#week").innerHTML=WEEK.map((d,i)=>{const y=wk[i]||d;return'<div class="day'+(d[3]===1?" cls":d[3]===2?" warn":"")+'"><b>'+esc(y[0])+"</b><span>"+esc(y[1])+"<br>"+esc(y[2])+"</span></div>"}).join("")}
 let kf="all",qf="",ruf=false;
-function renderLib(){const keys=Object.keys(R).filter(k=>(kf==="all"||R[k][2]===kf)&&(!ruf||R[k][5]==="ru")&&(!qf||R[k][0].toLowerCase().includes(qf)));const h=Object.keys(AREA).map(a=>{const ks=keys.filter(k=>R[k][3]===a);if(!ks.length)return"";return'<h3 class="area">'+esc(AREA[a])+'</h3><div class="lg">'+ks.map(k=>{const x=R[k];return'<a class="card" href="'+esc(x[1])+'" target="_blank" rel="noopener"><span class="kd"><span>'+KIND[x[2]]+(x[5]==="ru"?' <span class="ru">RU</span>':"")+"</span><span>"+esc(x[4])+"</span></span><b>"+esc(x[0])+"</b></a>"}).join("")+"</div>"}).join("");$("#lib").innerHTML=h||'<p class="empty">Nothing matches. Try another word.</p>'}
-$("#lf").innerHTML=[["all","All"]].concat(Object.entries(KIND)).map(k=>'<button class="fb" type="button" data-k="'+k[0]+'" aria-pressed="'+(k[0]==="all")+'">'+k[1]+"</button>").join("")+'<button class="fb" type="button" data-ru="1" aria-pressed="false">Russian only</button><input id="lq" type="search" placeholder="Search the library" aria-label="Search the library">';
+function renderLib(){const keys=Object.keys(R).filter(k=>(kf==="all"||R[k][2]===kf)&&(!ruf||R[k][5]==="ru")&&(!qf||R[k][0].toLowerCase().includes(qf)));const h=Object.keys(AREA).map(a=>{const ks=keys.filter(k=>R[k][3]===a);if(!ks.length)return"";return'<h3 class="area">'+esc(txm("area",a,AREA[a]))+'</h3><div class="lg">'+ks.map(k=>{const x=R[k];return'<a class="card" href="'+esc(x[1])+'" target="_blank" rel="noopener"><span class="kd"><span>'+txm("kind",x[2],KIND[x[2]])+(x[5]==="ru"?' <span class="ru">RU</span>':"")+"</span><span>"+esc(txm("cost",x[4],x[4]))+"</span></span><b>"+esc(x[0])+"</b></a>"}).join("")+"</div>"}).join("");$("#lib").innerHTML=h||'<p class="empty">'+tx("none")+"</p>"}
+function renderLF(){$("#lf").innerHTML=[["all",tx("all")]].concat(Object.keys(KIND).map(k=>[k,txm("kind",k,KIND[k])])).map(k=>'<button class="fb" type="button" data-k="'+k[0]+'" aria-pressed="'+(k[0]===kf)+'">'+esc(k[1])+"</button>").join("")+'<button class="fb" type="button" data-ru="1" aria-pressed="'+ruf+'">'+esc(tx("ruOnly"))+'</button><input id="lq" type="search" placeholder="'+esc(tx("search"))+'" aria-label="'+esc(tx("search"))+'">';$("#lq").value=qf}
+renderLF();
 $("#lf").addEventListener("click",e=>{const b=e.target.closest(".fb");if(!b)return;if(b.dataset.ru){ruf=!ruf;b.setAttribute("aria-pressed",String(ruf))}else{kf=b.dataset.k;document.querySelectorAll(".fb[data-k]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))}renderLib()});
-$("#lq").addEventListener("input",e=>{qf=e.target.value.trim().toLowerCase();renderLib()});
+$("#lf").addEventListener("input",e=>{if(e.target.id!=="lq")return;qf=e.target.value.trim().toLowerCase();renderLib()});
 $("#tl").innerHTML=P.map(p=>'<optgroup label="'+esc(p.n)+'">'+p.L.map(l=>'<option value="'+l.id+'">'+esc(l.t)+"</option>").join("")+"</optgroup>").join("");
 try{const v=JSON.parse(localStorage.getItem("eit-hub-t")||"null");if(v){if(v.lang)$("#tlang").value=v.lang;if(v.lev)$("#tlev").value=v.lev}}catch(e){}
 const saveT=()=>{try{localStorage.setItem("eit-hub-t",JSON.stringify({lang:$("#tlang").value,lev:$("#tlev").value}))}catch(e){}};
-$("#tlang").addEventListener("change",saveT);$("#tlev").addEventListener("change",saveT);
-refresh();renderLib();
-const md=src=>esc(src).split("```").map((p,i)=>{if(i%2){const nl=p.indexOf("\n");const code=nl>=0&&/^[\w+-]*$/.test(p.slice(0,nl).trim())?p.slice(nl+1):p;return'<div class="pre"><button class="cp" type="button">Copy</button><pre><code>'+code.replace(/\n$/,"")+"</code></pre></div>"}return blocks(p)}).join("");
+$("#tlang").addEventListener("change",()=>{saveT();modeLabels()});$("#tlev").addEventListener("change",saveT);
+function modeLabels(){document.querySelectorAll("[data-m]").forEach(b=>{b.textContent=modeName(b.dataset.m)})}
+function applyStatic(){document.documentElement.lang=LG;$("#ulang").value=LG;document.querySelectorAll("[data-t]").forEach(e=>{e.innerHTML=tx(e.dataset.t)});document.querySelectorAll("[data-tp]").forEach(e=>{e.placeholder=tx(e.dataset.tp)});document.querySelectorAll("[data-ta]").forEach(e=>{e.setAttribute("aria-label",tx(e.dataset.ta))});const cn=tx("cnote");$("#cnote").textContent=cn;$("#cnote").hidden=!cn;document.querySelectorAll(".cp").forEach(b=>{b.textContent=tx("copy")});const em=out.querySelector(".empty");if(em&&!T.msgs.length)em.textContent=tx("tEmpty");$("#sync").textContent=tx(syncK);modeLabels()}
+function setLang(l,user){if(!TR[l])return;LG=l;try{localStorage.setItem("eit-hub-lang",l)}catch(e){}if(user){$("#tlang").value=TLN[l];saveT()}applyStatic();refresh();renderFixed();renderLF();renderLib()}
+$("#ulang").addEventListener("change",e=>setLang(e.target.value,true));
+const md=src=>esc(src).split("```").map((p,i)=>{if(i%2){const nl=p.indexOf("\n");const code=nl>=0&&/^[\w+-]*$/.test(p.slice(0,nl).trim())?p.slice(nl+1):p;return'<div class="pre"><button class="cp" type="button">'+esc(tx("copy"))+'</button><pre><code>'+code.replace(/\n$/,"")+"</code></pre></div>"}return blocks(p)}).join("");
 const inl=s=>s.replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>");
 function blocks(t){let h="",list=null;const close=()=>{if(list){h+="</"+list+">";list=null}};for(const raw of t.split("\n")){const l=raw.trim();let m;if(!l){close();continue}if((m=l.match(/^#{1,4}\s+(.*)/))){close();h+="<h5>"+inl(m[1])+"</h5>";continue}if((m=l.match(/^[-*]\s+(.*)/))){if(list!=="ul"){close();h+="<ul>";list="ul"}h+="<li>"+inl(m[1])+"</li>";continue}if((m=l.match(/^\d+[.)]\s+(.*)/))){if(list!=="ol"){close();h+="<ol>";list="ol"}h+="<li>"+inl(m[1])+"</li>";continue}close();h+="<p>"+inl(l)+"</p>"}close();return h}
 const T={msgs:[],busy:false,ctrl:null};
@@ -631,30 +1072,31 @@ const out=$("#tout");
 function addMsg(cls,html,text){const d=document.createElement("div");d.className="msg "+cls;if(text!=null)d.textContent=text;else d.innerHTML=html;out.append(d);out.scrollTop=out.scrollHeight;return d}
 function openT(id,mode){if(!id&&!T.msgs.length){const nx=nextL();if(nx)id=nx.id}if(id&&$("#tl").value!==id){$("#tl").value=id;resetT()}document.body.classList.add("t-open");if(mode)ask(mode);else setTimeout(()=>$("#tq").focus(),260)}
 function closeT(){document.body.classList.remove("t-open")}
-function resetT(){if(T.ctrl)T.ctrl.abort();T.msgs=[];out.innerHTML='<p class="empty">New lesson selected. Choose a mode or ask a question.</p>'}
+function resetT(){if(T.ctrl)T.ctrl.abort();T.msgs=[];out.innerHTML='<p class="empty">'+esc(tx("tNew"))+"</p>"}
 function ctx(){const l=BY[$("#tl").value];const lang=$("#tlang").value;const lev=$("#tlev").value;return"You are a senior enterprise infrastructure engineer and a patient but demanding teacher. Your student is in a 20-week Enterprise IT Infrastructure Administration course (networking, Windows Server and Active Directory, Exchange, Veeam, Configuration Manager, VMware vSphere) and wants deep, job-ready understanding, not just clicks. Teach like a mentor: why it exists, how it works underneath, exactly how to do it (PowerShell or CLI first, then the GUI path), how to verify it, common mistakes, and how real companies use it. Be accurate and current for 2026 (Windows Server 2025, Exchange Server SE, vSphere 8, Microsoft Entra ID naming); say clearly when something is deprecated. Answer in "+lang+", keeping technical terms and commands in English. Student level: "+lev+".\n\nLesson: \""+l.t+"\" (module: "+l.ph.n+"). Syllabus points: "+l.p.join("; ")+". Lab task from the course plan: "+l.lab.replace(/`/g,"")+"\nStudent's lab: Windows Server 2025 domain lab.local on 10.10.10.0/24 with OPNsense 10.10.10.1, DC01 .10, DC02 .11, SRV01 .20 (file, IIS, WSUS, WDS), CA01 .21, EX01 .30, EX02 .31, CM01 .40, VBR01 .50, VCSA .60, ESX01 .61, ESX02 .62, TrueNAS .70, Windows 11 clients CL01 and CL02 on DHCP. Use these names in examples.\nStudent background: IT support experience, Linux (preparing for RHCSA) and CCNA-level networking. Russian explanations help, but always give the English interface names, cmdlets and exam terms. Recommend free resources first; the student's budget for paid courses is small."+(DEEP[l.id]?"\nTeacher's reference notes for this lesson (stay consistent with them): "+DEEP[l.id].u.join(" ").replace(/`/g,""):"")}
-const PROMPTS={explain:"Explain this lesson. Use markdown with short headings: 1) The big picture in three sentences with a real-world analogy. 2) How it works underneath. 3) Step by step in my lab with exact commands in code blocks. 4) How to verify it works. 5) Three mistakes admins make. 6) End with one question for me to answer so you can check I understood. Under 700 words.",lab:"Design a hands-on lab challenge for this lesson in my lab. Give: the goal, the starting state, five numbered tasks of rising difficulty where the last is a break-and-fix troubleshooting task, one short hint per task, and a 'Proof of success' checklist naming the command that proves each task. Under 600 words.",interview:"Act as the interviewer for a System Administrator job. Ask me ONE realistic, scenario-based interview question about this lesson and stop. Do not answer it. When I reply, score my answer out of 10, show what a strong answer includes, then ask the next, harder question.",troubleshoot:"Give me a realistic broken-lab support ticket for this lesson, set in my lab: who reports it, what they see, and when it started. Do not reveal the cause. Then stop. I will ask for the output of commands one at a time; reply with only realistic output for that command in a code block. When I state the cause and fix, tell me whether I'm right, score my troubleshooting path out of 10, and show the fastest path a senior admin would take.",glossary:"Build a bilingual glossary for this lesson: the 12 most important English terms an admin must know. For each, give a markdown list item with the term in bold, a one-line English definition, a Russian explanation, and where it appears (a GUI menu, cmdlet or log). End with three quick self-test questions in English.",labcheck:"I'm planning my home lab for this course. Ask me these four questions one at a time, waiting for each answer: 1) which computer I will use and how much RAM and free SSD space it has (note: Apple Silicon Macs can't run Windows Server x64 VMs), 2) which hypervisor I can run, 3) whether I can run two VMs at the same time, 4) my planned hostnames and IP addresses. Then review my plan against the lab table (start small: OPNsense, DC01 and CL01 for the first month), point out problems, and give me my first three build steps."};
-const label={explain:"Explain it",lab:"Lab challenge",interview:"Interview me",troubleshoot:"Troubleshoot me",glossary:"Glossary EN→RU",labcheck:"Check my lab plan"};
+const PROMPTS={explain:"Explain this lesson. Use markdown with short headings: 1) The big picture in three sentences with a real-world analogy. 2) How it works underneath. 3) Step by step in my lab with exact commands in code blocks. 4) How to verify it works. 5) Three mistakes admins make. 6) End with one question for me to answer so you can check I understood. Under 700 words.",lab:"Design a hands-on lab challenge for this lesson in my lab. Give: the goal, the starting state, five numbered tasks of rising difficulty where the last is a break-and-fix troubleshooting task, one short hint per task, and a 'Proof of success' checklist naming the command that proves each task. Under 600 words.",interview:"Act as the interviewer for a System Administrator job. Ask me ONE realistic, scenario-based interview question about this lesson and stop. Do not answer it. When I reply, score my answer out of 10, show what a strong answer includes, then ask the next, harder question.",troubleshoot:"Give me a realistic broken-lab support ticket for this lesson, set in my lab: who reports it, what they see, and when it started. Do not reveal the cause. Then stop. I will ask for the output of commands one at a time; reply with only realistic output for that command in a code block. When I state the cause and fix, tell me whether I'm right, score my troubleshooting path out of 10, and show the fastest path a senior admin would take.",glossary:()=>{const g=$("#tlang").value;const t=g==="English"?"Russian":g;return"Build a bilingual glossary for this lesson: the 12 most important English terms an admin must know. For each, give a markdown list item with the term in bold, a one-line English definition, an explanation in "+t+", and where it appears (a GUI menu, cmdlet or log). End with three quick self-test questions in English."},labcheck:"I'm planning my home lab for this course. Ask me these four questions one at a time, waiting for each answer: 1) which computer I will use and how much RAM and free SSD space it has (note: Apple Silicon Macs can't run Windows Server x64 VMs), 2) which hypervisor I can run, 3) whether I can run two VMs at the same time, 4) my planned hostnames and IP addresses. Then review my plan against the lab table (start small: OPNsense, DC01 and CL01 for the first month), point out problems, and give me my first three build steps."};
+const modeName=m=>m==="glossary"?tx("gloss")+" EN→"+(GCODE[$("#tlang").value]||"RU"):tx("m_"+m);
 async function getSample(){const C=window.claude;if(!C||!C.use)return null;try{return await C.use("sample")}catch(e){return null}}
-function fail(e){const c=e&&e.code;addMsg("ai err",null,c==="not_granted"?"Teacher access was declined. Allow it when asked to use the teacher.":c==="rate_limited"?"The teacher is busy. Wait a minute, then try again.":"Something went wrong. Try again in a moment.")}
+function fail(e){const c=e&&e.code;addMsg("ai err",null,c==="not_granted"?tx("errDecl"):c==="rate_limited"?tx("errBusy"):tx("errGen"))}
 const busy=v=>{T.busy=v;document.querySelectorAll("[data-m],#tform .btn").forEach(b=>b.disabled=v)};
-async function run(){const sample=await getSample();if(!sample){addMsg("ai err",null,"The teacher works when this page is open on claude.ai while you are signed in.");return}busy(true);const box=addMsg("ai","<p class='empty'>Thinking…</p>");T.ctrl=new AbortController();try{const r=await sample(T.msgs,{cache:false,signal:T.ctrl.signal,onText:({text})=>{box.innerHTML=md(text);out.scrollTop=out.scrollHeight}});T.msgs.push({role:"assistant",content:r.text});box.innerHTML=md(r.text)}catch(e){box.remove();if(!(e&&e.name==="AbortError"))fail(e)}busy(false)}
-async function ask(mode){if(T.busy)return;if(out.querySelector(".empty"))out.innerHTML="";const l=BY[$("#tl").value];if(mode==="quiz")return quiz(l);T.msgs=[{role:"user",content:ctx()+"\n\n"+PROMPTS[mode]}];addMsg("me",null,label[mode]+": "+l.t);run()}
-async function quiz(l){const sample=await getSample();if(!sample){addMsg("ai err",null,"The teacher works when this page is open on claude.ai while you are signed in.");return}busy(true);addMsg("me",null,"Quiz me: "+l.t);const wait=addMsg("ai","<p class='empty'>Writing your quiz…</p>");try{const v=await sample.json(ctx()+"\n\nWrite a 6-question multiple-choice quiz that tests real understanding (scenarios, troubleshooting, commands), not trivia. Mix the difficulty. Write questions, options and explanations in "+$("#tlang").value+". Return only JSON shaped as {\"questions\":[{\"q\":\"question\",\"options\":[\"A\",\"B\",\"C\",\"D\"],\"answer\":0,\"why\":\"one or two sentences on why the answer is right\"}]} where answer is the 0-based index of the correct option.");wait.remove();const qs=(v&&Array.isArray(v.questions)?v.questions:[]).filter(q=>q&&typeof q.q==="string"&&Array.isArray(q.options)&&q.options.length>1&&Number.isInteger(q.answer)&&q.answer>=0&&q.answer<q.options.length).slice(0,8);if(!qs.length)throw new Error("empty");const box=document.createElement("div");box.className="msg ai";let done=0,right=0;const res=document.createElement("p");res.className="qs";qs.forEach((q,i)=>{const d=document.createElement("div");d.className="q";const p=document.createElement("p");p.textContent=(i+1)+". "+q.q;d.append(p);const why=document.createElement("p");why.className="why";why.hidden=true;why.textContent=q.why?String(q.why):"";const bs=q.options.map((o,j)=>{const b=document.createElement("button");b.type="button";b.className="opt";b.textContent=String(o);b.addEventListener("click",()=>{bs.forEach(x=>x.disabled=true);bs[q.answer].classList.add("ok");if(j===q.answer)right++;else b.classList.add("no");why.hidden=false;done++;if(done===qs.length){res.textContent="Score: "+right+" of "+qs.length+(right/qs.length>=.8?". Strong work.":". Review the explanations, then try a new quiz.");setScore(l.id,right,qs.length);if(right/qs.length>=.8&&!S.done[l.id]){const m=document.createElement("button");m.type="button";m.className="btn pri";m.textContent="Mark this lesson done";m.addEventListener("click",()=>{setDone(l.id,true);m.disabled=true;m.textContent="Marked done"});box.append(m)}out.scrollTop=out.scrollHeight}});return b});bs.forEach(b=>d.append(b));d.append(why);box.append(d)});box.append(res);out.append(box)}catch(e){wait.remove();fail(e)}busy(false)}
+async function run(){const sample=await getSample();if(!sample){addMsg("ai err",null,tx("needClaude"));return}busy(true);const box=addMsg("ai","<p class='empty'>"+esc(tx("thinking"))+"</p>");T.ctrl=new AbortController();try{const r=await sample(T.msgs,{cache:false,signal:T.ctrl.signal,onText:({text})=>{box.innerHTML=md(text);out.scrollTop=out.scrollHeight}});T.msgs.push({role:"assistant",content:r.text});box.innerHTML=md(r.text)}catch(e){box.remove();if(!(e&&e.name==="AbortError"))fail(e)}busy(false)}
+async function ask(mode){if(T.busy)return;if(out.querySelector(".empty"))out.innerHTML="";const l=BY[$("#tl").value];if(mode==="quiz")return quiz(l);const pr=typeof PROMPTS[mode]==="function"?PROMPTS[mode]():PROMPTS[mode];T.msgs=[{role:"user",content:ctx()+"\n\n"+pr}];addMsg("me",null,modeName(mode)+": "+l.t);run()}
+async function quiz(l){const sample=await getSample();if(!sample){addMsg("ai err",null,tx("needClaude"));return}busy(true);addMsg("me",null,tx("m_quiz")+": "+l.t);const wait=addMsg("ai","<p class='empty'>"+esc(tx("writingQuiz"))+"</p>");try{const v=await sample.json(ctx()+"\n\nWrite a 6-question multiple-choice quiz that tests real understanding (scenarios, troubleshooting, commands), not trivia. Mix the difficulty. Write questions, options and explanations in "+$("#tlang").value+". Return only JSON shaped as {\"questions\":[{\"q\":\"question\",\"options\":[\"A\",\"B\",\"C\",\"D\"],\"answer\":0,\"why\":\"one or two sentences on why the answer is right\"}]} where answer is the 0-based index of the correct option.");wait.remove();const qs=(v&&Array.isArray(v.questions)?v.questions:[]).filter(q=>q&&typeof q.q==="string"&&Array.isArray(q.options)&&q.options.length>1&&Number.isInteger(q.answer)&&q.answer>=0&&q.answer<q.options.length).slice(0,8);if(!qs.length)throw new Error("empty");const box=document.createElement("div");box.className="msg ai";let done=0,right=0;const res=document.createElement("p");res.className="qs";qs.forEach((q,i)=>{const d=document.createElement("div");d.className="q";const p=document.createElement("p");p.textContent=(i+1)+". "+q.q;d.append(p);const why=document.createElement("p");why.className="why";why.hidden=true;why.textContent=q.why?String(q.why):"";const bs=q.options.map((o,j)=>{const b=document.createElement("button");b.type="button";b.className="opt";b.textContent=String(o);b.addEventListener("click",()=>{bs.forEach(x=>x.disabled=true);bs[q.answer].classList.add("ok");if(j===q.answer)right++;else b.classList.add("no");why.hidden=false;done++;if(done===qs.length){res.textContent=tx("score",right,qs.length)+(right/qs.length>=.8?tx("strong"):tx("review"));setScore(l.id,right,qs.length);if(right/qs.length>=.8&&!S.done[l.id]){const m=document.createElement("button");m.type="button";m.className="btn pri";m.textContent=tx("markLesson");m.addEventListener("click",()=>{setDone(l.id,true);m.disabled=true;m.textContent=tx("marked")});box.append(m)}out.scrollTop=out.scrollHeight}});return b});bs.forEach(b=>d.append(b));d.append(why);box.append(d)});box.append(res);out.append(box)}catch(e){wait.remove();fail(e)}busy(false)}
 $("#tform").addEventListener("submit",e=>{e.preventDefault();const q=$("#tq").value.trim();if(!q||T.busy)return;if(out.querySelector(".empty"))out.innerHTML="";$("#tq").value="";addMsg("me",null,q);if(!T.msgs.length)T.msgs=[{role:"user",content:ctx()+"\n\nMy question: "+q}];else T.msgs.push({role:"user",content:q});run()});
 $("#tq").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#tform").requestSubmit()}});
 $("#tl").addEventListener("change",resetT);
+applyStatic();refresh();renderFixed();renderLib();
 $("#tclose").addEventListener("click",closeT);$("#scrim").addEventListener("click",closeT);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeT()});
 document.addEventListener("change",e=>{const c=e.target.closest("input[type=checkbox][data-id]");if(c)setDone(c.dataset.id,c.checked)});
-document.addEventListener("click",e=>{const t=e.target;const cp=t.closest(".cp");if(cp){const code=cp.parentElement.querySelector("code");navigator.clipboard.writeText(code.textContent).then(()=>{cp.textContent="Copied"},()=>{cp.textContent="Select and copy"});setTimeout(()=>{cp.textContent="Copy"},1600);return}
+document.addEventListener("click",e=>{const t=e.target;const cp=t.closest(".cp");if(cp){const code=cp.parentElement.querySelector("code");navigator.clipboard.writeText(code.textContent).then(()=>{cp.textContent=tx("copied")},()=>{cp.textContent=tx("selCopy")});setTimeout(()=>{cp.textContent=tx("copy")},1600);return}
 const m=t.closest("[data-m]");if(m){ask(m.dataset.m);return}
 const a=t.closest("[data-ask]");if(a){openT(a.dataset.id,a.dataset.ask);return}
 if(t.closest("[data-open]")){openT(null,null);return}
 if(t.closest("[data-labcheck]")){openT("p0-1",null);ask("labcheck");return}
 const d=t.closest("[data-done]");if(d){setDone(d.dataset.done,true);return}
 const g=t.closest("[data-go]");if(g){document.getElementById(g.dataset.go).scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}});
-(async()=>{const C=window.claude;if(!C||!C.use)return;try{const [db,user]=await Promise.all([C.use("db"),C.use("user")]);if(!db||!user)return;const id=await user.id();if(!id)return;const r=db.collection("data/users/"+id).doc("progress");const snap=await Promise.race([r.get(),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),10000))]);if(!snap.exists&&snap.metadata&&snap.metadata.fromCache){setSync("Saved in this browser. Account sync is offline right now.");return}if(snap.exists){const d=snap.data()||{};const dn=Object.assign({},d.done||{},pend.done);Object.keys(dn).forEach(k=>{if(!dn[k])delete dn[k]});const sc=Object.assign({},d.scores||{});Object.keys(pend.scores).forEach(k=>{if(better(pend.scores[k],sc[k]))sc[k]=pend.scores[k]});S.done=dn;S.scores=sc}loaded=true;ref=r;refresh();setSync("Progress syncs to your Claude account, so it follows you to any device.");if(Object.keys(pend.done).length||Object.keys(pend.scores).length)persist()}catch(e){setSync("Progress is saved in this browser.")}})();
+(async()=>{const C=window.claude;if(!C||!C.use)return;try{const [db,user]=await Promise.all([C.use("db"),C.use("user")]);if(!db||!user)return;const id=await user.id();if(!id)return;const r=db.collection("data/users/"+id).doc("progress");const snap=await Promise.race([r.get(),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),10000))]);if(!snap.exists&&snap.metadata&&snap.metadata.fromCache){setSync("syncOff");return}if(snap.exists){const d=snap.data()||{};const dn=Object.assign({},d.done||{},pend.done);Object.keys(dn).forEach(k=>{if(!dn[k])delete dn[k]});const sc=Object.assign({},d.scores||{});Object.keys(pend.scores).forEach(k=>{if(better(pend.scores[k],sc[k]))sc[k]=pend.scores[k]});S.done=dn;S.scores=sc}loaded=true;ref=r;refresh();setSync("syncAcct");if(Object.keys(pend.done).length||Object.keys(pend.scores).length)persist()}catch(e){setSync("syncLocal")}})();
 }
 </script>
 </body>

@@ -9,7 +9,9 @@ My study notebook for the Ingress Academy course: Windows Server, Exchange, Veea
 
 The hub has 84 lessons, each with a lab task and a deep dive. A deep dive covers how the topic works, the key commands, how to prove the lab works, common failures, interview questions and English → Russian terms. The hub also holds my timeline, weekly plan and resource library.
 
-To change the hub, edit `hub/src/` and rebuild:
+The interface switches between English, Russian, French, German and Italian (menu at the top of the navigation bar). Lessons and deep dives stay in English, the language of the exams; the teacher answers in the language you choose.
+
+To change the hub, edit `hub/src/` (interface text is in `hub/src/i18n.js`) and rebuild:
 
 ```bash
 python3 hub/build.py   # writes hub/dist/index.html

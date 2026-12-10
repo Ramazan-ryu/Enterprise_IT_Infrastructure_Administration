@@ -74,6 +74,16 @@ marker = "/*DEEP*/{}"
 if src.count(marker) != 1:
     sys.exit("marker")
 out = src.replace(marker, js)
+
+# interface translations: a JS object literal in src/i18n.js
+i18n = (base / "src" / "i18n.js").read_text(encoding="utf-8").strip()
+if "</script" in i18n.lower():
+    sys.exit("i18n.js must not contain </script")
+marker = "/*I18N*/{}"
+if out.count(marker) != 1:
+    sys.exit("i18n marker")
+out = out.replace(marker, i18n)
+
 (base / "dist").mkdir(exist_ok=True)
 (base / "dist" / "index.html").write_text(out, encoding="utf-8")
 print("wrote", len(out.encode()), "bytes")
