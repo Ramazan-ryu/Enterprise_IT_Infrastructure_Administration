@@ -1,11 +1,12 @@
 # Study materials
 
-All 142 resources from the [study hub](https://claude.ai/artifact/3wfYL8vJC8VCX1i8UqGuts), grouped by area. **(RU)** marks Russian-language material. Each module folder's README lists the materials for each lesson.
+All 171 resources from the [study hub](https://claude.ai/artifact/3wfYL8vJC8VCX1i8UqGuts), grouped by area. **(RU)** marks Russian-language material. Each module folder's README lists the materials for each lesson.
 
 Budget rule: use the free material first, then buy at most one course under $25. Check the provider's page for the current price before paying.
 
 ## Check these first
 
+- **Security+ has a new version.** CompTIA launched Security+ V8 (SY0-801) on 17 November 2026, and the English SY0-701 exam can be booked until 11 June 2027. Your SY0-701 pass stays valid for three years from your exam date. Renew it with CompTIA continuing education, or by passing a higher CompTIA certification such as CySA+. [Source](https://www.comptia.org/en/certifications/security/v8/)
 - **Exchange 2016 and 2019 are out of support.** Both left support on 14 October 2025. The current version is Exchange Server Subscription Edition (SE), and 2019 CU14 or CU15 can upgrade in place to SE. Learn the course's 2016 to 2019 migration, then practise 2019 to SE. Never expose an out-of-support Exchange lab to the internet. [Source](https://learn.microsoft.com/en-us/troubleshoot/exchange/administration/exchange-2019-2016-end-of-support)
 - **Start with ITIL Version 5.** PeopleCert plans to retire the ITIL 4 modules on 31 December 2027, so a new candidate should start with ITIL Foundation (Version 5). The exam isn't offered in Russian, and ITIL 4 question banks aren't valid practice for Version 5. [Source](https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1/itil-5-foundation-version-50-4154)
 - **Older videos show older menus.** Many good Russian videos cover Server 2012–2019, SCCM 2012 or Veeam 11. Use them for concepts, then follow current Microsoft Learn, Broadcom or Veeam docs for exact steps. [Source](https://learn.microsoft.com/ru-ru/windows-server/identity/ad-ds/deploy/ad-ds-deployment)
@@ -20,6 +21,11 @@ Budget rule: use the free material first, then buy at most one course under $25.
 
 ## Contents
 
+- [CompTIA A+ (passed)](#comptia-a-passed)
+- [CompTIA Security+ (passed)](#comptia-security-passed)
+- [IT Specialist – Networking (passed)](#it-specialist--networking-passed)
+- [RHCSA (exam on 14 December)](#rhcsa-exam-on-14-december)
+- [Booking exams and keeping certifications active](#booking-exams-and-keeping-certifications-active)
 - [Networking](#networking)
 - [Windows Server and Active Directory](#windows-server-and-active-directory)
 - [Exchange and Microsoft 365](#exchange-and-microsoft-365)
@@ -29,6 +35,60 @@ Budget rule: use the free material first, then buy at most one course under $25.
 - [Security labs: TryHackMe and Hack The Box](#security-labs-tryhackme-and-hack-the-box)
 - [ITIL service management](#itil-service-management)
 - [General](#general)
+
+## CompTIA A+ (passed)
+
+| Resource | Type | Cost |
+|---|---|---|
+| [CompTIA A+ Core 1 and Core 2 (V15: 220-1201 and 220-1202): official page and objectives](https://www.comptia.org/en/certifications/a/core-1-and-2-v15/) — Exam objectives, format and price. Core 1 and Core 2 must both come from the same version. | Cert | Exam fee |
+| [Dion Training: A+ 220-1201 course and practice exams](https://www.diontraining.com/products/comptia-a-220-1201-full-course-practice-exams) — Video course, the official CompTIA study guide and over 600 practice questions. | Course | Paid |
+| [Professor Messer: what changed from 220-1101 to 220-1201](https://www.professormesser.com/free-a-plus-training/a-plus-articles/differences-between-220-1101-and-220-1201/) — Most Core 1 objectives carried over. Read this to see exactly which topics are new. | Docs | Free |
+| [CompTIA A+ на русском: YouTube search](https://www.youtube.com/results?search_query=CompTIA+A%2B+на+русском) (RU) — Russian explanations of the same topics. Check the exam code in the video title. | Video | Free |
+| [PowerCert Animated Videos: hardware and networking explained visually](https://www.youtube.com/@PowerCertAnimatedVideos) — Short animated explainers on RAID, ports, cables, DNS and DHCP. Good for fast revision. | Video | Free |
+| [Professor Messer: free A+ 220-1201 (Core 1) video course](https://www.professormesser.com/free-a-plus-training/220-1201/220-1201-video/220-1201-training-course/) — Hardware, mobile devices, networking, virtualisation and cloud, and hardware troubleshooting. | Video | Free |
+| [Professor Messer: free A+ 220-1202 (Core 2) video course](https://www.professormesser.com/free-a-plus-training/220-1202/220-1202-video/220-1202-training-course/) — Operating systems, security, software troubleshooting and operational procedures. | Video | Free |
+
+## CompTIA Security+ (passed)
+
+| Resource | Type | Cost |
+|---|---|---|
+| [CompTIA Security+ V8 (SY0-801): official page](https://www.comptia.org/en/certifications/security/v8/) — Launched on 17 November 2026. The English SY0-701 exam can be taken until 11 June 2027. | Cert | Exam fee |
+| [Dion Training: Security+ SY0-701 complete course](https://www.diontraining.com/products/comptia-security-sy0-701) — The course you used: videos, labs, practice exams with PBQs and the official study guide. | Course | Paid |
+| [Udemy: Jason Dion's Security+ complete course](https://www.udemy.com/course/securityplus/) — The same instructor on Udemy. Buy it only in a sale, and check the exam code on the page. | Course | Paid |
+| [Dion Training: free Security+ study plan, study guide and PBQ pack](https://www.diontraining.com/pages/security-plus-downloadable-resources) — Free downloads: a study guide, 30- and 60-day study plans and a mini pack of performance-based questions. | Docs | Free |
+| [Dion Training: what changes in SY0-801](https://www.diontraining.com/blogs/news/comptia-security-sy0-801-what-we-know-about-the-new-exam) — How SY0-801 differs from SY0-701. Useful before CySA+ or when you renew. | Docs | Free |
+| [CompTIA Security+ на русском: YouTube search](https://www.youtube.com/results?search_query=CompTIA+Security%2B+на+русском) (RU) — Russian explanations of the same domains. | Video | Free |
+| [Professor Messer: free Security+ SY0-701 video course](https://www.professormesser.com/security-plus/sy0-701/sy0-701-video/sy0-701-comptia-security-plus-course/) — A complete free course. Good for refreshing one domain before the AD, GPO and CA lessons. | Video | Free |
+
+## IT Specialist – Networking (passed)
+
+| Resource | Type | Cost |
+|---|---|---|
+| [Certiport: IT Specialist certifications](https://certiport.pearsonvue.com/Certifications/ITSpecialist/Certification/Overview) — All IT Specialist exams in one place: Networking, Network Security, Cybersecurity, Device Configuration and more. | Cert | Exam fee |
+| [Credly: IT Technical Support Specialist pathway badge](https://www.credly.com/org/certiport/badge/it-technical-support-specialist) — What the Certiport support pathway badge requires and which exams count toward it. | Docs | Free |
+| [IT Specialist – Network Security: exam objectives (PDF)](https://cdn.shopify.com/s/files/1/2243/5101/files/ITS_OD_102_Network_Security_1.pdf) — A natural next step after Networking and Security+, if you want one more short exam. | Docs | Free |
+| [IT Specialist – Networking: exam objectives (PDF)](https://cdn.shopify.com/s/files/1/2243/5101/files/ITS_OD_101_Networking_d0e598de-764d-4587-8690-cb421c3f3f45.pdf) — Network concepts, cloud and virtualisation, hardware, wireless, network services and troubleshooting tools. | Docs | Free |
+| [Pearson VUE: IT Specialist program](https://www.pearsonvue.com/us/en/itspecialist.html) — Program overview. Since 18 June 2025 these certifications expire five years after you pass. | Docs | Free |
+
+## RHCSA (exam on 14 December)
+
+| Resource | Type | Cost |
+|---|---|---|
+| [Red Hat EX200 (RHCSA): exam page and objectives](https://www.redhat.com/en/services/training/ex200-red-hat-certified-system-administrator-rhcsa-exam) — A hands-on exam, now based on RHEL 10. Read the objectives once more before 14 December. | Cert | Exam fee |
+| [Sander van Vugt: Red Hat RHCSA 10 Cert Guide (EX200)](https://www.informit.com/store/red-hat-rhcsa-10-cert-guide-ex200-9780135576618) — The standard RHCSA book, updated for RHEL 10. | Docs | Paid |
+| [My RHCSA practice environment (GitHub)](https://github.com/Ramazan-ryu/RHCSA-web-env-1.2) — Your own browser-based RHCSA practice environment with mock exams. | Lab | Free |
+| [Red Hat Developer: free RHEL subscription](https://developers.redhat.com/products/rhel/download) — Real RHEL for your practice VMs, free for individual developers. | Lab | Free |
+| [RHCSA на русском: YouTube search](https://www.youtube.com/results?search_query=RHCSA+EX200+на+русском) (RU) — Russian explanations. Check that the video covers RHEL 9 or 10. | Video | Free |
+
+## Booking exams and keeping certifications active
+
+| Resource | Type | Cost |
+|---|---|---|
+| [Pearson VUE: book a Cisco exam (CCNA)](https://www.pearsonvue.com/us/en/cisco.html) — Book or reschedule your CCNA 200-301 attempt. | Cert | Exam fee |
+| [Pearson VUE: book a CompTIA exam](https://www.pearsonvue.com/us/en/comptia.html) — Where you booked A+ and Security+; later also CySA+ or Network+. | Cert | Exam fee |
+| [CompTIA: keep your certifications active](https://www.comptia.org/en/certifications/continuing-education/) — A+ and Security+ last three years. Renew with CE activities or by passing a higher CompTIA exam. | Docs | Free |
+| [Credly: your digital certification badges](https://www.credly.com/) — Collect your CompTIA, Certiport and Red Hat badges and share them on LinkedIn. | Docs | Free |
+| [Pearson VUE: test-taker guide](https://www.pearsonvue.com/us/en/test-takers.html) — Booking, rescheduling, ID rules and online exams for every Pearson VUE test. | Docs | Free |
 
 ## Networking
 
