@@ -1,6 +1,6 @@
 # Study materials
 
-All 171 resources from the [study hub](https://claude.ai/artifact/3wfYL8vJC8VCX1i8UqGuts), grouped by area. **(RU)** marks Russian-language material. Each module folder's README lists the materials for each lesson.
+All 189 resources from the [study hub](https://claude.ai/artifact/3wfYL8vJC8VCX1i8UqGuts), grouped by area. **(RU)** marks Russian-language material. Each module folder's README lists the materials for each lesson.
 
 Budget rule: use the free material first, then buy at most one course under $25. Check the provider's page for the current price before paying.
 
@@ -26,6 +26,8 @@ Budget rule: use the free material first, then buy at most one course under $25.
 - [IT Specialist – Networking (passed)](#it-specialist--networking-passed)
 - [RHCSA (exam on 14 December)](#rhcsa-exam-on-14-december)
 - [Booking exams and keeping certifications active](#booking-exams-and-keeping-certifications-active)
+- [Next: audit and security management (CISA, CISM)](#next-audit-and-security-management-cisa-cism)
+- [Next: hands-on hacking (Hack The Box, PortSwigger, OSCP)](#next-hands-on-hacking-hack-the-box-portswigger-oscp)
 - [Networking](#networking)
 - [Windows Server and Active Directory](#windows-server-and-active-directory)
 - [Exchange and Microsoft 365](#exchange-and-microsoft-365)
@@ -89,6 +91,34 @@ Budget rule: use the free material first, then buy at most one course under $25.
 | [CompTIA: keep your certifications active](https://www.comptia.org/en/certifications/continuing-education/) — A+ and Security+ last three years. Renew with CE activities or by passing a higher CompTIA exam. | Docs | Free |
 | [Credly: your digital certification badges](https://www.credly.com/) — Collect your CompTIA, Certiport and Red Hat badges and share them on LinkedIn. | Docs | Free |
 | [Pearson VUE: test-taker guide](https://www.pearsonvue.com/us/en/test-takers.html) — Booking, rescheduling, ID rules and online exams for every Pearson VUE test. | Docs | Free |
+
+## Next: audit and security management (CISA, CISM)
+
+| Resource | Type | Cost |
+|---|---|---|
+| [ISACA CISA: Certified Information Systems Auditor](https://www.isaca.org/credentialing/cisa) — Audit, control and assurance of IT systems. The certificate needs five years of experience, but you can pass the exam first. | Cert | Exam fee |
+| [ISACA CISM: Certified Information Security Manager](https://www.isaca.org/credentialing/cism) — Security governance, risk, programme and incident management. Needs five years of experience across at least three of the four domains. | Cert | Exam fee |
+| [ISACA: how to get CISA certified](https://www.isaca.org/credentialing/cisa/get-cisa-certified) — The experience rules and the US$50 application fee after you pass. Apply within five years of your exam. | Docs | Free |
+| [ISACA: how to get CISM certified](https://www.isaca.org/credentialing/cism/get-cism-certified) — Requirements and application steps after you pass the exam. | Docs | Free |
+| [ISACA: new CISM exam content outline (from 3 November 2026)](https://www.isaca.org/about-us/newsroom/press-releases/2026/isaca-updates-cism-exam-content-outline-factoring-in-todays-technologies-security-responsibilities) — What changed in the new exam. Buy only study material written for the new outline. | Docs | Free |
+| [CISA и CISM на русском: YouTube search](https://www.youtube.com/results?search_query=ISACA+CISA+CISM+на+русском) (RU) — Russian explanations of audit and security governance concepts. | Video | Free |
+
+## Next: hands-on hacking (Hack The Box, PortSwigger, OSCP)
+
+| Resource | Type | Cost |
+|---|---|---|
+| [Burp Suite Certified Practitioner (BSCP)](https://portswigger.net/web-security/certification) — A four-hour practical web exam on two vulnerable apps. Needs Burp Suite Professional. | Cert | Exam fee |
+| [HTB Certified Penetration Testing Specialist (CPTS)](https://academy.hackthebox.com/preview/certifications/htb-certified-penetration-testing-specialist) — A hands-on exam in a corporate network with Active Directory, ending in a professional pentest report. | Cert | Exam fee |
+| [OffSec PEN-200 and OSCP+](https://www.offsec.com/courses/pen-200/) — The OSCP+ course and exam. OSCP+ expires three years after you earn it, so time it for a job search. | Cert | Paid |
+| [HTB Academy: Penetration Tester job role path](https://academy.hackthebox.com/path/preview/penetration-tester) — The path you finish before the CPTS exam: recon, web attacks, privilege escalation and Active Directory. | Course | Subscription |
+| [PortSwigger: Web Security Academy learning paths](https://portswigger.net/web-security/learning-paths) — Guided order through the topics: start with SQL injection, authentication and access control. | Course | Free |
+| [0xdf: Hack The Box write-ups](https://0xdf.gitlab.io/) — Detailed written walkthroughs of retired machines, good for OSCP-style practice. | Docs | Free |
+| [Hack The Box: introducing the CPTS exam](https://www.hackthebox.com/blog/certified-penetration-testing-specialist-cpts) — Hack The Box's own explanation of what CPTS tests and who it is for. | Docs | Free |
+| [Burp Suite Community Edition (download)](https://portswigger.net/burp/communitydownload) — The free proxy you use for the labs. Run it only against labs and targets you are allowed to test. | Lab | Free |
+| [PortSwigger Web Security Academy](https://portswigger.net/web-security) — Free interactive labs on every major web vulnerability, from the makers of Burp Suite. | Lab | Free |
+| [PortSwigger: all labs, by difficulty](https://portswigger.net/web-security/all-labs) — Every lab in one list, from Apprentice to Expert. Aim to clear all Apprentice and most Practitioner labs. | Lab | Free |
+| [IppSec: Hack The Box machine walkthroughs](https://www.youtube.com/@ippsec) — Videos on retired HTB machines. Try the box yourself first, then watch how he works through it. | Video | Free |
+| [OSCP и Hack The Box на русском: YouTube search](https://www.youtube.com/results?search_query=OSCP+Hack+The+Box+на+русском) (RU) — Russian walkthroughs and exam experiences. | Video | Free |
 
 ## Networking
 

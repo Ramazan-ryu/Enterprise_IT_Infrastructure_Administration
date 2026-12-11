@@ -20,7 +20,7 @@ python3 hub/build.py   # writes hub/dist/index.html
 
 ## Study materials
 
-[RESOURCES.md](RESOURCES.md) lists all 171 links from the hub (videos, courses, docs, labs and exams) by area, with cost and **(RU)** for Russian material. It starts with the current changes to check, such as Exchange end of support and ITIL Version 5. Each module folder's README also lists the materials for each lesson.
+[RESOURCES.md](RESOURCES.md) lists all 189 links from the hub (videos, courses, docs, labs and exams) by area, with cost and **(RU)** for Russian material. It starts with the current changes to check, such as Exchange end of support and ITIL Version 5. Each module folder's README also lists the materials for each lesson.
 
 ## Lab notes
 
@@ -53,6 +53,8 @@ One folder per module. Each folder's README lists its lessons and lab tasks. Wri
 | 25 Dec 2026 – 13 May 2027 | Course: classes Wed 19:00–21:00 and Sat 10:00–12:00 |
 | From Jan 2027 | ITIL Foundation Version 5, 2–3 sessions of 45 minutes a week. Book the exam after scoring 32/40 or better twice. |
 | May 2027 | Capstone, then decide on AZ-802 and my next path |
+| After the course | ISACA CISA (about 3 months); CISM later, once I work in security management |
+| Then | Hack The Box CPTS through the Penetration Tester path (about 4–6 months) with PortSwigger Web Security Academy labs alongside, then OSCP+ if job ads ask for it |
 
 ## Rules for this repository
 
