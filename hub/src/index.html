@@ -263,7 +263,7 @@ body.t-open .fab{display:none}
    <div class="stats" id="stats"></div>
   </div>
   <div class="hero">
-   <div class="rack" id="rack" aria-label="Progress by phase"></div>
+   <div class="rack" id="rack" aria-label="Progress by phase" data-ta="rackLabel"></div>
    <div class="next" id="next"></div>
   </div>
   <p class="sync" id="sync">Progress is saved in this browser.</p>
@@ -649,6 +649,7 @@ const P=[
 ];
 P.forEach(p=>p.L.forEach((l,i)=>{l.id=p.id+"-"+(i+1);l.ph=p;(ADD[l.id]||[]).forEach(k=>{if(R[k]&&!l.r.includes(k))l.r.push(k)})}));
 const DEEP=/*DEEP*/{};
+const CT=/*CT*/{};const DEEP_EN={};
 const ALL=P.flatMap(p=>p.L);
 const BY=Object.fromEntries(ALL.map(l=>[l.id,l]));
 const VMS=[["OPNsense","Router, NAT and VPN, 10.10.10.1","1","1 GB","Always"],["DC01","AD DS, DNS, DHCP, .10","2","4 GB","Always"],["DC02","Second DC, FSMO, DHCP failover, .11","2","3 GB","Weeks 1–8"],["SRV01","File, FSRM, IIS, WSUS, WDS, DAG witness, .20","2","4 GB","Weeks 1–12"],["CA01","Enterprise CA, .21","2","2 GB","Week 5 on"],["EX01, EX02","Exchange SE and DAG, .30 and .31","4","12–16 GB each","Weeks 9–12"],["VBR01","Veeam Backup and Replication, .50","2","8 GB","Weeks 13–14"],["CM01","Configuration Manager and SQL Server, .40","4","12–16 GB","Weeks 15–16"],["ESX01, ESX02","Nested ESXi hosts, .61 and .62","4","12 GB each","Pre-work, weeks 13–20"],["VCSA","vCenter Server (Tiny), .60","2","14 GB","Weeks 17–20"],["TrueNAS","iSCSI and NFS storage, .70","2","8 GB","Weeks 17–20"],["CL01, CL02","Windows 11 clients on DHCP","2","4 GB each","Always"]];
@@ -675,6 +676,13 @@ const LOC={en:"en-GB",ru:"ru-RU",fr:"fr-FR",de:"de-DE",it:"it-IT"};
 const TLN={en:"English",ru:"Russian",fr:"French",de:"German",it:"Italian"};
 const GCODE={English:"RU",Russian:"RU",French:"FR",German:"DE",Italian:"IT",Azerbaijani:"AZ",Turkish:"TR"};
 let LG="en";try{const v=localStorage.getItem("eit-hub-lang")||(navigator.language||"").slice(0,2).toLowerCase();if(TR[v])LG=v}catch(e){}
+function localize(){const c=CT[LG]||{};
+P.forEach(p=>{if(!p._en)p._en={n:p.n,g:p.g,tip:p.tip};const x=(c.ph||{})[p.id]||{};p.n=x.n||p._en.n;p.g=x.g||p._en.g;p.tip=x.tip||p._en.tip;
+p.L.forEach(l=>{if(!l._en)l._en={t:l.t,p:l.p,lab:l.lab};const y=(c.les||{})[l.id]||{};l.t=y.t||l._en.t;l.p=y.p||l._en.p;l.lab=y.lab||l._en.lab})});
+for(const k in DEEP){if(!DEEP_EN[k])DEEP_EN[k]=DEEP[k];const y=(c.deep||{})[k];DEEP[k]=y?Object.assign({},DEEP_EN[k],y):DEEP_EN[k]}
+for(const k in R){const r=R[k];if(!r._en)r._en=[r[0],r[6]];const y=(c.res||{})[k];r[0]=y&&y[0]||r._en[0];r[6]=y&&y[1]||r._en[1]}
+NOTES.forEach(n=>{if(!n._en)n._en=[n[0],n[1]];const y=(c.notes||{})[n._en[0]];n[0]=y&&y[0]||n._en[0];n[1]=y&&y[1]||n._en[1]})}
+localize();
 const tx=(k,...a)=>{let v=TR[LG]&&TR[LG][k]!=null?TR[LG][k]:TR.en[k];if(v==null)v=k;if(typeof v==="string"&&a.length)v=v.replace(/\{(\d)\}/g,(m,i)=>a[i]);return v};
 const txm=(k,id,dflt)=>{const m=tx(k);return m&&m[id]!=null?m[id]:dflt};
 const $=s=>document.querySelector(s);
@@ -735,13 +743,14 @@ $("#lt").addEventListener("click",e=>{const t=e.target.closest(".tile");if(!t||t
 $("#lib").addEventListener("click",e=>{const s=e.target.closest(".sv");if(s){const k=s.dataset.sv;if(SV[k])delete SV[k];else SV[k]=1;putLS("eit-hub-saved",SV);if(svf){renderLib();return}s.setAttribute("aria-pressed",String(!!SV[k]));s.textContent=SV[k]?"★":"☆";libStats();return}const a=e.target.closest(".cl");if(a){const c=a.closest(".card"),k=c.dataset.r;if(!OP[k]){OP[k]=1;putLS("eit-hub-opened",OP);c.classList.add("op");c.querySelector(".opd").textContent="✓ "+tx("opened");libStats()}}});
 function surprise(){const cs=[...document.querySelectorAll("#lib .card")];if(!cs.length)return;const fresh=cs.filter(c=>!c.classList.contains("op"));const pool=fresh.length?fresh:cs;const c=pool[Math.floor(Math.random()*pool.length)];document.querySelectorAll("#lib .card.flash").forEach(x=>x.classList.remove("flash"));c.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});void c.offsetWidth;c.classList.add("flash");c.querySelector(".cl").focus({preventScroll:true});setTimeout(()=>c.classList.remove("flash"),2600)}
 $("#lf").addEventListener("input",e=>{if(e.target.id!=="lq")return;qf=e.target.value.trim().toLowerCase();renderLib()});
-$("#tl").innerHTML=P.map(p=>'<optgroup label="'+esc(p.n)+'">'+p.L.map(l=>'<option value="'+l.id+'">'+esc(l.t)+"</option>").join("")+"</optgroup>").join("");
+function buildTL(){const v=$("#tl").value;$("#tl").innerHTML=P.map(p=>'<optgroup label="'+esc(p.n)+'">'+p.L.map(l=>'<option value="'+l.id+'">'+esc(l.t)+"</option>").join("")+"</optgroup>").join("");if(v)$("#tl").value=v}
+buildTL();
 try{const v=JSON.parse(localStorage.getItem("eit-hub-t")||"null");if(v){if(v.lang)$("#tlang").value=v.lang;if(v.lev)$("#tlev").value=v.lev}}catch(e){}
 const saveT=()=>{try{localStorage.setItem("eit-hub-t",JSON.stringify({lang:$("#tlang").value,lev:$("#tlev").value}))}catch(e){}};
 $("#tlang").addEventListener("change",()=>{saveT();modeLabels()});$("#tlev").addEventListener("change",saveT);
 function modeLabels(){document.querySelectorAll("[data-m]").forEach(b=>{b.textContent=modeName(b.dataset.m)})}
 function applyStatic(){document.documentElement.lang=LG;$("#ulang").value=LG;document.querySelectorAll("[data-t]").forEach(e=>{e.innerHTML=tx(e.dataset.t)});document.querySelectorAll("[data-tp]").forEach(e=>{e.placeholder=tx(e.dataset.tp)});document.querySelectorAll("[data-ta]").forEach(e=>{e.setAttribute("aria-label",tx(e.dataset.ta))});const cn=tx("cnote");$("#cnote").textContent=cn;$("#cnote").hidden=!cn;document.querySelectorAll(".cp").forEach(b=>{b.textContent=tx("copy")});const em=out.querySelector(".empty");if(em&&!T.msgs.length)em.textContent=tx("tEmpty");$("#sync").textContent=tx(syncK);modeLabels()}
-function setLang(l,user){if(!TR[l])return;LG=l;try{localStorage.setItem("eit-hub-lang",l)}catch(e){}if(user){$("#tlang").value=TLN[l];saveT()}applyStatic();refresh();renderFixed();renderLF();renderLib()}
+function setLang(l,user){if(!TR[l])return;LG=l;try{localStorage.setItem("eit-hub-lang",l)}catch(e){}localize();if(typeof buildTL==="function")buildTL();if(user){$("#tlang").value=TLN[l];saveT()}applyStatic();refresh();renderFixed();renderLF();renderLib()}
 $("#ulang").addEventListener("change",e=>setLang(e.target.value,true));
 function setPref(attr,key,v,def){const d=document.documentElement;try{if(v===def){delete d.dataset[attr];localStorage.removeItem(key)}else{d.dataset[attr]=v;localStorage.setItem(key,v)}}catch(e){}}
 $("#umode").value=document.documentElement.dataset.mode||"auto";$("#upal").value=document.documentElement.dataset.pal||"std";
