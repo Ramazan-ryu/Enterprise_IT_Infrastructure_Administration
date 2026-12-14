@@ -47,7 +47,7 @@ One folder per module. Each folder's README lists its lessons and lab tasks. Wri
 | Done | CompTIA A+: 4 months of preparation, passed |
 | Done | CompTIA Security+: 4.5–5 months with Dion Training (course, practice tests and the book), passed |
 | Done | IT Specialist – Networking (Certiport, through [Pearson VUE](https://www.pearsonvue.com/us/en/test-takers.html)): 1 month of preparation, passed |
-| 14 Dec 2026 | RHCSA exam, after 3 months of study and 1 month of final review |
+| Done | RHCSA (EX200): passed on 14 Dec 2026 with 253/300, after 3 months of study and 1 month of final review |
 | 20 Dec 2026 | CCNA exam |
 | 21–24 Dec 2026 | Pre-work: lab host, subnetting, PowerShell, this notebook |
 | 25 Dec 2026 – 13 May 2027 | Course: classes Wed 19:00–21:00 and Sat 10:00–12:00 |
