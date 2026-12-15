@@ -1,6 +1,6 @@
 # Study materials
 
-All 189 resources from the [study hub](https://claude.ai/artifact/3wfYL8vJC8VCX1i8UqGuts), grouped by area. **(RU)** marks Russian-language material. Each module folder's README lists the materials for each lesson.
+All 191 resources from the [study hub](https://claude.ai/artifact/3wfYL8vJC8VCX1i8UqGuts), grouped by area. **(RU)** marks Russian-language material. Each module folder's README lists the materials for each lesson.
 
 Budget rule: use the free material first, then buy at most one course under $25. Check the provider's page for the current price before paying.
 
@@ -24,7 +24,7 @@ Budget rule: use the free material first, then buy at most one course under $25.
 - [CompTIA A+ (passed)](#comptia-a-passed)
 - [CompTIA Security+ (passed)](#comptia-security-passed)
 - [IT Specialist – Networking (passed)](#it-specialist--networking-passed)
-- [RHCSA (exam on 14 December)](#rhcsa-exam-on-14-december)
+- [RHCSA (passed)](#rhcsa-passed)
 - [Booking exams and keeping certifications active](#booking-exams-and-keeping-certifications-active)
 - [Next: audit and security management (CISA, CISM)](#next-audit-and-security-management-cisa-cism)
 - [Next: hands-on hacking (Hack The Box, PortSwigger, OSCP)](#next-hands-on-hacking-hack-the-box-portswigger-oscp)
@@ -72,14 +72,16 @@ Budget rule: use the free material first, then buy at most one course under $25.
 | [IT Specialist – Networking: exam objectives (PDF)](https://cdn.shopify.com/s/files/1/2243/5101/files/ITS_OD_101_Networking_d0e598de-764d-4587-8690-cb421c3f3f45.pdf) — Network concepts, cloud and virtualisation, hardware, wireless, network services and troubleshooting tools. | Docs | Free |
 | [Pearson VUE: IT Specialist program](https://www.pearsonvue.com/us/en/itspecialist.html) — Program overview. Since 18 June 2025 these certifications expire five years after you pass. | Docs | Free |
 
-## RHCSA (exam on 14 December)
+## RHCSA (passed)
 
 | Resource | Type | Cost |
 |---|---|---|
-| [Red Hat EX200 (RHCSA): exam page and objectives](https://www.redhat.com/en/services/training/ex200-red-hat-certified-system-administrator-rhcsa-exam) — A hands-on exam, now based on RHEL 10. Read the objectives once more before 14 December. | Cert | Exam fee |
+| [Red Hat EX200 (RHCSA): exam page and objectives](https://www.redhat.com/en/services/training/ex200-red-hat-certified-system-administrator-rhcsa-exam) — A hands-on exam on RHEL 10. You passed it on 14 December 2026. Red Hat counts the certification as current for three years. | Cert | Exam fee |
 | [Sander van Vugt: Red Hat RHCSA 10 Cert Guide (EX200)](https://www.informit.com/store/red-hat-rhcsa-10-cert-guide-ex200-9780135576618) — The standard RHCSA book, updated for RHEL 10. | Docs | Paid |
-| [My RHCSA practice environment (GitHub)](https://github.com/Ramazan-ryu/RHCSA-web-env-1.2) — Your own browser-based RHCSA practice environment with mock exams. | Lab | Free |
+| [My RHCSA practice environment (GitHub)](https://github.com/Ramazan-ryu/RHCSA-web-env-1.2) — Your own browser-based RHCSA practice environment with mock exams, the one you prepared with before passing on 14 December 2026. | Lab | Free |
 | [Red Hat Developer: free RHEL subscription](https://developers.redhat.com/products/rhel/download) — Real RHEL for your practice VMs, free for individual developers. | Lab | Free |
+| [Adil Akhundov: RHCSA exam information (video)](https://drive.google.com/file/d/1vCQBU5p6pF3eIYiyZIt1tpvHIudroTYU/view) — A video about the RHCSA exam, shared on Google Drive. Handy to pass on to classmates preparing for EX200. | Video | Free |
+| [Ingress Academy: RHCSA course (YouTube playlist)](https://www.youtube.com/playlist?list=PLSWv6I5x7EZgKGLymUzacoWRj-Q_ohIg7) — 24 videos from Ingress Academy, the academy that runs your infrastructure course. Good for revising managing software and running systems, your two weakest exam areas. | Video | Free |
 | [RHCSA на русском: YouTube search](https://www.youtube.com/results?search_query=RHCSA+EX200+на+русском) (RU) — Russian explanations. Check that the video covers RHEL 9 or 10. | Video | Free |
 
 ## Booking exams and keeping certifications active
