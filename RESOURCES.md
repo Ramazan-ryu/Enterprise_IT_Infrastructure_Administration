@@ -1,6 +1,6 @@
 # Study materials
 
-All 191 resources from the [study hub](https://claude.ai/artifact/3wfYL8vJC8VCX1i8UqGuts), grouped by area. **(RU)** marks Russian-language material. Each module folder's README lists the materials for each lesson.
+All 212 resources from the [study hub](https://ramazan-ryu.github.io/Enterprise_IT_Infrastructure_Administration/hub/dist/), grouped by area. **(RU)** marks Russian-language material. Each module folder's README lists the materials for each lesson.
 
 Budget rule: use the free material first, then buy at most one course under $25. Check the provider's page for the current price before paying.
 
@@ -21,6 +21,8 @@ Budget rule: use the free material first, then buy at most one course under $25.
 
 ## Contents
 
+The video channels are supplementary references. Finish CCNA first; choose additional cloud, DevOps, security and AI material only when the relevant track begins.
+
 - [CompTIA A+ (passed)](#comptia-a-passed)
 - [CompTIA Security+ (passed)](#comptia-security-passed)
 - [IT Specialist – Networking (passed)](#it-specialist--networking-passed)
@@ -37,6 +39,15 @@ Budget rule: use the free material first, then buy at most one course under $25.
 - [Security labs: TryHackMe and Hack The Box](#security-labs-tryhackme-and-hack-the-box)
 - [ITIL service management](#itil-service-management)
 - [General](#general)
+- [IT support](#it-support)
+- [Linux administration](#linux-administration)
+- [Identity and access](#identity-and-access)
+- [Next: cloud infrastructure](#next-cloud-infrastructure)
+- [Automation and scripting](#automation-and-scripting)
+- [Next: DevOps and Kubernetes](#next-devops-and-kubernetes)
+- [Next: monitoring and observability](#next-monitoring-and-observability)
+- [Next: cyber defense](#next-cyber-defense)
+- [Optional: AI and agentic systems](#optional-ai-and-agentic-systems)
 
 ## CompTIA A+ (passed)
 
@@ -196,13 +207,13 @@ Budget rule: use the free material first, then buy at most one course under $25.
 | [Windows Server 2025 evaluation (180 days)](https://www.microsoft.com/en-us/evalcenter/evaluate-windows-server-2025) | Lab | Free |
 | [ITSkillsUP: AD DS, DHCP, domain join and GPO in one lesson](https://www.youtube.com/watch?v=ABPKJ_U5Us8) (RU) | Video | Free |
 | [ITSkillsUP: Windows Server, AD, DHCP and GPO playlist](https://youtube.com/playlist?list=PLy5XrqLTpeStTlP_Xf1guWVHSsZvWAQBG) (RU) | Video | Free |
-| [John Savill's Technical Training](https://www.youtube.com/@NTFAQGuy) | Video | Free |
 | [Josh Madakor: Active Directory home lab](https://www.youtube.com/@JoshMadakor) | Video | Free |
 | [Microsoft: step-by-step Active Directory setup](https://www.youtube.com/watch?v=h3sxduUt5a8) | Video | Free |
 | [Windows Server 2019: AD, DNS and DHCP install (older)](https://www.youtube.com/watch?v=eJlMJdlppVE) (RU) | Video | Free |
 | [Windows Server 2022 administration course (full video)](https://www.youtube.com/watch?v=ubDXqG7UXrA) | Video | Free |
 | [Windows Server 2025 lab: AD, DNS, DHCP, GPO and NAT](https://www.youtube.com/watch?v=O6PttadNdoU) (RU) | Video | Free |
 | [WSUS, WDS, RDS, IIS на русском: YouTube search](https://www.youtube.com/results?search_query=Windows+Server+WSUS+WDS+RDS+IIS+настройка+на+русском) (RU) | Video | Free |
+| [MSFT WebCast](https://www.youtube.com/@MSFTWebCast) — Step-by-step Windows Server, AD DS, DNS, DHCP and GPO labs. Check the server version before following a video. | Video | Free |
 
 ## Exchange and Microsoft 365
 
@@ -223,6 +234,7 @@ Budget rule: use the free material first, then buy at most one course under $25.
 | [Microsoft Remote Connectivity Analyzer](https://testconnectivity.microsoft.com) | Lab | Free |
 | [MxToolbox: MX, SPF, DKIM and DMARC checks](https://mxtoolbox.com) | Lab | Free |
 | [Exchange Server 2019 install walkthrough (legacy, isolated lab only)](https://www.youtube.com/watch?v=sXa3TEDDs3I) (RU) | Video | Free |
+| [Jonathan Edwards: Microsoft 365](https://www.youtube.com/channel/UCsv09iEutfmPwHGm40og7dg) — Microsoft 365 administration, security and day-to-day operations; useful for the Microsoft 365 integration lesson. | Video | Free |
 
 ## Veeam
 
@@ -237,6 +249,7 @@ Budget rule: use the free material first, then buy at most one course under $25.
 | [Veeam Backup and Replication walkthrough (older release)](https://www.youtube.com/watch?v=282v5LqIG1A) (RU) | Video | Free |
 | [Veeam how-to videos](https://www.veeam.com/how-to-videos.html) | Video | Free |
 | [Veeam: Backup and Replication core concepts](https://www.youtube.com/watch?v=i89OJaOALGw) | Video | Free |
+| [Veeam: official video channel](https://www.youtube.com/@veeam) — Vendor demos and talks on backup, immutable storage and recovery. Use the roadmap's docs for version-specific procedures. | Video | Free |
 
 ## Configuration Manager
 
@@ -257,6 +270,7 @@ Budget rule: use the free material first, then buy at most one course under $25.
 | [Microsoft Evaluation Center RU: Configuration Manager](https://www.microsoft.com/ru-ru/evalcenter/evaluate-microsoft-endpoint-configuration-manager) (RU) | Lab | Free |
 | [SQL Server downloads (Developer edition)](https://www.microsoft.com/en-us/sql-server/sql-server-downloads) | Lab | Free |
 | [SCCM / Configuration Manager на русском: YouTube search](https://www.youtube.com/results?search_query=Microsoft+Configuration+Manager+SCCM+на+русском) (RU) | Video | Free |
+| [Intune Training](https://www.youtube.com/@IntuneTraining) — Endpoint enrollment, Autopilot, compliance, configuration profiles and app deployment. Compare older demos with current Microsoft Learn docs. | Video | Free |
 
 ## VMware
 
@@ -274,6 +288,8 @@ Budget rule: use the free material first, then buy at most one course under $25.
 | [TrueNAS: free iSCSI and NFS storage](https://www.truenas.com) | Lab | Free |
 | [VMware Hands-on Labs in the browser](https://labs.hol.vmware.com) | Lab | Free |
 | [VMware ESXi 8.0 install and basic setup](https://www.youtube.com/watch?v=3gTnV90tP1w) (RU) | Video | Free |
+| [Lawrence Systems](https://www.youtube.com/@LAWRENCESYSTEMS) — Homelab virtualization, networking, NAS, TrueNAS and ZFS. Useful for comparing storage and hypervisor concepts. | Video | Free |
+| [VMware: official video channel](https://www.youtube.com/channel/UCZTvfJMhQ5Oc5TFw465tcJQ) — Vendor presentations and VMware platform demos. Cross-check the vSphere version and practise with the existing Hands-on Labs. | Video | Free |
 
 ## Security labs: TryHackMe and Hack The Box
 
@@ -302,9 +318,70 @@ Budget rule: use the free material first, then buy at most one course under $25.
 | [ITIL 4 Foundation на русском: YouTube search (concepts only)](https://www.youtube.com/results?search_query=ITIL+4+Foundation+на+русском) (RU) | Video | Free |
 | [ITIL Version 5: full YouTube playlist](https://www.youtube.com/playlist?list=PLkhApDOI0gJqQbpx6zezWUdryCKbvsQHJ) | Video | Free |
 | [Value Insights: free ITIL Version 5 Foundation course](https://www.youtube.com/watch?v=vbCxB-uBj5E) | Video | Free |
+| [ITIL: official channel](https://www.youtube.com/@ITIL-Official) — Optional ITSM talks and practical examples; use the official syllabus for your exam version rather than relying on older videos. | Video | Free |
 
 ## General
 
 | Resource | Type | Cost |
 |---|---|---|
 | [Microsoft Learn: training paths](https://learn.microsoft.com/en-us/training/) | Course | Free |
+
+## IT support
+
+| Resource | Type | Cost |
+|---|---|---|
+| [Kevtech IT Support](https://www.youtube.com/channel/UClMprMgb8WqWEl6Qo_y04Eg) — Optional refresher: help desk tickets, Windows clients, Active Directory and troubleshooting labs. | Video | Free |
+
+## Linux administration
+
+| Resource | Type | Cost |
+|---|---|---|
+| [Learn Linux TV](https://www.youtube.com/@LearnLinuxTV) — Keep RHCSA skills active with Linux administration, Bash scripting, SSH, systemd and homelabs. | Video | Free |
+
+## Identity and access
+
+| Resource | Type | Cost |
+|---|---|---|
+| [Andy Malone MVP: identity and access](https://www.youtube.com/channel/UCGsIaIdB3eLErFObXcQRUqA) — Microsoft Entra ID, MFA, Conditional Access and hybrid identity; study after CCNA and the AD foundation. | Video | Free |
+
+## Next: cloud infrastructure
+
+| Resource | Type | Cost |
+|---|---|---|
+| [John Savill's Technical Training](https://www.youtube.com/@NTFAQGuy) — Azure architecture, networking and identity; study after CCNA. | Video | Free |
+| [AWS Events](https://www.youtube.com/@AWSEventsChannel) — Later track: AWS architecture, networking, IAM and operational case studies from event sessions. Pair with hands-on labs. | Video | Free |
+
+## Automation and scripting
+
+| Resource | Type | Cost |
+|---|---|---|
+| [PowerShell.org](https://youtube.com/PowerShellOrg) — PowerShell community talks on scripting, remoting, tooling and automation; practise by automating your lab. | Video | Free |
+| [freeCodeCamp.org: Python and automation](https://www.youtube.com/@freecodecamp) — Later track: learn Python fundamentals, then write small scripts for parsing logs, inventory and API calls. | Video | Free |
+| [HashiCorp: infrastructure as code](https://www.youtube.com/@HashiCorp) — Later track: Terraform provisioning, state, modules and Vault. Pair tutorials with a small test environment. | Video | Free |
+| [Red Hat Ansible](https://www.youtube.com/channel/UC8vK473r92EKkppw7k4NKWQ) — Later track: inventories, playbooks, roles and repeatable Linux configuration; a natural next step after RHCSA. | Video | Free |
+| [Pro Git: free official book](https://git-scm.com/book) — Reference for commits, branches, remotes and merges. Use Git to document your infrastructure labs. | Docs | Free |
+
+## Next: DevOps and Kubernetes
+
+| Resource | Type | Cost |
+|---|---|---|
+| [TechWorld with Nana](https://www.youtube.com/channel/UCdngmbVKX1Tgre699-XLlUA) — Later track: Git, CI/CD, Docker, Kubernetes and DevOps concepts; practise one tool at a time. | Video | Free |
+| [CNCF: Cloud Native Computing Foundation](https://www.youtube.com/@cncf) — Later track: Kubernetes, cloud-native architecture and production engineering talks. Start with basics before conference deep dives. | Video | Free |
+
+## Next: monitoring and observability
+
+| Resource | Type | Cost |
+|---|---|---|
+| [Grafana Labs](https://www.youtube.com/channel/UCYCwgQAMm9sTJv0rgwQLCxw) — Later track: Grafana dashboards, Prometheus metrics, Loki logs and alerting. Monitor your own lab as a first project. | Video | Free |
+
+## Next: cyber defense
+
+| Resource | Type | Cost |
+|---|---|---|
+| [Black Hills Information Security](https://www.youtube.com/@BlackHillsInformationSecurity) — Later specialization: defensive security, incident response, detection and practical workshops in authorized labs. | Video | Free |
+
+## Optional: AI and agentic systems
+
+| Resource | Type | Cost |
+|---|---|---|
+| [IBM Technology: AI and agentic systems](https://www.youtube.com/@IBMTechnology) — Later reference: AI agents, RAG, cloud architecture, security and automation explainers. Not a prerequisite for CCNA. | Video | Free |
