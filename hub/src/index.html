@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Enterprise IT Study Hub</title>
-<meta name="claude:search" content="A 20-week study planner for enterprise IT infrastructure: networking, Windows Server and Active Directory, Exchange, Veeam, Configuration Manager and VMware. Tick off lessons on a server-rack progress board, follow a hands-on lab for each lesson, open curated videos, courses and TryHackMe or Hack The Box labs, and ask a built-in AI teacher to explain a topic, quiz you or run a mock interview. A syllabus, lab notebook and tutor in one.">
+<meta name="claude:search" content="A 20-week study planner for enterprise IT infrastructure: networking, Windows Server and Active Directory, Exchange, Veeam, Configuration Manager and VMware, plus a Palo Alto Networks PAN-OS learning module with certification preparation. Tick off lessons on a server-rack progress board, follow hands-on labs, open curated resources, and ask a built-in AI teacher to explain a topic, quiz you or run a mock interview. A syllabus, lab notebook and tutor in one.">
 <script>try{var d=document.documentElement,m=localStorage.getItem("eit-hub-mode"),p=localStorage.getItem("eit-hub-pal");if(m)d.dataset.mode=m;if(p)d.dataset.pal=p}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -204,6 +204,11 @@ body.t-open .fab{display:none}
 .df textarea{flex:1;min-height:48px;max-height:160px;resize:vertical;font:inherit;font-size:16px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .tip{margin:12px 0 0;padding:10px 14px;border-left:3px solid var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--pan));font-size:15px;border-radius:0 8px 8px 0}
+.pa-progress{margin:0 0 16px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--pan)}
+.pa-progress p{margin:0 0 8px;color:var(--mute);font-size:14px}.pa-progress progress{width:100%;height:12px;accent-color:var(--ledt)}
+.pa-checks{display:grid;gap:0}.pa-check{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:start;padding:12px 8px;border-bottom:1px solid var(--line)}
+.pa-check:last-child{border-bottom:0}.pa-check input{width:21px;height:21px;margin:2px 0;accent-color:#17a865;cursor:pointer}.pa-check b{display:block;font-size:15px}.pa-check span{display:block;color:var(--mute);font-size:14px}
+.pa-table td:first-child{width:42px;text-align:center}.pa-table input{width:20px;height:20px;accent-color:#17a865;cursor:pointer}
 .deep{margin:10px 0 2px;border:1px solid var(--line);border-radius:10px;background:var(--pan)}
 .deep>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;font-size:15px;font-weight:600;list-style:none}
 .deep>summary::-webkit-details-marker{display:none}
@@ -270,7 +275,7 @@ body.t-open .fab{display:none}
  </div>
 </header>
 <nav class="nav" aria-label="Sections">
- <a href="#plan" data-t="nPlan">My plan</a><a href="#roadmap" data-t="nRoad">Roadmap</a><a href="#lab" data-t="nLab">Lab setup</a><a href="#library" data-t="nLib">Library</a><a href="#notes" data-t="nNotes">2026 notes</a><a href="#method" data-t="nMethod">Study method</a><button type="button" data-open="1" data-t="ask">Ask your teacher</button><span class="prefs"><select class="ls" id="umode" aria-label="Light or dark" data-ta="modeLabel"><option value="auto" data-t="mAuto">Auto</option><option value="light" data-t="mLight">Light</option><option value="dark" data-t="mDark">Dark</option></select><select class="ls" id="upal" aria-label="Colour theme" data-ta="palLabel"><option value="std" data-t="pStd">Standard</option><option value="pink" data-t="pPink">Pink</option><option value="yellow" data-t="pYellow">Yellow</option><option value="purple" data-t="pPurple">Purple</option><option value="blue" data-t="pBlue">Blue</option><option value="red" data-t="pRed">Red</option><option value="green" data-t="pGreen">Green</option><option value="grey" data-t="pGrey">Grey</option></select><select class="ls" id="ulang" aria-label="Language" data-ta="langLabel"><option value="en">English</option><option value="ru">Русский</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="it">Italiano</option></select></span>
+ <a href="#plan" data-t="nPlan">My plan</a><a href="#roadmap" data-t="nRoad">Roadmap</a><a href="#paloalto" data-t="nPalo">Palo Alto</a><a href="#lab" data-t="nLab">Lab setup</a><a href="#library" data-t="nLib">Library</a><a href="#notes" data-t="nNotes">2026 notes</a><a href="#method" data-t="nMethod">Study method</a><button type="button" data-open="1" data-t="ask">Ask your teacher</button><span class="prefs"><select class="ls" id="umode" aria-label="Light or dark" data-ta="modeLabel"><option value="auto" data-t="mAuto">Auto</option><option value="light" data-t="mLight">Light</option><option value="dark" data-t="mDark">Dark</option></select><select class="ls" id="upal" aria-label="Colour theme" data-ta="palLabel"><option value="std" data-t="pStd">Standard</option><option value="pink" data-t="pPink">Pink</option><option value="yellow" data-t="pYellow">Yellow</option><option value="purple" data-t="pPurple">Purple</option><option value="blue" data-t="pBlue">Blue</option><option value="red" data-t="pRed">Red</option><option value="green" data-t="pGreen">Green</option><option value="grey" data-t="pGrey">Grey</option></select><select class="ls" id="ulang" aria-label="Language" data-ta="langLabel"><option value="en">English</option><option value="ru">Русский</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="it">Italiano</option></select></span>
 </nav>
 <section class="band" id="plan"><div class="wrap">
  <div class="sec"><h2 data-t="planH">Your plan</h2><p data-t="planP">One main goal at a time: RHCSA first, CCNA next, then this course, with ITIL alongside at a gentle pace. About 6–8 study hours a week in total, outside university and work.</p></div>
@@ -294,6 +299,61 @@ body.t-open .fab{display:none}
  </div>
 </div></section>
 <main id="roadmap"></main>
+<section class="band" id="paloalto" style="background:color-mix(in srgb,var(--ink) 4%,var(--bg))"><div class="wrap">
+ <div class="sec"><h2>Palo Alto Networks and PAN-OS</h2><p>Self-paced firewall fundamentals and certification preparation. Start with the 7-day roadmap, then follow the 30-day Network Security Professional plan. Each check is saved in this browser separately from the existing Study Hub lesson progress.</p></div>
+ <div class="pa-progress" aria-live="polite"><p><b id="pa-count">0 / 26 items complete</b> · Your Palo Alto checklist progress</p><progress id="pa-progress" value="0" max="26" aria-label="Palo Alto learning progress"></progress></div>
+ <h3 style="margin:0 0 8px">7-day PAN-OS fundamentals roadmap</h3>
+ <p class="hint">Use an authorized VM-Series or other Palo Alto lab when available. Otherwise, complete the topology and packet-flow reasoning on paper and annotate the expected evidence.</p>
+ <div class="tw"><table class="pa-table"><thead><tr><th scope="col">Done</th><th scope="col">Day and focus</th><th scope="col">Hands-on lab and evidence</th></tr></thead><tbody>
+  <tr><td><input type="checkbox" data-pa-check="day-1" aria-label="Complete PAN-OS fundamentals day 1"></td><td><b>1 · NGFW concepts and commit workflow</b></td><td>Identify management vs. dataplane, active and candidate configuration, and commit history. Save a baseline diagram and note.</td></tr>
+  <tr><td><input type="checkbox" data-pa-check="day-2" aria-label="Complete PAN-OS fundamentals day 2"></td><td><b>2 · Interfaces and addressing</b></td><td>Configure or diagram management plus inside and outside data interfaces. Assign IPs, verify link state, and record interface mode, zone, and virtual router.</td></tr>
+  <tr><td><input type="checkbox" data-pa-check="day-3" aria-label="Complete PAN-OS fundamentals day 3"></td><td><b>3 · Zones and Virtual Routers</b></td><td>Create `trust` and `untrust` zones and a virtual router. Add connected and default routes, then verify route lookup and explain the separate zone and routing decisions.</td></tr>
+  <tr><td><input type="checkbox" data-pa-check="day-4" aria-label="Complete PAN-OS fundamentals day 4"></td><td><b>4 · Security Policies and App-ID</b></td><td>Build a least-privilege outbound rule using zones, address objects, App-ID, service, action, and logging. Test allowed and denied traffic; inspect Traffic logs and hit counts.</td></tr>
+  <tr><td><input type="checkbox" data-pa-check="day-5" aria-label="Complete PAN-OS fundamentals day 5"></td><td><b>5 · Source NAT and packet flow</b></td><td>Configure source NAT for an inside client. Trace ingress zone, route lookup, policy match, NAT, and egress; compare pre-NAT and post-NAT log fields.</td></tr>
+  <tr><td><input type="checkbox" data-pa-check="day-6" aria-label="Complete PAN-OS fundamentals day 6"></td><td><b>6 · Troubleshooting</b></td><td>Break and fix one item at a time: interface state, route, zone, policy order, NAT, then DNS or application. Capture logs and diagnostic evidence.</td></tr>
+  <tr><td><input type="checkbox" data-pa-check="day-7" aria-label="Complete PAN-OS fundamentals day 7"></td><td><b>7 · Review and rebuild</b></td><td>Recreate the minimum topology from a clean candidate configuration. Demonstrate expected allow and deny behavior, correct App-ID matching, and useful logs without notes.</td></tr>
+ </tbody></table></div>
+ <h3 style="margin:28px 0 8px">30-day certification preparation plan</h3>
+ <p class="hint">Primary target: Palo Alto Networks Certified Network Security Professional. Use the current official exam blueprint and digital learning path as the source of truth; this PAN-OS lab is a foundation, not a substitute for the full portfolio scope.</p>
+ <div class="pa-checks">
+  <label class="pa-check"><input type="checkbox" data-pa-check="prep-1-3"><span><b>Days 1–3 · Blueprint and baseline</b>Read the current exam description and blueprint; map every objective to a resource or lab and mark gaps green, amber, or red.</span></label>
+  <label class="pa-check"><input type="checkbox" data-pa-check="prep-4-7"><span><b>Days 4–7 · PAN-OS fundamentals</b>Complete the 7-day roadmap; review interfaces, zones, virtual routers, routing, NAT, security policies, App-ID, logging, and commit behavior.</span></label>
+  <label class="pa-check"><input type="checkbox" data-pa-check="prep-8-12"><span><b>Days 8–12 · Network security portfolio</b>Study the official learning path for network security architecture, product roles, deployment, administration, and operations. Map products to use cases.</span></label>
+  <label class="pa-check"><input type="checkbox" data-pa-check="prep-13-17"><span><b>Days 13–17 · Configuration and lifecycle</b>Continue the official path; map blueprint objectives to notes. Practise inspect, scoped change, commit, validate, and safe rollback.</span></label>
+  <label class="pa-check"><input type="checkbox" data-pa-check="prep-18-21"><span><b>Days 18–21 · Foundations and gap review</b>Review traffic flow, segmentation, identity, threat prevention, and security operations concepts from the blueprint. Revisit amber and red objectives.</span></label>
+  <label class="pa-check"><input type="checkbox" data-pa-check="prep-22-25"><span><b>Days 22–25 · Target weak areas</b>Repeat policy matching, App-ID, NAT, route selection, logs, and fault isolation; use official modules for broader portfolio topics. Explain each missed practice item.</span></label>
+  <label class="pa-check"><input type="checkbox" data-pa-check="prep-26-28"><span><b>Days 26–28 · Timed practice</b>Use legitimate current practice materials, review every miss, and verify blueprint and exam logistics. Meet your readiness threshold twice before booking.</span></label>
+  <label class="pa-check"><input type="checkbox" data-pa-check="prep-29"><span><b>Day 29 · Final review</b>Confirm there are no red objectives; verify exam version, registration, identification, and delivery requirements with the provider.</span></label>
+  <label class="pa-check"><input type="checkbox" data-pa-check="prep-30"><span><b>Day 30 · Exam or close the gaps</b>Sit the exam if ready. Otherwise use the day for a final gap review and schedule after readiness is demonstrated. Record outcome and next steps.</span></label>
+ </div>
+ <h3 style="margin:28px 0 8px">Certification options</h3>
+ <div class="notes">
+  <article class="note"><h3>Cybersecurity Apprentice</h3><p>Broad entry-level option for foundational cybersecurity, networking, endpoint security, security operations, network security, cloud security, and identity security. Use its own current blueprint and learning path; these PAN-OS labs are supplementary.</p><a href="https://www.paloaltonetworks.com/services/education/panw-cybersecurity-apprentice" target="_blank" rel="noopener">Official certification details</a></article>
+  <article class="note"><h3>Network Security Professional</h3><p>Portfolio-wide network security credential covering Palo Alto Networks product use cases and entry-level installation, deployment, configuration, and operations. This is the primary target for the 30-day plan.</p><a href="https://www.paloaltonetworks.com/services/education/palo-alto-networks-netsec-professional" target="_blank" rel="noopener">Official certification details</a></article>
+ </div>
+ <h3 style="margin:28px 0 8px">Hands-on lab checklist</h3>
+ <div class="pa-checks">
+  <label class="pa-check"><input type="checkbox" data-pa-check="lab-topology"><span><b>Plan the topology</b>Draw IPs, zones, interfaces, virtual router, and intended traffic flows.</span></label>
+  <label class="pa-check"><input type="checkbox" data-pa-check="lab-plane"><span><b>Separate management and dataplane</b>Identify management access independently from data interfaces.</span></label>
+  <label class="pa-check"><input type="checkbox" data-pa-check="lab-interfaces"><span><b>Verify interfaces</b>Configure or document inside and outside interfaces and check their state.</span></label>
+  <label class="pa-check"><input type="checkbox" data-pa-check="lab-routing"><span><b>Verify zones and routes</b>Associate interfaces with zones and a virtual router; confirm connected and default routes.</span></label>
+  <label class="pa-check"><input type="checkbox" data-pa-check="lab-objects"><span><b>Build scoped objects and policies</b>Use clearly named address and service objects; order an App-ID policy and log decisions.</span></label>
+  <label class="pa-check"><input type="checkbox" data-pa-check="lab-nat"><span><b>Verify source NAT</b>Test client traffic and confirm translation in logs.</span></label>
+  <label class="pa-check"><input type="checkbox" data-pa-check="lab-deny"><span><b>Test expected denial</b>Confirm an unauthorized application or flow is blocked by the intended rule.</span></label>
+  <label class="pa-check"><input type="checkbox" data-pa-check="lab-breakfix"><span><b>Run break-and-fix drills</b>Fault-test interface, route, zone, policy, NAT, and name resolution independently.</span></label>
+  <label class="pa-check"><input type="checkbox" data-pa-check="lab-evidence"><span><b>Capture proof</b>Save Traffic logs, rule hit counts, route checks, and CLI diagnostic evidence.</span></label>
+  <label class="pa-check"><input type="checkbox" data-pa-check="lab-restore"><span><b>Keep a restore point</b>Save a known-good configuration and document safe rollback or restore steps.</span></label>
+ </div>
+ <h3 style="margin:28px 0 8px">Learning resources</h3>
+ <div class="res">
+  <a class="chip" href="https://learn.paloaltonetworks.com/" target="_blank" rel="noopener"><em>Course</em>Official digital learning portal</a>
+  <a class="chip" href="https://live.paloaltonetworks.com/t5/community-blogs/getting-started-palo-alto-networks-firewall-series/ba-p/67707" target="_blank" rel="noopener"><em>Docs</em>Getting started firewall series</a>
+  <a class="chip" href="https://www.paloaltonetworks.com/services/education/certification" target="_blank" rel="noopener"><em>Cert</em>Certification catalog</a>
+  <a class="chip" href="https://www.youtube.com/watch?v=NYz_ZIzHpF0" target="_blank" rel="noopener"><em>Video</em>PAN-OS learning video 1</a>
+  <a class="chip" href="https://www.youtube.com/watch?v=4V6bScNtyGY" target="_blank" rel="noopener"><em>Video</em>PAN-OS learning video 2</a>
+  <a class="chip" href="https://www.youtube.com/watch?v=YvvpypJCEkc" target="_blank" rel="noopener"><em>Video</em>PAN-OS learning video 3</a>
+ </div>
+</div></section>
 <section class="band" id="lab"><div class="wrap">
  <div class="sec"><h2 data-t="labH">Build one lab, use it for 20 weeks</h2><p data-t="labP">Every lesson uses the same domain, <code>lab.local</code> on <code>10.10.10.0/24</code>. Build it in pre-work, snapshot it, and switch on only what each phase needs.</p></div>
  <div class="tw"><table class="stack"><thead><tr><th data-t="thVM">VM</th><th data-t="thRoles">Roles and IP</th><th data-t="thCPU">vCPU</th><th data-t="thRAM">RAM</th><th data-t="thNeed">Needed</th></tr></thead><tbody id="vms"></tbody></table></div>
@@ -567,12 +627,20 @@ itilofficial:["ITIL: official channel","https://www.youtube.com/@ITIL-Official",
 ibmtech:["IBM Technology: AI and agentic systems","https://www.youtube.com/@IBMTechnology","yt","ai","Free","","Later reference: AI agents, RAG, cloud architecture, security and automation explainers. Not a prerequisite for CCNA."],
 ansibleyt:["Red Hat Ansible","https://www.youtube.com/channel/UC8vK473r92EKkppw7k4NKWQ","yt","automation","Free","","Later track: inventories, playbooks, roles and repeatable Linux configuration; a natural next step after RHCSA."],
 progit:["Pro Git: free official book","https://git-scm.com/book","doc","automation","Free","","Reference for commits, branches, remotes and merges. Use Git to document your infrastructure labs."],
-vmwareyt:["VMware: official video channel","https://www.youtube.com/channel/UCZTvfJMhQ5Oc5TFw465tcJQ","yt","vmw","Free","","Vendor presentations and VMware platform demos. Cross-check the vSphere version and practise with the existing Hands-on Labs."]
+vmwareyt:["VMware: official video channel","https://www.youtube.com/channel/UCZTvfJMhQ5Oc5TFw465tcJQ","yt","vmw","Free","","Vendor presentations and VMware platform demos. Cross-check the vSphere version and practise with the existing Hands-on Labs."],
+paloLearn:["Palo Alto Networks: digital learning portal","https://learn.paloaltonetworks.com/","course","palo","Free","","Official self-paced Palo Alto Networks learning and certification preparation."],
+paloSeries:["Palo Alto Networks LIVEcommunity: getting started firewall series","https://live.paloaltonetworks.com/t5/community-blogs/getting-started-palo-alto-networks-firewall-series/ba-p/67707","doc","palo","Free","","Community walkthrough series for firewall fundamentals."],
+paloCert:["Palo Alto Networks: certification catalog","https://www.paloaltonetworks.com/services/education/certification","doc","palo","Free","","Current certification paths, blueprints, and program information."],
+paloApprentice:["Palo Alto Networks Certified Cybersecurity Apprentice","https://www.paloaltonetworks.com/services/education/panw-cybersecurity-apprentice","cert","palo","Exam fee","","Foundational option for people entering or transitioning into cybersecurity. Check the current blueprint and learning path."],
+paloNetsec:["Palo Alto Networks Certified Network Security Professional","https://www.paloaltonetworks.com/services/education/palo-alto-networks-netsec-professional","cert","palo","Exam fee","","Portfolio-wide network security certification covering product use cases and entry-level deployment and operations."],
+paloVideo1:["YouTube: Palo Alto Networks learning resource 1","https://www.youtube.com/watch?v=NYz_ZIzHpF0","yt","palo","Free"],
+paloVideo2:["YouTube: Palo Alto Networks learning resource 2","https://www.youtube.com/watch?v=4V6bScNtyGY","yt","palo","Free"],
+paloVideo3:["YouTube: Palo Alto Networks learning resource 3","https://www.youtube.com/watch?v=YvvpypJCEkc","yt","palo","Free"]
 };
 R.vu[1]="https://www.veeam.com/support/training/veeam-university-free.html";
 const ADD={"p0-1":["ws25ru"],"p0-2":["ccnabp"],"p1-1":["jitlpl","sfa","ruccna"],"p1-2":["netaz","ruccna"],"p1-3":["ccnabp","jitlpl"],"p1-4":["mlnet"],"p1-5":["mlnet","rudhcp","itsk"],"p1-6":["mlnet","rudns","rudnsad"],"p2-1":["mlad","msadyt","ruadd","itsk","ws25ru","udru","msftwebcast"],"p2-2":["ws22yt","ruadd"],"p2-3":["mlsec","rugpo","rugpmc","rusec","itskone","msftwebcast"],"p3-1":["mliis","ruiis"],"p3-2":["mladcs","ruadcs"],"p3-3":["mlad","ws22yt"],"p3-4":["ws22yt"],"p4-1":["ws22yt","udws22"],"p4-2":["rurds","rusrch"],"p4-3":["ruwsus"],"p4-4":["ruwsus"],"p4-5":["ruwsus"],"p4-6":["ruwds","rusrch"],"p5-1":["ruexmf"],"p5-2":["ruexda","exeos","ex19ru"],"p5-3":["ruex"],"p5-4":["ruex"],"p5-6":["ruexmf"],"p5-7":["ruexmf"],"p5-16":["exeos","ruexda"],"p6-1":["veeamcore","veeamru","veeamyt"],"p6-2":["veeam11ru"],"p6-6":["veeamcore"],"p7-1":["cmintro","rucm","intunetraining"],"p7-2":["rucmeval"],"p7-4":["rucmsrch"],"p8-1":["ruvs8","lawrence","vmwareyt"],"p8-2":["esxiru","ruvs8"],"p8-9":["ruvs8"],"p0-3":["psorg"],"p0-4":["progit"],"p5-17":["jedwards","andymalone"],"p6-7":["veeamyt"],"p8-7":["lawrence"],"p10-1":["itilofficial"]};
 const KIND={yt:"Video",course:"Course",lab:"Lab",doc:"Docs",cert:"Cert"};
-const AREA={aplus:"CompTIA A+ (passed)",secplus:"CompTIA Security+ (passed)",its:"IT Specialist – Networking (passed)",rhcsa:"RHCSA (passed)",exam:"Booking exams and keeping certifications active",next:"Next: audit and security management (CISA, CISM)",hack:"Next: hands-on hacking (Hack The Box, PortSwigger, OSCP)",net:"Networking",win:"Windows Server and Active Directory",ex:"Exchange and Microsoft 365",veeam:"Veeam",cm:"Configuration Manager",vmw:"VMware",sec:"Security labs: TryHackMe and Hack The Box",itil:"ITIL service management",gen:"General",support:"IT support",linux:"Linux administration",identity:"Identity and access",cloud:"Next: cloud infrastructure",automation:"Automation and scripting",devops:"Next: DevOps and Kubernetes",observe:"Next: monitoring and observability",defense:"Next: cyber defense",ai:"Optional: AI and agentic systems"};
+const AREA={aplus:"CompTIA A+ (passed)",secplus:"CompTIA Security+ (passed)",its:"IT Specialist – Networking (passed)",rhcsa:"RHCSA (passed)",exam:"Booking exams and keeping certifications active",next:"Next: audit and security management (CISA, CISM)",hack:"Next: hands-on hacking (Hack The Box, PortSwigger, OSCP)",net:"Networking",palo:"Palo Alto Networks and PAN-OS",win:"Windows Server and Active Directory",ex:"Exchange and Microsoft 365",veeam:"Veeam",cm:"Configuration Manager",vmw:"VMware",sec:"Security labs: TryHackMe and Hack The Box",itil:"ITIL service management",gen:"General",support:"IT support",linux:"Linux administration",identity:"Identity and access",cloud:"Next: cloud infrastructure",automation:"Automation and scripting",devops:"Next: DevOps and Kubernetes",observe:"Next: monitoring and observability",defense:"Next: cyber defense",ai:"Optional: AI and agentic systems"};
 const P=[
 {id:"p0",n:"Before day one",s:"Pre-work",w:null,when:"21–24 December, after your CCNA exam",tag:"21–24 Dec",g:"Have a working lab, fast subnetting and a lab notebook before the first class.",L:[
 {t:"Build your home lab host",p:["Hypervisor on your PC: Hyper-V, VMware Workstation Pro or Proxmox","Isolated lab network 10.10.10.0/24 behind a router VM","Snapshots before every risky step"],lab:"Install your hypervisor, create an internal switch called LAB, deploy OPNsense as the gateway (10.10.10.1) with NAT to the internet, then build a Windows Server 2025 template and generalise it with `sysprep /generalize /oobe`.",r:["eval","opn","alab","prox"]},
@@ -750,6 +818,9 @@ const st=tx("steps");$("#steps").innerHTML=STEPS.map((s,i)=>{const y=st[i]||s;re
 const wk=tx("week");$("#week").innerHTML=WEEK.map((d,i)=>{const y=wk[i]||d;return'<div class="day'+(d[3]===1?" cls":d[3]===2?" warn":"")+'"><b>'+esc(y[0])+"</b><span>"+esc(y[1])+"<br>"+esc(y[2])+"</span></div>"}).join("")}
 let kf="all",qf="",ruf=false,af="all";
 const getLS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||"null");return v&&typeof v==="object"?v:d}catch(e){return d}};const putLS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const PAKEY="eit-hub-palo-v1";let PA=getLS(PAKEY,{});
+function updatePaloProgress(){const boxes=[...document.querySelectorAll("[data-pa-check]")],done=boxes.filter(x=>x.checked).length,total=boxes.length;const count=document.querySelector("#pa-count"),bar=document.querySelector("#pa-progress");if(count)count.textContent=done+" / "+total+" items complete · saved in this browser";if(bar){bar.max=total;bar.value=done}}
+function initPaloProgress(){document.querySelectorAll("[data-pa-check]").forEach(x=>{x.checked=!!PA[x.dataset.paCheck]});updatePaloProgress()}
 let SV=getLS("eit-hub-saved",{}),OP=getLS("eit-hub-opened",{}),svf=false;
 const KI={yt:"▶",course:"◆",lab:"⌘",doc:"≡",cert:"✦"};
 function libKeys(){return Object.keys(R).filter(k=>(kf==="all"||R[k][2]===kf)&&(!ruf||R[k][5]==="ru")&&(!svf||SV[k])&&(!qf||(R[k][0]+" "+(R[k][6]||"")).toLowerCase().includes(qf)))}
@@ -800,10 +871,10 @@ async function quiz(l){const sample=await getSample();if(!sample){addMsg("ai err
 $("#tform").addEventListener("submit",e=>{e.preventDefault();const q=$("#tq").value.trim();if(!q||T.busy)return;if(out.querySelector(".empty"))out.innerHTML="";$("#tq").value="";addMsg("me",null,q);if(!T.msgs.length)T.msgs=[{role:"user",content:ctx()+"\n\nMy question: "+q}];else T.msgs.push({role:"user",content:q});run()});
 $("#tq").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#tform").requestSubmit()}});
 $("#tl").addEventListener("change",resetT);
-applyStatic();refresh();renderFixed();renderLib();
+applyStatic();refresh();renderFixed();renderLib();initPaloProgress();
 $("#tclose").addEventListener("click",closeT);$("#scrim").addEventListener("click",closeT);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeT()});
-document.addEventListener("change",e=>{const c=e.target.closest("input[type=checkbox][data-id]");if(c)setDone(c.dataset.id,c.checked)});
+document.addEventListener("change",e=>{const c=e.target.closest("input[type=checkbox][data-id]");if(c){setDone(c.dataset.id,c.checked);return}const p=e.target.closest("input[type=checkbox][data-pa-check]");if(p){if(p.checked)PA[p.dataset.paCheck]=true;else delete PA[p.dataset.paCheck];putLS(PAKEY,PA);updatePaloProgress()}});
 document.addEventListener("click",e=>{const t=e.target;const cp=t.closest(".cp");if(cp){const code=cp.parentElement.querySelector("code");navigator.clipboard.writeText(code.textContent).then(()=>{cp.textContent=tx("copied")},()=>{cp.textContent=tx("selCopy")});setTimeout(()=>{cp.textContent=tx("copy")},1600);return}
 const m=t.closest("[data-m]");if(m){ask(m.dataset.m);return}
 const a=t.closest("[data-ask]");if(a){openT(a.dataset.id,a.dataset.ask);return}

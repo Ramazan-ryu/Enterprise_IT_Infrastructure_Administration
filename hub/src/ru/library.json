@@ -186,7 +186,15 @@
 "ibmtech": ["IBM Technology: ИИ и агентные системы", "На будущее: ИИ-агенты, RAG, облачная архитектура, безопасность и автоматизация. Не требуется для CCNA."],
 "ansibleyt": ["Red Hat Ansible: автоматизация", "На будущее: inventory, playbook, роли и воспроизводимая настройка Linux; логичный шаг после RHCSA."],
 "progit": ["Pro Git: бесплатная книга", "Справочник по коммитам, веткам, удалённым репозиториям и слияниям. Используйте Git для документации лабораторных."],
-"vmwareyt": ["VMware: официальный видеоканал", "Доклады и демонстрации платформ VMware. Сверяйте версию vSphere и используйте имеющиеся Hands-on Labs."]
+"vmwareyt": ["VMware: официальный видеоканал", "Доклады и демонстрации платформ VMware. Сверяйте версию vSphere и используйте имеющиеся Hands-on Labs."],
+"paloLearn": ["Palo Alto Networks: портал цифрового обучения", "Официальные самостоятельные курсы Palo Alto Networks и подготовка к сертификациям."],
+"paloSeries": ["Palo Alto Networks LIVEcommunity: серия о начале работы с firewall", "Сообщество Palo Alto Networks: серия пошаговых материалов по основам firewall."],
+"paloCert": ["Palo Alto Networks: каталог сертификаций", "Актуальные направления сертификации, программы экзаменов и сведения о программе."],
+"paloApprentice": ["Palo Alto Networks Certified Cybersecurity Apprentice", "Базовая сертификация для тех, кто начинает карьеру или переходит в кибербезопасность. Проверьте актуальную программу и учебный путь."],
+"paloNetsec": ["Palo Alto Networks Certified Network Security Professional", "Сертификация по сетевой безопасности и продуктам Palo Alto Networks: сценарии применения, начальное развёртывание и эксплуатация."],
+"paloVideo1": ["YouTube: учебное видео Palo Alto Networks 1", "Видео из плана изучения PAN-OS."],
+"paloVideo2": ["YouTube: учебное видео Palo Alto Networks 2", "Видео из плана изучения PAN-OS."],
+"paloVideo3": ["YouTube: учебное видео Palo Alto Networks 3", "Видео из плана изучения PAN-OS."]
 },
 "notes": {
 "Security+ has a new version": ["Вышла новая версия Security+", "CompTIA запустила Security+ V8 (SY0-801) 17 ноября 2026 года, а английский экзамен SY0-701 можно записаться сдать до 11 июня 2027 года. Ваш сданный SY0-701 действует три года с даты экзамена. Продлевайте его через непрерывное обучение CompTIA (CE) или сдачей более высокой сертификации CompTIA, например CySA+."],
