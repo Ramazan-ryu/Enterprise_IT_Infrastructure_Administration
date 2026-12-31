@@ -39,6 +39,7 @@ One folder per module. Each folder's README lists its lessons and lab tasks. Wri
 | [08-vmware](08-vmware/) | VMware vSphere | Course weeks 17–20 | 16 |
 | [09-capstone](09-capstone/) | Capstone and certification | Week 20 and after, from May 2027 | 3 |
 | [10-itil](10-itil/) | ITIL Foundation (Version 5) | Parallel track, about 5 weeks, starting after CCNA | 5 |
+| [11-palo-alto](11-palo-alto/) | Palo Alto Networks and PAN-OS fundamentals | Self-paced: 7-day fundamentals roadmap, then 30-day certification preparation | 7 + 30 days |
 
 ## Plan
 

@@ -31,6 +31,7 @@ The video channels are supplementary references. Finish CCNA first; choose addit
 - [Next: audit and security management (CISA, CISM)](#next-audit-and-security-management-cisa-cism)
 - [Next: hands-on hacking (Hack The Box, PortSwigger, OSCP)](#next-hands-on-hacking-hack-the-box-portswigger-oscp)
 - [Networking](#networking)
+- [Palo Alto Networks and PAN-OS](#palo-alto-networks-and-pan-os)
 - [Windows Server and Active Directory](#windows-server-and-active-directory)
 - [Exchange and Microsoft 365](#exchange-and-microsoft-365)
 - [Veeam](#veeam)
@@ -132,6 +133,19 @@ The video channels are supplementary references. Finish CCNA first; choose addit
 | [PortSwigger: all labs, by difficulty](https://portswigger.net/web-security/all-labs) — Every lab in one list, from Apprentice to Expert. Aim to clear all Apprentice and most Practitioner labs. | Lab | Free |
 | [IppSec: Hack The Box machine walkthroughs](https://www.youtube.com/@ippsec) — Videos on retired HTB machines. Try the box yourself first, then watch how he works through it. | Video | Free |
 | [OSCP и Hack The Box на русском: YouTube search](https://www.youtube.com/results?search_query=OSCP+Hack+The+Box+на+русском) (RU) — Russian walkthroughs and exam experiences. | Video | Free |
+
+## Palo Alto Networks and PAN-OS
+
+| Resource | Type | Cost |
+|---|---|---|
+| [Palo Alto Networks: Cybersecurity Apprentice](https://www.paloaltonetworks.com/services/education/panw-cybersecurity-apprentice) — Foundational option for people entering or transitioning into cybersecurity; check the current exam blueprint and learning path. | Cert | Exam fee |
+| [Palo Alto Networks: Network Security Professional](https://www.paloaltonetworks.com/services/education/palo-alto-networks-netsec-professional) — Portfolio-wide network security certification covering product use cases and entry-level deployment and operations; use its current blueprint to guide preparation. | Cert | Exam fee |
+| [Palo Alto Networks: certification catalog](https://www.paloaltonetworks.com/services/education/certification) — Current certification paths, blueprints, and program information. | Docs | Free |
+| [Palo Alto Networks: digital learning portal](https://learn.paloaltonetworks.com/) — Official self-paced learning and certification preparation. | Course | Free / account |
+| [Palo Alto Networks LIVEcommunity: getting started firewall series](https://live.paloaltonetworks.com/t5/community-blogs/getting-started-palo-alto-networks-firewall-series/ba-p/67707) — Community walkthrough series for firewall fundamentals. | Docs | Free |
+| [YouTube: Palo Alto Networks learning resource 1](https://www.youtube.com/watch?v=NYz_ZIzHpF0) | Video | Free |
+| [YouTube: Palo Alto Networks learning resource 2](https://www.youtube.com/watch?v=4V6bScNtyGY) | Video | Free |
+| [YouTube: Palo Alto Networks learning resource 3](https://www.youtube.com/watch?v=YvvpypJCEkc) | Video | Free |
 
 ## Networking
 
